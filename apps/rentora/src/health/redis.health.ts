@@ -12,7 +12,7 @@ export class RedisHealthIndicator {
     private readonly healthIndicatorService: HealthIndicatorService,
   ) {}
 
-  isHealthy(key: string = 'redis') {
+  isHealthy(key: string = 'redis-rentora') {
     return this.healthIndicatorService
       .check(key)
       .attempt(async () => {

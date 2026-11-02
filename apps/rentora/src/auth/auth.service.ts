@@ -35,7 +35,7 @@ import { JwtPayload } from '@app/common-rentora/interfaces';
 @Injectable()
 export class AuthService {
   private jwtconfig: IJwtconfig;
-  
+
   constructor(
     @InjectRepository(User)
     private readonly userRepo: Repository<User>,
@@ -137,10 +137,12 @@ export class AuthService {
   }
 
   async login(dto: LoginDto) {
-    const user = await this.userRepo.findOne({
-      where: { gmail: dto.gmail },
-      relations: { security: true },
-    });
+    const user = await this.userRepo
+      .createQueryBuilder('user')
+      .addSelect('user.password')
+      .leftJoinAndSelect('user.security', 'security')
+      .where('user.gmail = :gmail', { gmail: dto.gmail })
+      .getOne();
 
     if (!user) {
       throw new UnauthorizedException(this.t('auth.INCORRECT_CREDENTIALS'));
@@ -181,6 +183,12 @@ export class AuthService {
       security.temporaryBlockUntil = null;
       await this.userRepo.save(user);
       await this.usersecurityRepo.save(security);
+    }
+
+    if (!user.password) {
+      throw new UnauthorizedException(
+        this.t('auth.INCORRECT_CREDENTIALS'),
+      );
     }
 
     const passwordCompare = await bcrypt.compare(dto.password, user.password);
@@ -298,7 +306,7 @@ export class AuthService {
     };
   }
 
-  async VerifyEmail(dto: VerifyEmailDto, userId:number) {
+  async VerifyEmail(dto: VerifyEmailDto, userId: number) {
     const user = await this.userRepo.findOne({
       where: { id: userId },
       relations: { secretCode: true },

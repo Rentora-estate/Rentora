@@ -7,7 +7,7 @@ import {
   OneToOne,
 } from 'typeorm';
 import { Base } from './base';
-import { SubscripptionPlanEnum, userRoles } from '../../enums';
+import { userRoles } from '../../enums';
 import { UserSecurity } from './user-security';
 import { accauntSatus } from '../../enums/accaunt-status';
 import { EmailStatusEnum } from '../../enums/email-status';
@@ -45,7 +45,7 @@ export class User extends Base {
   })
   gmailStatus: EmailStatusEnum;
 
-  @Column()
+  @Column({select: false})
   password: string;
 
   @Column({
@@ -53,6 +53,7 @@ export class User extends Base {
     enum: userRoles,
     name: 'user_role',
     default: userRoles.USER,
+    select:false
   })
   userRole: userRoles;
 
