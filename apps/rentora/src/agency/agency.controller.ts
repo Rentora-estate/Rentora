@@ -7,6 +7,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
   UploadedFile,
   UseGuards,
   UseInterceptors,
@@ -68,5 +69,15 @@ export class AgencyController {
   @UseGuards(AuthGuard)
   myAgency(@AuthUser('id') userId: number) {
     return this.agencyService.getMyAgency(userId);
+  }
+
+  // agency.controller.ts
+  @Get(':id/properties')
+  async getAgencyProperties(
+    @Param('id', ParseIntPipe) agencyId: number,
+    @Query('page') page = 1,
+    @Query('limit') limit = 12,
+  ) {
+    return this.agencyService.getAgencyProperties(agencyId, page, limit);
   }
 }

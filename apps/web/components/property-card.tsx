@@ -60,15 +60,16 @@ export function PropertyCard({
   const router = useRouter();
 
   const [saved, setSaved] = useState(false);
+  const [heartAnimating, setHeartAnimating] = useState(false);
   const [error, setError] = useState("");
 
   const image = property.images?.[0]?.url;
   const selected = isSelected(property.id);
-const boosted = Boolean(
-  property.boops &&
-  property.status === 'active' &&
-  property.publishing === 'ACTIVE',
-);
+  const boosted = Boolean(
+    property.boops &&
+      property.status === "active" &&
+      property.publishing === "ACTIVE",
+  );
   const pricePerSquareMeter =
     property.area > 0
       ? Math.round(
@@ -95,6 +96,8 @@ const boosted = Boolean(
       );
 
       setSaved(result.status === "added");
+      setHeartAnimating(true);
+      window.setTimeout(() => setHeartAnimating(false), 450);
       onFavorite?.();
     } catch (reason) {
       setError(apiMessage(reason));
@@ -131,6 +134,8 @@ const boosted = Boolean(
             <img
               src={image}
               alt={property.title}
+              loading="lazy"
+              decoding="async"
               className={styles.propertyImage}
             />
           ) : (
@@ -283,9 +288,12 @@ const boosted = Boolean(
         >
           <Heart
             size={17}
-            className={
-              saved ? styles.propertyHeartFilled : ""
-            }
+            className={[
+              saved ? styles.propertyHeartFilled : "",
+              heartAnimating ? styles.propertyHeartPop : "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
           />
         </button>
       </div>
@@ -301,7 +309,7 @@ const boosted = Boolean(
 
 export function PropertySkeleton() {
   return (
-    <div className={styles.propertySkeleton}>
+    <div className={styles.propertySkeleton} aria-hidden="true">
       <div
         className={`${styles.skeletonPulse} ${styles.skeletonImage}`}
       />

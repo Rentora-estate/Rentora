@@ -15,7 +15,7 @@ import { deleteUserPropertyDto } from './dto/delete-user-property.dto';
 @Controller('admins-properties')
 @UseGuards(AdminAuthGuard)
 export class AdminsPropertiesController {
-  constructor(private readonly adminspropservice: AdminsPropertiesService) { }
+  constructor(private readonly adminspropservice: AdminsPropertiesService) {}
 
   @Get('active')
   viewActiveproperties() {
@@ -75,7 +75,11 @@ export class AdminsPropertiesController {
   }
 
   @Delete('delete/:id')
-  deleteProperty(@Param('id') propId: number, @AuthUser('id') adminId: number, @Body() body: deleteUserPropertyDto) {
+  deleteProperty(
+    @Param('id') propId: number,
+    @AuthUser('id') adminId: number,
+    @Body() body: deleteUserPropertyDto,
+  ) {
     return this.adminspropservice.deleteProperty(propId, adminId, body);
   }
 }

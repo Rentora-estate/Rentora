@@ -118,31 +118,22 @@ export function applyPropertyFilters(
 
   // Exact construction year
   if (dto.constructionYear !== undefined) {
-    query.andWhere(
-      'property.constructionYear = :constructionYear',
-      {
-        constructionYear: dto.constructionYear,
-      },
-    );
+    query.andWhere('property.constructionYear = :constructionYear', {
+      constructionYear: dto.constructionYear,
+    });
   }
 
   // Construction year range
   if (dto.minConstructionYear !== undefined) {
-    query.andWhere(
-      'property.constructionYear >= :minConstructionYear',
-      {
-        minConstructionYear: dto.minConstructionYear,
-      },
-    );
+    query.andWhere('property.constructionYear >= :minConstructionYear', {
+      minConstructionYear: dto.minConstructionYear,
+    });
   }
 
   if (dto.maxConstructionYear !== undefined) {
-    query.andWhere(
-      'property.constructionYear <= :maxConstructionYear',
-      {
-        maxConstructionYear: dto.maxConstructionYear,
-      },
-    );
+    query.andWhere('property.constructionYear <= :maxConstructionYear', {
+      maxConstructionYear: dto.maxConstructionYear,
+    });
   }
 
   // Condition
@@ -172,10 +163,7 @@ export function applyPropertyFilters(
   }
 
   // Apply the selected sorting
-  const sortBy = (
-    column: string,
-    direction: 'ASC' | 'DESC',
-  ) => {
+  const sortBy = (column: string, direction: 'ASC' | 'DESC') => {
     if (options.prioritizeBoops) {
       query.addOrderBy(column, direction);
     } else {

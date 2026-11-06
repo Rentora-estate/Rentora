@@ -9,9 +9,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 
-import {
-  AdminAuthGuard,
-} from '@app/common-rentora';
+import { AdminAuthGuard } from '@app/common-rentora';
 
 import { AdminsAgencyService } from './admins-agency.service';
 import { RejectAgencyDto } from './dto/agency-reject.dto';
@@ -20,9 +18,7 @@ import { deleteagencyDto } from './dto/delete-agency.dto';
 @Controller('admins-agency')
 @UseGuards(AdminAuthGuard)
 export class AdminsAgencyController {
-  constructor(
-    private readonly adminsAgencyService: AdminsAgencyService,
-  ) {}
+  constructor(private readonly adminsAgencyService: AdminsAgencyService) {}
 
   @Get('pending')
   getPendingAgencies() {
@@ -30,12 +26,8 @@ export class AdminsAgencyController {
   }
 
   @Post('confirm/:id')
-  confirmAgencyVerify(
-    @Param('id', ParseIntPipe) agencyId: number,
-  ) {
-    return this.adminsAgencyService.confirmVerifyAgency(
-      agencyId,
-    );
+  confirmAgencyVerify(@Param('id', ParseIntPipe) agencyId: number) {
+    return this.adminsAgencyService.confirmVerifyAgency(agencyId);
   }
 
   @Post('reject/:id')
@@ -43,10 +35,7 @@ export class AdminsAgencyController {
     @Param('id', ParseIntPipe) agencyId: number,
     @Body() body: RejectAgencyDto,
   ) {
-    return this.adminsAgencyService.RejectAgencyVerify(
-      agencyId,
-      body,
-    );
+    return this.adminsAgencyService.RejectAgencyVerify(agencyId, body);
   }
 
   @Get('confirms')
@@ -64,9 +53,6 @@ export class AdminsAgencyController {
     @Param('id', ParseIntPipe) agencyId: number,
     @Body() body: deleteagencyDto,
   ) {
-    return this.adminsAgencyService.deleteAgency(
-      agencyId,
-      body,
-    );
+    return this.adminsAgencyService.deleteAgency(agencyId, body);
   }
 }

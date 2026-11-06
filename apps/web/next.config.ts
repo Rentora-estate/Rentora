@@ -14,6 +14,20 @@ const apiUrl = configuredApiUrl?.startsWith('http')
 const nextConfig: NextConfig = {
   allowedDevOrigins: ['192.168.10.65'],
 
+  images: {
+    qualities: [75, 90, 95, 100],
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'res.cloudinary.com',
+      },
+      {
+        protocol: 'http',
+        hostname: 'res.cloudinary.com',
+      },
+    ],
+  },
+
   rewrites() {
     return Promise.resolve([
       {

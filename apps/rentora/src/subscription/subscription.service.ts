@@ -91,9 +91,7 @@ export class SubscriptionService {
     });
 
     if (!subscription) {
-      const config = await this.getPlanConfig(
-        SubscripptionPlanEnum.FREE,
-      );
+      const config = await this.getPlanConfig(SubscripptionPlanEnum.FREE);
 
       const user = await this.userRepo.findOne({
         where: { id: userId },
@@ -146,14 +144,9 @@ export class SubscriptionService {
     };
   }
 
-  async testPurchase(
-    userId: number,
-    plan: SubscripptionPlanEnum,
-  ) {
+  async testPurchase(userId: number, plan: SubscripptionPlanEnum) {
     if (plan === SubscripptionPlanEnum.FREE) {
-      throw new BadRequestException(
-        'FREE plan cannot be purchased',
-      );
+      throw new BadRequestException('FREE plan cannot be purchased');
     }
 
     // Check that the selected plan exists.
@@ -161,8 +154,7 @@ export class SubscriptionService {
 
     return this.dataSource.transaction(async (manager) => {
       const userRepo = manager.getRepository(User);
-      const subscriptionRepo =
-        manager.getRepository(UserSubscription);
+      const subscriptionRepo = manager.getRepository(UserSubscription);
 
       // Lock the user row to protect the boops balance.
       const user = await userRepo.findOne({
@@ -175,21 +167,19 @@ export class SubscriptionService {
       }
 
       // Find the existing active subscription.
-      const currentSubscription =
-        await subscriptionRepo.findOne({
-          where: {
-            user: { id: userId },
-            status: SubscriptionStatusEnum.ACTIVE,
-          },
-          order: {
-            createdAt: 'DESC',
-          },
-        });
+      const currentSubscription = await subscriptionRepo.findOne({
+        where: {
+          user: { id: userId },
+          status: SubscriptionStatusEnum.ACTIVE,
+        },
+        order: {
+          createdAt: 'DESC',
+        },
+      });
 
       // Cancel the previous subscription.
       if (currentSubscription) {
-        currentSubscription.status =
-          SubscriptionStatusEnum.CANCELED;
+        currentSubscription.status = SubscriptionStatusEnum.CANCELED;
 
         currentSubscription.autoRenew = false;
 
@@ -218,14 +208,10 @@ export class SubscriptionService {
       // GRANT BOOPS FROM THE SUBSCRIPTION PLAN
       // =====================================================
 
-      const grantedBumps = Math.max(
-        0,
-        config.monthlyBumps ?? 0,
-      );
+      const grantedBumps = Math.max(0, config.monthlyBumps ?? 0);
 
       // Add the plan's bumps to the user's current balance.
-      user.boopsCount =
-        (user.boopsCount ?? 0) + grantedBumps;
+      user.boopsCount = (user.boopsCount ?? 0) + grantedBumps;
 
       await userRepo.save(user);
 

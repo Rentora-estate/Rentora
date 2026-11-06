@@ -3,6 +3,6 @@ export enum PropertyStatus {
   SOLD = 'sold',
   RENTED = 'rented',
   ARCHIVED = 'archived',
-  EXPIRED = 'expired'
+  EXPIRED = 'expired',
   // added expired
 }

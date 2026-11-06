@@ -45,14 +45,14 @@ type ApiErrorResponse = {
 };
 
 export type AdminPropertyDeleteReason =
-  | "VIOLATION_OF_RULES"
-  | "FRAUD"
-  | "FALSE_INFORMATION"
-  | "DUPLICATE"
-  | "INAPPROPRIATE_CONTENT"
-  | "ILLEGAL_LISTING"
-  | "USER_REQUEST"
-  | "OTHER";
+  | 'VIOLATION_OF_RULES'
+  | 'FRAUD'
+  | 'FALSE_INFORMATION'
+  | 'DUPLICATE'
+  | 'INAPPROPRIATE_CONTENT'
+  | 'ILLEGAL_LISTING'
+  | 'USER_REQUEST'
+  | 'OTHER';
 
 type ChatRoomApiResponse = {
   id: number;
@@ -113,12 +113,10 @@ export function getSocketServerUrl(): string {
     const currentHost = window.location.hostname;
 
     const configuredIsLocal =
-      socketUrl.hostname === 'localhost' ||
-      socketUrl.hostname === '127.0.0.1';
+      socketUrl.hostname === 'localhost' || socketUrl.hostname === '127.0.0.1';
 
     const currentIsLocal =
-      currentHost === 'localhost' ||
-      currentHost === '127.0.0.1';
+      currentHost === 'localhost' || currentHost === '127.0.0.1';
 
     if (configuredIsLocal && !currentIsLocal) {
       socketUrl.hostname = currentHost;
@@ -269,9 +267,7 @@ export const authApi = {
       .then((response) => response.data),
 
   logout: () =>
-    api
-      .post<MessageResponse>('/auth/logout')
-      .then((response) => response.data),
+    api.post<MessageResponse>('/auth/logout').then((response) => response.data),
 };
 /*
  * ============================================================
@@ -305,9 +301,7 @@ export const subscriptionApi = {
 
 export const propertiesApi = {
   all: () =>
-    api
-      .get<Property[]>('/properties')
-      .then((response) => response.data),
+    api.get<Property[]>('/properties').then((response) => response.data),
 
   map: (bounds: PropertyMapBounds, filters: SearchParams = {}) =>
     api
@@ -352,9 +346,7 @@ export const propertiesApi = {
       .then((response) => response.data),
 
   mine: () =>
-    api
-      .get<Property[]>('/properties/my')
-      .then((response) => response.data),
+    api.get<Property[]>('/properties/my').then((response) => response.data),
 
   create: (data: FormData) =>
     api
@@ -416,20 +408,12 @@ export const agencyApi = {
       .post<MessageResponse>('/agency/create', data)
       .then((response) => response.data),
 
-  mine: () =>
-    api
-      .get<Agency>('/agency/my')
-      .then((response) => response.data),
+  mine: () => api.get<Agency>('/agency/my').then((response) => response.data),
 
   one: (id: string | number) =>
-    api
-      .get<Agency>(`/agency/one/${id}`)
-      .then((response) => response.data),
+    api.get<Agency>(`/agency/one/${id}`).then((response) => response.data),
 
-  all: () =>
-    api
-      .get<Agency[]>('/agency/all')
-      .then((response) => response.data),
+  all: () => api.get<Agency[]>('/agency/all').then((response) => response.data),
 
   change: (data: FormData) =>
     api
@@ -440,6 +424,12 @@ export const agencyApi = {
     api
       .delete<MessageResponse>(`/agency/${id}`)
       .then((response) => response.data),
+  properties: (id: string | number) =>
+    api
+      .get<Property[] | { items?: Property[] }>(`/agency/${id}/properties`)
+      .then((res) =>
+        Array.isArray(res.data) ? res.data : (res.data?.items ?? []),
+      ),
 };
 
 /*
@@ -449,15 +439,10 @@ export const agencyApi = {
  */
 
 export const userApi = {
-  me: () =>
-    api
-      .get<User>('/user/me')
-      .then((response) => response.data),
+  me: () => api.get<User>('/user/me').then((response) => response.data),
 
   update: (data: FormData) =>
-    api
-      .post<User>('/user/change', data)
-      .then((response) => response.data),
+    api.post<User>('/user/change', data).then((response) => response.data),
 
   favorites: () =>
     api
@@ -529,14 +514,10 @@ export const supportApi = {
       .then((response) => response.data),
 
   mine: () =>
-    api
-      .get<SupportTicket[]>('/support')
-      .then((response) => response.data),
+    api.get<SupportTicket[]>('/support').then((response) => response.data),
 
   one: (id: number) =>
-    api
-      .get<SupportTicket>(`/support/${id}`)
-      .then((response) => response.data),
+    api.get<SupportTicket>(`/support/${id}`).then((response) => response.data),
 
   cancel: (id: number) =>
     api
@@ -592,9 +573,7 @@ export const adminUsersApi = {
       .then((response) => response.data),
 
   me: () =>
-    adminApiClient
-      .get<Admin>('/admins/me')
-      .then((response) => response.data),
+    adminApiClient.get<Admin>('/admins/me').then((response) => response.data),
 
   admins: () =>
     adminApiClient
@@ -652,30 +631,22 @@ export const adminPropertiesApi = {
 
   accept: (id: number) =>
     adminApiClient
-      .post<MessageResponse>(
-        `/admins-properties/accept/${id}`,
-      )
+      .post<MessageResponse>(`/admins-properties/accept/${id}`)
       .then((response) => response.data),
 
   reject: (id: number) =>
     adminApiClient
-      .post<MessageResponse>(
-        `/admins-properties/reject/${id}`,
-      )
+      .post<MessageResponse>(`/admins-properties/reject/${id}`)
       .then((response) => response.data),
 
   archive: (id: number) =>
     adminApiClient
-      .post<MessageResponse>(
-        `/admins-properties/archive/${id}`,
-      )
+      .post<MessageResponse>(`/admins-properties/archive/${id}`)
       .then((response) => response.data),
 
   restore: (id: number) =>
     adminApiClient
-      .post<MessageResponse>(
-        `/admins-properties/resotre/${id}`,
-      )
+      .post<MessageResponse>(`/admins-properties/resotre/${id}`)
       .then((response) => response.data),
   delete: async (
     id: number,

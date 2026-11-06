@@ -1,8 +1,6 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   Column,
-  CreateDateColumn,
   ManyToOne,
   JoinColumn,
 } from 'typeorm';
@@ -19,6 +17,8 @@ export class Message extends Base {
   @JoinColumn({ name: 'sneder_id' })
   user: User;
 
-  @ManyToOne(() => ChatRoom, (chatRooms) => chatRooms.message, {onDelete: "CASCADE"})
+  @ManyToOne(() => ChatRoom, (chatRooms) => chatRooms.message, {
+    onDelete: 'CASCADE',
+  })
   chatRomms: ChatRoom;
 }

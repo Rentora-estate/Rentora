@@ -13,11 +13,7 @@ export type Currency = 'dollar' | 'rubli' | 'euro' | 'dram';
 export type PropertyListing = 'SALE' | 'RENT_LONG_TERM' | 'RENT_SHORT_TERM';
 
 export type PropertyStatus =
-  | "active"
-  | "sold"
-  | "rented"
-  | "archived"
-  | "expired";
+  'active' | 'sold' | 'rented' | 'archived' | 'expired';
 
 export type PropertyPublishing = 'ACTIVE' | 'REJECTED' | 'PENDING';
 
@@ -72,11 +68,7 @@ export type UserRole = 'user' | 'admin';
 export type AdminRole = 'SUPERADMIN' | 'AMDIN';
 
 export type PropertySort =
-  | 'PRICE_ASC'
-  | 'PRICE_DESC'
-  | 'NEWEST'
-  | 'OLDEST'
-  | 'MOST_VIEWED';
+  'PRICE_ASC' | 'PRICE_DESC' | 'NEWEST' | 'OLDEST' | 'MOST_VIEWED';
 
 export type SubscriptionPlanName = 'FREE' | 'PLUS' | 'PRO';
 
@@ -115,12 +107,7 @@ export type ReportReason =
   | 'OTHER';
 
 export type SupportStatus =
-  | 'OPEN'
-  | 'IN_PROGRESS'
-  | 'WAITING_ADMIN'
-  | 'RESOLVED'
-  | 'CLOSED'
-  | 'CANCELED';
+  'OPEN' | 'IN_PROGRESS' | 'WAITING_ADMIN' | 'RESOLVED' | 'CLOSED' | 'CANCELED';
 
 export type SupportTicketType =
   | 'ACCOUNT'
@@ -142,12 +129,7 @@ export type PropertyCondition =
   | 'UNDER_CONSTRUCTION';
 
 export type BuildingType =
-  | 'STONE'
-  | 'PANEL'
-  | 'BRICK'
-  | 'MONOLITH'
-  | 'CONCRETE'
-  | 'OTHER';
+  'STONE' | 'PANEL' | 'BRICK' | 'MONOLITH' | 'CONCRETE' | 'OTHER';
 
 export type PropertyFeature =
   | 'PARKING'

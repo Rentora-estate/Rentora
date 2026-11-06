@@ -1,9 +1,4 @@
-
-import {
-  Injectable,
-  Logger,
-  OnModuleInit,
-} from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 
 import { ConfigService } from '@nestjs/config';
 import { resolve4 } from 'node:dns/promises';
@@ -41,9 +36,7 @@ export class SenderService implements OnModuleInit {
         throw new Error(`No IPv4 address found for ${smtp.smtpHost}`);
       }
 
-      this.logger.log(
-        `SMTP resolved ${smtp.smtpHost} to IPv4`,
-      );
+      this.logger.log(`SMTP resolved ${smtp.smtpHost} to IPv4`);
 
       this.transporter = nodemailer.createTransport({
         host: smtpIpv4,
@@ -88,19 +81,9 @@ export class SenderService implements OnModuleInit {
       return false;
     }
 
-    const {
-      to,
-      subject,
-      template,
-      context,
-      attachments,
-      from,
-    } = payload;
+    const { to, subject, template, context, attachments, from } = payload;
 
-    const { html, error } = this.templateService.compile(
-      template,
-      context,
-    );
+    const { html, error } = this.templateService.compile(template, context);
 
     if (error) {
       this.logger.error(`Template compile failed: ${error}`);

@@ -24,9 +24,9 @@ import { SubscriptionConfig } from '@app/common-rentora/database/entity/subscrip
       PropertyViews,
       UserSubscription,
       SubscriptionConfig,
-      PropertyDeletionLog
+      PropertyDeletionLog,
     ]),
-    EmailModule
+    EmailModule,
   ],
 })
 export class AdminsPropertiesModule {}

@@ -15,6 +15,6 @@ export * from './admin';
 export * from './admin-secret-code';
 export * from './property-views';
 export * from './analytik';
-export * from './agency'
-export * from './agency-image'
-export * from './deleted-property'
+export * from './agency';
+export * from './agency-image';
+export * from './deleted-property';

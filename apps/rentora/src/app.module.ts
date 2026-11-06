@@ -3,6 +3,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 
 import { AuthModule } from './auth/auth.module';
 import { validationSchema } from '@app/common-rentora/validation';
@@ -52,6 +53,7 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { LoggerModule } from 'nestjs-pino';
 import { randomUUID } from 'crypto';
 import { HealthModule } from './health/health.module';
+import { APP_GUARD } from '@nestjs/core';
 
 @Module({
   imports: [
@@ -71,6 +73,13 @@ import { HealthModule } from './health/health.module';
 
     ScheduleModule.forRoot(),
 
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60000,
+        limit: process.env.DISABLE_THROTTLER === 'true' ? 999999 : 60,
+      },
+    ]),
+
     LoggerModule.forRoot({
       pinoHttp: {
         level: process.env.NODE_ENV === 'production' ? 'info' : 'debug',
@@ -78,13 +87,13 @@ import { HealthModule } from './health/health.module';
         transport:
           process.env.NODE_ENV !== 'production'
             ? {
-              target: 'pino-pretty',
-              options: {
-                colorize: true,
-                singleLine: true,
-                translateTime: 'SYS:standard',
-              },
-            }
+                target: 'pino-pretty',
+                options: {
+                  colorize: true,
+                  singleLine: true,
+                  translateTime: 'SYS:standard',
+                },
+              }
             : undefined,
 
         genReqId: (req, res) => {
@@ -105,7 +114,6 @@ import { HealthModule } from './health/health.module';
         },
       },
     }),
-
 
     I18nModule.forRoot({
       fallbackLanguage: 'en',
@@ -157,17 +165,16 @@ import { HealthModule } from './health/health.module';
             Agency,
             AgencyImage,
             ChatRoom,
-            Message
+            Message,
           ],
           synchronize: true,
           // dropSchema: true,
-
-        }
+        };
       },
     }),
   ],
 
-  controllers: [AppController,],
-  providers: [AppService],
+  controllers: [AppController],
+  providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
-export class AppModule { }
+export class AppModule {}

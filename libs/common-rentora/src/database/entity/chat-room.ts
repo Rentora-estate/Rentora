@@ -1,9 +1,7 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   ManyToOne,
   JoinColumn,
-  Unique,
   OneToMany,
 } from 'typeorm';
 

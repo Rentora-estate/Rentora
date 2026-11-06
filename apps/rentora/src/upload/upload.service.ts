@@ -1,23 +1,12 @@
+import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 
-import {
-  BadRequestException,
-  Injectable,
-  Logger,
-} from '@nestjs/common';
-
-import {
-  v2 as cloudinary,
-  UploadApiResponse,
-} from 'cloudinary';
+import { v2 as cloudinary, UploadApiResponse } from 'cloudinary';
 
 import { Readable } from 'stream';
 
 import { CloudinaryDestroyResult } from '@app/common-rentora/interfaces';
 
-import {
-  trace,
-  SpanStatusCode,
-} from '@opentelemetry/api';
+import { trace, SpanStatusCode } from '@opentelemetry/api';
 
 @Injectable()
 export class UploadService {
@@ -47,9 +36,7 @@ export class UploadService {
           'file.size': file.size,
           'file.mime_type': file.mimetype,
           'cloudinary.folder': 'rentora',
-          ...(index !== undefined
-            ? { 'upload.index': index + 1 }
-            : {}),
+          ...(index !== undefined ? { 'upload.index': index + 1 } : {}),
         },
       },
       async (span) => {
@@ -64,17 +51,13 @@ export class UploadService {
                 (error, result) => {
                   if (error) {
                     reject(
-                      new Error(
-                        error.message ?? 'Cloudinary upload failed',
-                      ),
+                      new Error(error.message ?? 'Cloudinary upload failed'),
                     );
                     return;
                   }
 
                   if (!result) {
-                    reject(
-                      new Error('Cloudinary returned an empty response'),
-                    );
+                    reject(new Error('Cloudinary returned an empty response'));
                     return;
                   }
 
@@ -95,17 +78,12 @@ export class UploadService {
             },
           );
 
-          span.setAttribute(
-            'cloudinary.upload.success',
-            true,
-          );
+          span.setAttribute('cloudinary.upload.success', true);
 
           return result;
         } catch (error: unknown) {
           const exception =
-            error instanceof Error
-              ? error
-              : new Error(String(error));
+            error instanceof Error ? error : new Error(String(error));
 
           span.recordException(exception);
 
@@ -134,8 +112,9 @@ export class UploadService {
       return [];
     }
 
-    const uploaded: Array<UploadApiResponse | undefined> =
-      new Array(files.length);
+    const uploaded: Array<UploadApiResponse | undefined> = new Array(
+      files.length,
+    );
 
     let nextIndex = 0;
     let hasFailed = false;
@@ -164,23 +143,13 @@ export class UploadService {
       }
     };
 
-    const workersCount = Math.min(
-      this.maxParallelUploads,
-      files.length,
-    );
+    const workersCount = Math.min(this.maxParallelUploads, files.length);
 
-    await Promise.all(
-      Array.from(
-        { length: workersCount },
-        () => worker(),
-      ),
-    );
+    await Promise.all(Array.from({ length: workersCount }, () => worker()));
 
     if (hasFailed) {
       const uploadedPublicIds = uploaded
-        .filter(
-          (item): item is UploadApiResponse => item !== undefined,
-        )
+        .filter((item): item is UploadApiResponse => item !== undefined)
         .map((item) => item.public_id);
 
       this.logger.warn(
@@ -200,9 +169,7 @@ export class UploadService {
   /**
    * Delete one image from Cloudinary.
    */
-  async deleteImage(
-    publicId: string,
-  ): Promise<CloudinaryDestroyResult> {
+  async deleteImage(publicId: string): Promise<CloudinaryDestroyResult> {
     return cloudinary.uploader.destroy(publicId);
   }
 

@@ -65,7 +65,7 @@ export class PropertiesService {
     private readonly i18n: I18nService,
     private readonly subscriptionService: SubscriptionService,
     private readonly dataSource: DataSource,
-  ) { }
+  ) {}
 
   private t(key: string, args?: Record<string, any>): string {
     return this.i18n.t(key, {
@@ -87,16 +87,12 @@ export class PropertiesService {
     });
 
     if (!user) {
-      throw new BadRequestException(
-        this.t('property.USER_NOT_FOUND'),
-      );
+      throw new BadRequestException(this.t('property.USER_NOT_FOUND'));
     }
 
     // 2. Check email verification
     if (user.gmailStatus !== EmailStatusEnum.VERIFIED) {
-      throw new BadRequestException(
-        this.t('property.VERIFY_EMAIL'),
-      );
+      throw new BadRequestException(this.t('property.VERIFY_EMAIL'));
     }
 
     // 3. Find and validate agency, if provided
@@ -137,71 +133,61 @@ export class PropertiesService {
 
     // 7. Upload images with limited concurrency
     // UploadService handles partial upload failures and cleanup.
-    const uploadedImages = await this.uploadservice.uploadImages(
-      safeFiles,
-    );
+    const uploadedImages = await this.uploadservice.uploadImages(safeFiles);
 
     let savedProperty: Property;
 
     try {
       // 8. Save property, price history and images
       // in one PostgreSQL transaction.
-      savedProperty = await this.dataSource.transaction(
-        async (manager) => {
-          const propertyRepo = manager.getRepository(Property);
+      savedProperty = await this.dataSource.transaction(async (manager) => {
+        const propertyRepo = manager.getRepository(Property);
 
-          const priceHistoryRepo = manager.getRepository(
-            PropertyPriceHistory,
-          );
+        const priceHistoryRepo = manager.getRepository(PropertyPriceHistory);
 
-          const propertyImageRepo = manager.getRepository(
-            PropertyImage,
-          );
+        const propertyImageRepo = manager.getRepository(PropertyImage);
 
-          // Create property
-          const property = propertyRepo.create({
-            ...propertyData,
-            owner: user,
-            status: PropertyStatus.ACTIVE,
-            agency: agency ?? undefined,
-          });
+        // Create property
+        const property = propertyRepo.create({
+          ...propertyData,
+          owner: user,
+          status: PropertyStatus.ACTIVE,
+          agency: agency ?? undefined,
+        });
 
-          const saved = await propertyRepo.save(property);
+        const saved = await propertyRepo.save(property);
 
-          // Create initial price history
-          const priceHistory = priceHistoryRepo.create({
-            property: saved,
-            price: Number(saved.price),
-            currency: saved.currency,
-          });
+        // Create initial price history
+        const priceHistory = priceHistoryRepo.create({
+          property: saved,
+          price: Number(saved.price),
+          currency: saved.currency,
+        });
 
-          await priceHistoryRepo.save(priceHistory);
+        await priceHistoryRepo.save(priceHistory);
 
-          // Save image records
-          if (uploadedImages.length > 0) {
-            const images = uploadedImages.map((uploaded, index) => {
-              const file = safeFiles[index];
+        // Save image records
+        if (uploadedImages.length > 0) {
+          const images = uploadedImages.map((uploaded, index) => {
+            const file = safeFiles[index];
 
-              return propertyImageRepo.create({
-                url: uploaded.secure_url,
-                publicId: uploaded.public_id,
-                size: file.size,
-                property: saved,
-              });
+            return propertyImageRepo.create({
+              url: uploaded.secure_url,
+              publicId: uploaded.public_id,
+              size: file.size,
+              property: saved,
             });
+          });
 
-            await propertyImageRepo.save(images);
-          }
+          await propertyImageRepo.save(images);
+        }
 
-          return saved;
-        },
-      );
+        return saved;
+      });
     } catch (error: unknown) {
       // 9. PostgreSQL transaction failed.
       // Remove images that were already uploaded to Cloudinary.
-      const publicIds = uploadedImages.map(
-        (image) => image.public_id,
-      );
+      const publicIds = uploadedImages.map((image) => image.public_id);
 
       if (publicIds.length > 0) {
         this.logger.warn(
@@ -221,11 +207,18 @@ export class PropertiesService {
       void this.senderservice
         .sendEmail({
           to: user.gmail,
-          from: process.env.SMTP_FROM || 'no-replyexample.com',
-          subject: 'Property Created',
+          from: process.env.SMTP_FROM || 'no-reply@rentora.am',
+          subject: 'Property Listing Created — Rentora',
           template: 'created-property',
           context: {
             name: user.name || user.gmail,
+            title: savedProperty.title,
+            category: savedProperty.category,
+            location: savedProperty.address || savedProperty.city,
+            price: savedProperty.price,
+            currency: savedProperty.currency,
+            propertyId: savedProperty.id,
+            year: new Date().getFullYear(),
           },
         })
         .catch((error: unknown) => {
@@ -246,11 +239,7 @@ export class PropertiesService {
     });
   }
 
-  async changeProperty(
-    userId: number,
-    propId: number,
-    dto: changePropertyDto,
-  ) {
+  async changeProperty(userId: number, propId: number, dto: changePropertyDto) {
     const property = await this.propertyRepo.findOne({
       where: { id: propId, owner: { id: userId } },
     });
@@ -325,12 +314,7 @@ export class PropertiesService {
       .leftJoinAndSelect('owner.image', 'ownerImage')
       .leftJoinAndSelect('property.agency', 'agency')
       .leftJoinAndSelect('agency.image', 'agencyImage')
-      .addSelect([
-        'owner.id',
-        'owner.name',
-        'owner.phone',
-        'owner.gmailStatus',
-      ])
+      .addSelect(['owner.id', 'owner.name', 'owner.phone', 'owner.gmailStatus'])
       .where('property.id = :propId', { propId })
       .andWhere('property.status = :status', {
         status: PropertyStatus.ACTIVE,
@@ -356,15 +340,42 @@ export class PropertiesService {
     return property;
   }
 
+  // apps/rentora/src/properties/properties.service.ts
+
   async allProperties() {
     return this.propertyRepo.find({
-      where: { status: PropertyStatus.ACTIVE },
+      where: {
+        status: PropertyStatus.ACTIVE,
+        publishing: PropertyPublishing.ACTIVE, // Фикс SEC-03: только опубликованные
+      },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        price: true,
+        currency: true,
+        city: true,
+        address: true,
+        category: true,
+        listing: true,
+        rooms: true,
+        area: true,
+        status: true,
+        publishing: true,
+        boops: true,
+        createdAt: true,
+        owner: {
+          id: true,
+          name: true,
+          phone: true,
+          gmailStatus: true, // Фикс SEC-02: исключаем email, age, пароли, системные флаги
+        },
+      },
       relations: {
         owner: true,
         images: true,
         agency: { image: true },
       },
-      // Boosted properties first, then newest properties.
       order: {
         boops: 'DESC',
         createdAt: 'DESC',
@@ -397,9 +408,7 @@ export class PropertiesService {
     }
 
     if (property.owner.id !== userId) {
-      throw new ForbiddenException(
-        this.t('property.CANNOT_ARCHIVE_PROPERTY'),
-      );
+      throw new ForbiddenException(this.t('property.CANNOT_ARCHIVE_PROPERTY'));
     }
 
     property.status = PropertyStatus.ARCHIVED;
@@ -426,15 +435,11 @@ export class PropertiesService {
     }
 
     if (property.owner.id !== userId) {
-      throw new ForbiddenException(
-        this.t('property.CANNOT_RESTORE_PROPERTY'),
-      );
+      throw new ForbiddenException(this.t('property.CANNOT_RESTORE_PROPERTY'));
     }
 
     if (property.status !== PropertyStatus.ARCHIVED) {
-      throw new BadRequestException(
-        this.t('property.PROPERTY_NOT_ARCHIVED'),
-      );
+      throw new BadRequestException(this.t('property.PROPERTY_NOT_ARCHIVED'));
     }
 
     await this.checkActivePropertyLimit(userId);
@@ -448,11 +453,7 @@ export class PropertiesService {
     };
   }
 
-  async compareProperties(
-    userId: number,
-    propId1: number,
-    propId2: number,
-  ) {
+  async compareProperties(userId: number, propId1: number, propId2: number) {
     const user = await this.userRepo.findOne({
       where: { id: userId },
     });
@@ -488,9 +489,7 @@ export class PropertiesService {
     ]);
 
     if (!prop1 || !prop2) {
-      throw new BadRequestException(
-        this.t('property.PROPERTIES_NOT_FOUND'),
-      );
+      throw new BadRequestException(this.t('property.PROPERTIES_NOT_FOUND'));
     }
 
     return {
@@ -665,9 +664,7 @@ export class PropertiesService {
     });
   }
 
-  private async checkActivePropertyLimit(
-    userId: number,
-  ): Promise<void> {
+  private async checkActivePropertyLimit(userId: number): Promise<void> {
     const config = await this.subscriptionService.getUserConfig(userId);
 
     const activePropertiesCount = await this.propertyRepo.count({

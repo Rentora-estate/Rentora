@@ -134,10 +134,10 @@ export class Property extends Base {
   view: number;
 
   @Column({ default: false })
-  boops: boolean
+  boops: boolean;
 
-  @Column({ name: "boops_expired_at", type: "timestamp", nullable: true })
-  boopsExpiredAt: Date | null
+  @Column({ name: 'boops_expired_at', type: 'timestamp', nullable: true })
+  boopsExpiredAt: Date | null;
 
   @Column({
     type: 'double precision',

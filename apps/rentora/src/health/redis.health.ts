@@ -1,7 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import {
-  HealthIndicatorService,
-} from '@nestjs/terminus';
+import { HealthIndicatorService } from '@nestjs/terminus';
 
 import { RedisService } from '@app/common-rentora/redis/redis.service';
 

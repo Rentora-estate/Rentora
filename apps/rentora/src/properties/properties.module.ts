@@ -21,7 +21,11 @@ import { ListingExpirationserivce } from './crons/listing-expiration.service';
 
 @Module({
   controllers: [PropertiesController],
-  providers: [PropertiesService, BoopsExpirationService, ListingExpirationserivce],
+  providers: [
+    PropertiesService,
+    BoopsExpirationService,
+    ListingExpirationserivce,
+  ],
   imports: [
     TypeOrmModule.forFeature([
       User,

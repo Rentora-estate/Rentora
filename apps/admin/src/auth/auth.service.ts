@@ -79,20 +79,23 @@ export class AdminAuthService {
     }
 
     if (admin.gmail) {
-      try{
-      void this.senderservice.sendEmail({
-        to: admin.gmail,
-        from: process.env.SMTP_FROM || 'no-reply@example.com',
-        subject: 'Welcome Admin',
-        template: 'admin-login-message',
-        context: {
-          name: admin.name || admin.gmail,
-          year: new Date().getFullYear(),
-        },
-      });
-    } catch(error){
-        throw new BadRequestException("Please try again later")
-    }
+      try {
+        void this.senderservice.sendEmail({
+          to: admin.gmail,
+          from: process.env.SMTP_FROM || 'no-reply@rentora.am',
+          subject: 'Admin Sign-In Notification — Rentora',
+          template: 'admin-login-message',
+          context: {
+            name: admin.name || admin.gmail,
+            gmail: admin.gmail,
+            role: admin.adminRole,
+            loginTime: new Date().toLocaleString(),
+            year: new Date().getFullYear(),
+          },
+        });
+      } catch (error) {
+        throw new BadRequestException('Please try again later');
+      }
     }
 
     return await this.generateToken(admin);
@@ -173,11 +176,14 @@ export class AdminAuthService {
     if (admin.gmail) {
       void this.senderservice.sendEmail({
         to: admin.gmail,
-        from: process.env.SMTP_FROM || 'no-reply@Renotra.com',
-        subject: 'Password Succesfuly changed',
+        from: process.env.SMTP_FROM || 'no-reply@rentora.am',
+        subject: 'Admin Password Changed — Rentora',
         template: 'admin-password',
         context: {
           name: admin.name || admin.gmail,
+          gmail: admin.gmail,
+          role: admin.adminRole,
+          changedAt: new Date().toLocaleString(),
           year: new Date().getFullYear(),
         },
       });
@@ -188,10 +194,12 @@ export class AdminAuthService {
     if (superAdminEmail) {
       void this.senderservice.sendEmail({
         to: superAdminEmail,
-        from: process.env.SMTP_FROM || 'no-reply@Renotra.com',
-        subject: 'Renotra Admin changed password',
+        from: process.env.SMTP_FROM || 'no-reply@rentora.am',
+        subject: 'Rentora Admin Password Changed',
         template: 'admin-password',
         context: {
+          name: admin.name || admin.gmail,
+          gmail: admin.gmail,
           adminName: admin.name,
           adminEmail: admin.gmail,
           role: admin.adminRole,
@@ -227,8 +235,8 @@ export class AdminAuthService {
     if (admin.gmail) {
       void this.senderservice.sendEmail({
         to: admin.gmail,
-        from: process.env.SMTP_FROM || 'no-replyRenotra.com',
-        subject: 'Verifiaction Code',
+        from: process.env.SMTP_FROM || 'no-reply@rentora.am',
+        subject: 'Admin Verification Code — Rentora',
         template: 'forget-password',
         context: {
           name: admin.name || admin.gmail,
@@ -280,11 +288,14 @@ export class AdminAuthService {
     if (admin.gmail) {
       void this.senderservice.sendEmail({
         to: admin.gmail,
-        from: process.env.SMTP_FROM || 'no-reply@Renotra.com',
-        subject: 'Password Changed',
+        from: process.env.SMTP_FROM || 'no-reply@rentora.am',
+        subject: 'Admin Password Changed — Rentora',
         template: 'admin-password',
         context: {
           name: admin.name || admin.gmail,
+          gmail: admin.gmail,
+          role: admin.adminRole,
+          changedAt: new Date().toLocaleString(),
           year: new Date().getFullYear(),
         },
       });
@@ -295,10 +306,12 @@ export class AdminAuthService {
     if (SuperGmail) {
       void this.senderservice.sendEmail({
         to: SuperGmail,
-        from: process.env.SMTP_FROM || 'no-reply@Renotra.com',
-        subject: 'Admin Changed Password',
+        from: process.env.SMTP_FROM || 'no-reply@rentora.am',
+        subject: 'Rentora Admin Password Changed',
         template: 'admin-password',
         context: {
+          name: admin.name || admin.gmail,
+          gmail: admin.gmail,
           adminName: admin.name,
           adminEmail: admin.gmail,
           role: admin.adminRole,

@@ -4,7 +4,6 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import {
   Favorites,
   Property,
-  PropertyAnalytic,
   User,
   UserImage,
   UserSecurity,

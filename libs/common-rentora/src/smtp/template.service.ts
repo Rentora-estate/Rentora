@@ -41,7 +41,18 @@ export class TemplateService {
         };
       }
 
-      const html = compiled(context);
+      const appUrl =
+        process.env.FRONTEND_URL ||
+        process.env.NEXT_PUBLIC_APP_URL ||
+        'http://localhost:3000';
+
+      const enrichedContext: Record<string, unknown> = {
+        year: new Date().getFullYear(),
+        appUrl,
+        ...context,
+      };
+
+      const html = compiled(enrichedContext);
 
       return {
         html,

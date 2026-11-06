@@ -336,7 +336,8 @@ export const geocodingService: GeocodingService = {
     );
 
     const preciseResults = (result.results || []).filter(
-      (item) => isArmenia(item) && isPreciseAddress(item) && coordinatesOf(item),
+      (item) =>
+        isArmenia(item) && isPreciseAddress(item) && coordinatesOf(item),
     );
 
     if (!preciseResults.length) {
@@ -363,7 +364,9 @@ export const geocodingService: GeocodingService = {
     const resolvedCityCode = cityCodeFromResult(place);
 
     if (!coordinates || !resolvedCityCode) {
-      throw new Error('Could not verify the city and coordinates for this address.');
+      throw new Error(
+        'Could not verify the city and coordinates for this address.',
+      );
     }
 
     return {

@@ -8,17 +8,20 @@ import { ChangedPassword } from './dto/acceptchangePassword.dto';
 import { sendVerifyCodeDto } from './dto/sendverifyCode.dto';
 import { AuthGuard } from '@app/common-rentora/guard';
 import { AuthUser } from '@app/common-rentora';
+import { Throttle } from '@nestjs/throttler';
 
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authservice: AuthService) {}
 
   @Post('register')
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   async register(@Body() body: CreateAuthDto) {
     return this.authservice.register(body);
   }
 
   @Post('login')
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   async login(@Body() body: LoginDto) {
     return this.authservice.login(body);
   }
@@ -29,8 +32,11 @@ export class AuthController {
   }
 
   @Post('Verify')
-  async verifyEMail(@Body() body: VerifyEmailDto, @AuthUser('id') userId:number) {
-    return this.authservice.VerifyEmail(body,userId);
+  async verifyEMail(
+    @Body() body: VerifyEmailDto,
+    @AuthUser('id') userId: number,
+  ) {
+    return this.authservice.VerifyEmail(body, userId);
   }
 
   @Post('forget')

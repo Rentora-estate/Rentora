@@ -114,11 +114,12 @@ export class AuthService {
       void this.senderservice
         .sendEmail({
           to: user.gmail,
-          from: process.env.SMTP_FROM || 'no-reply@example.com',
-          subject: 'Login Message',
-          template: 'login-message',
+          from: process.env.SMTP_FROM || 'no-reply@rentora.am',
+          subject: 'Welcome to Rentora',
+          template: 'welcome-message',
           context: {
             name: user.name || user.gmail || 'USER',
+            year: new Date().getFullYear(),
           },
         })
         .catch((error) => {
@@ -186,9 +187,7 @@ export class AuthService {
     }
 
     if (!user.password) {
-      throw new UnauthorizedException(
-        this.t('auth.INCORRECT_CREDENTIALS'),
-      );
+      throw new UnauthorizedException(this.t('auth.INCORRECT_CREDENTIALS'));
     }
 
     const passwordCompare = await bcrypt.compare(dto.password, user.password);
@@ -224,10 +223,7 @@ export class AuthService {
       throw new UnauthorizedException(this.t('auth.INCORRECT_CREDENTIALS'));
     }
 
-    if (
-      security.totalAttemps !== 0 ||
-      security.temporaryBlockUntil !== null
-    ) {
+    if (security.totalAttemps !== 0 || security.temporaryBlockUntil !== null) {
       security.totalAttemps = 0;
       security.temporaryBlockUntil = null;
 
@@ -244,11 +240,12 @@ export class AuthService {
       try {
         void this.senderservice.sendEmail({
           to: user.gmail,
-          from: process.env.SMTP_FROM || 'no-reply@example.com',
-          subject: 'Login Message',
+          from: process.env.SMTP_FROM || 'no-reply@rentora.am',
+          subject: 'New Sign-In to Rentora',
           template: 'login-message',
           context: {
             name: user.name || user.gmail || 'USER',
+            year: new Date().getFullYear(),
           },
         });
       } catch (error) {
@@ -367,12 +364,13 @@ export class AuthService {
     if (user.gmail) {
       void this.senderservice.sendEmail({
         to: user.gmail,
-        from: process.env.SMTP_FROM || 'noreply@example.com',
-        subject: 'Change Password',
+        from: process.env.SMTP_FROM || 'no-reply@rentora.am',
+        subject: 'Password Reset Code — Rentora',
         template: 'forget-password',
         context: {
-          name: user.gmail || user.name || 'USER',
+          name: user.name || user.gmail || 'USER',
           code: generated.code,
+          year: new Date().getFullYear(),
         },
       });
       await this.secretCodeRepo.save(generated);
@@ -403,11 +401,12 @@ export class AuthService {
     if (user.gmail) {
       void this.senderservice.sendEmail({
         to: user.gmail,
-        from: process.env.SMTP_FROM || 'no-reply@example.com',
-        subject: 'Password Changed',
+        from: process.env.SMTP_FROM || 'no-reply@rentora.am',
+        subject: 'Password Changed — Rentora',
         template: 'new-password',
         context: {
-          name: user.gmail || user.name,
+          name: user.name || user.gmail,
+          year: new Date().getFullYear(),
         },
       });
 

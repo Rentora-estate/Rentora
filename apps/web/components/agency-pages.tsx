@@ -173,17 +173,17 @@ function AgencyForm({
 
   const logoAgency = preview
     ? {
-        ...(agency || {
-          id: 0,
-          name: draft.name,
-          description: "",
-          phone: "",
-          email: "",
-          address: "",
-          verified: false,
-        }),
-        image: { id: 0, url: preview },
-      }
+      ...(agency || {
+        id: 0,
+        name: draft.name,
+        description: "",
+        phone: "",
+        email: "",
+        address: "",
+        verified: false,
+      }),
+      image: { id: 0, url: preview },
+    }
     : undefined;
 
   return (
@@ -637,16 +637,11 @@ export function AgencyPublicPage({ id }: { id: string }) {
   useEffect(() => {
     let active = true;
 
-    Promise.all([agencyApi.one(id), propertiesApi.all()])
-      .then(([current, all]) => {
+    Promise.all([agencyApi.one(id), agencyApi.properties(id)])
+      .then(([current, agencyProperties]) => {
         if (!active) return;
         setAgency(current);
-        setProperties(
-          all.filter(
-            (property) =>
-              property.agency?.id === current.id && isPublicProperty(property),
-          ),
-        );
+        setProperties(agencyProperties);
       })
       .catch((reason) => {
         if (active) setError(apiMessage(reason));
@@ -793,9 +788,20 @@ export function AgenciesPage() {
         </header>
 
         {loading ? (
-          <div className={styles.agencyGrid}>
+          <div className={styles.agencyGrid} aria-busy="true">
             {[1, 2, 3, 4, 5, 6].map((item) => (
-              <div key={item} className={styles.agencySkeleton} />
+              <div key={item} className={styles.agencySkeleton} aria-hidden="true">
+                <div className={styles.agencySkeletonTop}>
+                  <span className={styles.agencySkeletonLogo} />
+                  <span className={styles.agencySkeletonIcon} />
+                </div>
+                <div className={styles.agencySkeletonBody}>
+                  <span className={styles.agencySkeletonTitle} />
+                  <span className={styles.agencySkeletonLine} />
+                  <span className={styles.agencySkeletonLineShort} />
+                </div>
+                <span className={styles.agencySkeletonFooter} />
+              </div>
             ))}
           </div>
         ) : error ? (

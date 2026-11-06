@@ -165,6 +165,12 @@ export function PropertyDetailView({
     useState(false);
 
   const [
+    heartAnimating,
+    setHeartAnimating,
+  ] =
+    useState(false);
+
+  const [
     descriptionExpanded,
     setDescriptionExpanded,
   ] =
@@ -282,6 +288,8 @@ export function PropertyDetailView({
           result.status ===
             "added",
         );
+        setHeartAnimating(true);
+        window.setTimeout(() => setHeartAnimating(false), 450);
       } catch (reason) {
         setActionError(
           apiMessage(
@@ -1100,11 +1108,12 @@ export function PropertyDetailView({
                   >
                     <Heart
                       size={17}
-                      className={
-                        saved
-                          ? styles.heartFilled
-                          : ""
-                      }
+                      className={[
+                        saved ? styles.heartFilled : "",
+                        heartAnimating ? styles.heartPop : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" ")}
                     />
 
                     {saved

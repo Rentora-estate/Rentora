@@ -1,4 +1,3 @@
-
 import { Controller, Get } from '@nestjs/common';
 
 import {
@@ -8,6 +7,7 @@ import {
 } from '@nestjs/terminus';
 
 import { RedisHealthIndicator } from './redis.health';
+import { SkipThrottle } from '@nestjs/throttler';
 
 @Controller('health')
 export class HealthController {
@@ -21,6 +21,7 @@ export class HealthController {
    * Checks whether the NestJS process is alive.
    */
   @Get('live')
+  @SkipThrottle()
   live() {
     return {
       status: 'ok',
@@ -33,16 +34,13 @@ export class HealthController {
    * to process incoming requests.
    */
   @Get('ready')
+  @SkipThrottle()
   @HealthCheck()
   ready() {
     return this.health.check([
-      () =>
-        this.database
-          .pingCheck('postgres')
-          .withTimeout(1000),
+      () => this.database.pingCheck('postgres').withTimeout(1000),
 
-      () =>
-        this.redis.isHealthy('redis'),
+      () => this.redis.isHealthy('redis'),
     ]);
   }
 }

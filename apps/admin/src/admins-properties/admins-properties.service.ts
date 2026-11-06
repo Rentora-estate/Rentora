@@ -1,5 +1,12 @@
-import { Admin, Property, PropertyDeletionLog } from '@app/common-rentora/database/entity';
-import { accauntSatus, PropertyPublishing, PropertyStatus } from '@app/common-rentora/enums';
+import {
+  Admin,
+  Property,
+  PropertyDeletionLog,
+} from '@app/common-rentora/database/entity';
+import {
+  PropertyPublishing,
+  PropertyStatus,
+} from '@app/common-rentora/enums';
 import { SenderService } from '@app/common-rentora/smtp';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -22,7 +29,7 @@ export class AdminsPropertiesService {
     private readonly senderserive: SenderService,
 
     private readonly i18n: I18nService,
-  ) { }
+  ) {}
 
   private t(key: string, args?: Record<string, any>): string {
     return this.i18n.t(key, {
@@ -33,7 +40,10 @@ export class AdminsPropertiesService {
 
   async viewActiveProperties() {
     return this.propertyrepo.find({
-      where: { status: PropertyStatus.ACTIVE, publishing: PropertyPublishing.ACTIVE },
+      where: {
+        status: PropertyStatus.ACTIVE,
+        publishing: PropertyPublishing.ACTIVE,
+      },
       relations: { owner: true, images: true, agency: { image: true } },
     });
   }
@@ -106,11 +116,13 @@ export class AdminsPropertiesService {
     if (user) {
       void this.senderserive.sendEmail({
         to: user.gmail,
-        from: process.env.SMTP_FROM || 'no-reply@Renotra.com',
-        subject: 'Property accepted',
+        from: process.env.SMTP_FROM || 'no-reply@rentora.am',
+        subject: 'Property Approved — Rentora',
         template: 'property-accepted',
         context: {
           name: user.name || user.gmail,
+          propertyTitle: property.title,
+          propertyId: property.id,
           year: new Date().getFullYear(),
         },
       });
@@ -161,11 +173,13 @@ export class AdminsPropertiesService {
     if (user) {
       void this.senderserive.sendEmail({
         to: user.gmail,
-        from: process.env.SMTP_FROM || 'no-reply@Renotra.com',
-        subject: 'Property rejected',
+        from: process.env.SMTP_FROM || 'no-reply@rentora.am',
+        subject: 'Property Moderation Update — Rentora',
         template: 'property-rejected',
         context: {
           name: user.name || user.gmail,
+          propertyTitle: property.title,
+          propertyId: property.id,
           year: new Date().getFullYear(),
         },
       });
@@ -203,11 +217,14 @@ export class AdminsPropertiesService {
     if (user) {
       void this.senderserive.sendEmail({
         to: user.gmail,
-        from: process.env.SMTP_FROM || 'no-reply@Renotra.com',
-        subject: 'Property archived',
+        from: process.env.SMTP_FROM || 'no-reply@rentora.am',
+        subject: 'Property Archived — Rentora',
         template: 'property-archived',
         context: {
           name: user.name || user.gmail,
+          propertyTitle: property.title,
+          propertyId: property.id,
+          archivedAt: new Date().toLocaleString(),
           year: new Date().getFullYear(),
         },
       });
@@ -252,16 +269,17 @@ export class AdminsPropertiesService {
     };
   }
 
-
-  async deleteProperty(propId: number, adminId: number, dto: DeleteUserPropertyDto) {
+  async deleteProperty(
+    propId: number,
+    adminId: number,
+    dto: DeleteUserPropertyDto,
+  ) {
     const admin = await this.adminRepo.findOne({
       where: { id: adminId },
     });
 
     if (!admin) {
-      throw new BadRequestException(
-        this.t('adminProperty.TRY_AGAIN_LATER'),
-      );
+      throw new BadRequestException(this.t('adminProperty.TRY_AGAIN_LATER'));
     }
 
     const property = await this.propertyrepo.findOne({
@@ -270,21 +288,18 @@ export class AdminsPropertiesService {
     });
 
     if (!property) {
-      throw new BadRequestException(
-        this.t('adminProperty.PROPERTY_NOT_FOUND'),
-      );
+      throw new BadRequestException(this.t('adminProperty.PROPERTY_NOT_FOUND'));
     }
-
 
     try {
       await this.propertyrepo.remove(property);
       const delete_property = await this.propertyDeletedrepo.create({
         propertyId: propId,
         reason: dto.reason,
-        admin
-      })
+        admin,
+      });
 
-      await this.propertyDeletedrepo.save(delete_property)
+      await this.propertyDeletedrepo.save(delete_property);
 
       return {
         message: this.t('adminProperty.PROPERTY_DELETED'),

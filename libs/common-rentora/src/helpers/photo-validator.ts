@@ -18,7 +18,7 @@ export class PhotoValidator {
 
     if (!ALLOWED_TYPES.includes(file.mimetype)) {
       throw new BadRequestException(
-        `file - ${file.originalname}, please entry jpeg or jpg formate`,
+        `file - ${file.originalname}, please use JPEG, PNG or WEBP format`,
       );
     }
 

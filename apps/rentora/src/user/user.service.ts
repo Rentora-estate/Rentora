@@ -119,8 +119,8 @@ export class UserService {
     if (user.gmail) {
       void this.senderservice.sendEmail({
         to: user.gmail,
-        from: process.env.SMTP_FROM || 'no-reply@example.com',
-        subject: 'Password is changed',
+        from: process.env.SMTP_FROM || 'no-reply@rentora.am',
+        subject: 'Password Updated — Rentora',
         template: 'change-password',
         context: {
           name: user.name || user.gmail,
@@ -145,11 +145,12 @@ export class UserService {
     if (user.gmail) {
       void this.senderservice.sendEmail({
         to: dto.gmail,
-        from: process.env.SMTP_FROM || 'no-ropely@example.com',
-        subject: 'change gmail',
+        from: process.env.SMTP_FROM || 'no-reply@rentora.am',
+        subject: 'Email Address Updated — Rentora',
         template: 'change-email',
         context: {
           name: user.name || user.gmail,
+          gmail: dto.gmail,
           year: new Date().getFullYear(),
         },
       });

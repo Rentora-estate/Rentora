@@ -65,7 +65,7 @@ import { AdminsAgencyModule } from './admins-agency/admins-agency.module';
     SupportAdminModule,
     RedisModule,
     ChatModule,
-    AdminsAgencyModule
+    AdminsAgencyModule,
   ],
 
   controllers: [AdminController],

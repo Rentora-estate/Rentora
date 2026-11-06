@@ -27,9 +27,7 @@ export class AdminsAgencyService {
     }
 
     if (agency.verified) {
-      throw new BadRequestException(
-        'Agency is already verified',
-      );
+      throw new BadRequestException('Agency is already verified');
     }
 
     agency.verified = true;
@@ -44,10 +42,7 @@ export class AdminsAgencyService {
     };
   }
 
-  async RejectAgencyVerify(
-    agencyId: number,
-    dto: RejectAgencyDto,
-  ) {
+  async RejectAgencyVerify(agencyId: number, dto: RejectAgencyDto) {
     const agency = await this.agencyRepo.findOne({
       where: { id: agencyId },
     });
@@ -57,17 +52,13 @@ export class AdminsAgencyService {
     }
 
     if (agency.verified) {
-      throw new BadRequestException(
-        'Cannot reject an already verified agency',
-      );
+      throw new BadRequestException('Cannot reject an already verified agency');
     }
 
     const reason = dto.reason?.trim();
 
     if (!reason) {
-      throw new BadRequestException(
-        'Rejection reason is required',
-      );
+      throw new BadRequestException('Rejection reason is required');
     }
 
     agency.verificationRejectionReason = reason;
@@ -128,10 +119,7 @@ export class AdminsAgencyService {
     });
   }
 
-  async deleteAgency(
-    agencyId: number,
-    dto: deleteagencyDto,
-  ) {
+  async deleteAgency(agencyId: number, dto: deleteagencyDto) {
     const agency = await this.agencyRepo.findOne({
       where: {
         id: agencyId,
@@ -140,17 +128,13 @@ export class AdminsAgencyService {
     });
 
     if (!agency) {
-      throw new NotFoundException(
-        'Verified agency not found',
-      );
+      throw new NotFoundException('Verified agency not found');
     }
 
     const deleteReason = dto.deleteReason?.trim();
 
     if (!deleteReason) {
-      throw new BadRequestException(
-        'Deletion reason is required',
-      );
+      throw new BadRequestException('Deletion reason is required');
     }
 
     await this.agencyRepo.remove(agency);

@@ -15,16 +15,19 @@ export class SearchService {
   ) {}
 
   async searchProperties(dto: SearchDto) {
+    // apps/rentora/src/search/search.service.ts
+
     const query = this.propertyRepo
       .createQueryBuilder('property')
       .leftJoinAndSelect('property.images', 'images')
-      .leftJoinAndSelect('property.owner', 'owner')
+      .leftJoin('property.owner', 'owner')
+      .addSelect(['owner.id', 'owner.name', 'owner.phone', 'owner.gmailStatus']) // Фикс SEC-02
       .leftJoinAndSelect('property.agency', 'agency')
       .leftJoinAndSelect('agency.image', 'agencyImage')
       .where('property.status = :status', { status: PropertyStatus.ACTIVE })
       .andWhere('property.publishing = :publishing', {
         publishing: PropertyPublishing.ACTIVE,
-      });
+      }); // Фикс SEC-03
 
     return applyPropertyFilters(query, dto).getMany();
   }

@@ -1,475 +1,202 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>Property Created</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light only">
+  <meta name="supported-color-schemes" content="light only">
+  <title>Property Created — Rentora</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@400;600;700;800&family=Noto+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    @media only screen and (max-width: 600px) {
+      .email-shell { padding: 14px 8px !important; }
+      .email-pad { padding: 24px 18px !important; }
+      .email-title { font-size: 22px !important; line-height: 28px !important; }
+      .email-btn { display: block !important; text-align: center !important; }
+      .feature-col { display: block !important; width: 100% !important; margin-bottom: 10px !important; }
+      .feature-spacer { display: none !important; }
+    }
+  </style>
 </head>
-
-<body style="
-margin:0;
-padding:0;
-background:#0b0f19;
-font-family:Arial, Helvetica, sans-serif;
-">
-
-<table width="100%" cellpadding="0" cellspacing="0" style="padding:40px 0;">
-<tr>
-<td align="center">
-
-
-<table width="560" cellpadding="0" cellspacing="0" style="
-background:#111827;
-border-radius:18px;
-overflow:hidden;
-border:1px solid #1f2937;
-">
-
-
-<!-- TOP LINE -->
-<tr>
-<td style="
-height:5px;
-background:#4f46e5;
-"></td>
-</tr>
-
-
-
-<!-- LOGO -->
-<tr>
-<td align="center" style="padding:35px 30px 15px;">
-
-<h1 style="
-margin:0;
-font-size:32px;
-font-weight:800;
-color:#ffffff;
-letter-spacing:-1px;
-">
-🏠 Rentora
-</h1>
-
-<p style="
-margin:10px 0 0;
-font-size:13px;
-color:#94a3b8;
-">
-Property management system
-</p>
-
-</td>
-</tr>
-
-
-
-
-<!-- IMAGE -->
-<tr>
-<td align="center" style="padding:20px;">
-
-<img
-src="https://cdn-icons-png.flaticon.com/512/609/609803.png"
-width="130"
-alt="Property"
-style="
-display:block;
-border-radius:20px;
-"
-/>
-
-</td>
-</tr>
-
-
-
-
-
-<!-- CONTENT -->
-<tr>
-<td align="center" style="
-padding:20px 45px;
-">
-
-
-<h2 style="
-margin:0;
-font-size:24px;
-color:#ffffff;
-font-weight:700;
-">
-Property Created Successfully 🎉
-</h2>
-
-
-
-<p style="
-margin-top:20px;
-font-size:15px;
-line-height:24px;
-color:#9ca3af;
-">
-
-Hello {{name}} 👋
-
-<br><br>
-
-Your property has been successfully added to Rentora.
-Now users can discover your listing and contact you.
-
-</p>
-
-
-
-<a href="#"
-style="
-display:inline-block;
-margin-top:25px;
-padding:14px 35px;
-background:#4f46e5;
-color:white;
-text-decoration:none;
-border-radius:12px;
-font-size:15px;
-font-weight:700;
-">
-
-View Property →
-
-</a>
-
-
-</td>
-</tr>
-
-
-
-
-
-
-<!-- PROPERTY INFO -->
-<tr>
-<td style="padding:20px 40px;">
-
-
-<table width="100%" cellpadding="0" cellspacing="0"
-style="
-background:#1f2937;
-border-radius:14px;
-padding:20px;
-">
-
-
-<tr>
-<td style="
-padding:10px;
-color:#94a3b8;
-font-size:13px;
-">
-Property Name
-</td>
-
-<td align="right" style="
-padding:10px;
-color:#ffffff;
-font-size:13px;
-font-weight:600;
-">
-{{title}}
-</td>
-</tr>
-
-
-
-<tr>
-<td style="
-padding:10px;
-color:#94a3b8;
-font-size:13px;
-">
-Category
-</td>
-
-<td align="right" style="
-padding:10px;
-color:#ffffff;
-font-size:13px;
-font-weight:600;
-">
-{{category}}
-</td>
-</tr>
-
-
-
-
-<tr>
-<td style="
-padding:10px;
-color:#94a3b8;
-font-size:13px;
-">
-Location
-</td>
-
-<td align="right" style="
-padding:10px;
-color:#ffffff;
-font-size:13px;
-font-weight:600;
-">
-{{location}}
-</td>
-</tr>
-
-
-
-
-<tr>
-<td style="
-padding:10px;
-color:#94a3b8;
-font-size:13px;
-">
-Price
-</td>
-
-<td align="right" style="
-padding:10px;
-color:#4ade80;
-font-size:13px;
-font-weight:700;
-">
-{{price}} {{currency}}
-</td>
-</tr>
-
-
-</table>
-
-
-</td>
-</tr>
-
-
-
-
-
-
-
-<!-- FEATURES -->
-<tr>
-<td style="padding:10px 40px 30px;">
-
-
-<table width="100%" cellpadding="0" cellspacing="0">
-
-<tr>
-
-
-<td align="center" width="33%" style="
-background:#1f2937;
-padding:15px;
-border-radius:12px;
-">
-
-<p style="
-margin:0;
-font-size:22px;
-">
-🏡
-</p>
-
-<p style="
-margin:8px 0 0;
-font-size:12px;
-color:#d1d5db;
-">
-Listed
-</p>
-
-</td>
-
-
-
-<td width="10"></td>
-
-
-
-
-<td align="center" width="33%" style="
-background:#1f2937;
-padding:15px;
-border-radius:12px;
-">
-
-<p style="
-margin:0;
-font-size:22px;
-">
-👀
-</p>
-
-<p style="
-margin:8px 0 0;
-font-size:12px;
-color:#d1d5db;
-">
-Discoverable
-</p>
-
-</td>
-
-
-
-
-<td width="10"></td>
-
-
-
-
-<td align="center" width="33%" style="
-background:#1f2937;
-padding:15px;
-border-radius:12px;
-">
-
-<p style="
-margin:0;
-font-size:22px;
-">
-🔔
-</p>
-
-<p style="
-margin:8px 0 0;
-font-size:12px;
-color:#d1d5db;
-">
-Active
-</p>
-
-
-</td>
-
-
-</tr>
-
-</table>
-
-
-</td>
-</tr>
-
-
-
-
-
-
-<!-- CONTACT -->
-<tr>
-<td align="center" style="
-padding:25px;
-border-top:1px solid #1f2937;
-">
-
-
-<p style="
-margin:0 0 15px;
-font-size:12px;
-color:#64748b;
-letter-spacing:1px;
-">
-CONTACT RENTORA
-</p>
-
-
-
-
-<a href="https://t.me/Vov_Markosyan"
-style="
-display:inline-block;
-margin:5px;
-padding:10px 18px;
-background:#229ED9;
-border-radius:10px;
-color:white;
-text-decoration:none;
-font-size:13px;
-font-weight:600;
-">
-Telegram
-</a>
-
-
-
-
-<a href="https://www.instagram.com/vov_markosyann/"
-style="
-display:inline-block;
-margin:5px;
-padding:10px 18px;
-background:#E1306C;
-border-radius:10px;
-color:white;
-text-decoration:none;
-font-size:13px;
-font-weight:600;
-">
-Instagram
-</a>
-
-
-
-</td>
-</tr>
-
-
-
-
-
-
-
-<!-- FOOTER -->
-<tr>
-<td align="center" style="
-padding:20px;
-background:#0f172a;
-">
-
-
-<p style="
-margin:0;
-font-size:12px;
-color:#64748b;
-">
-
-© {{year}} Rentora
-
-</p>
-
-
-
-<p style="
-margin:8px 0 0;
-font-size:11px;
-color:#475569;
-">
-Find • Buy • Sell Real Estate
-</p>
-
-
-</td>
-</tr>
-
-
-
-</table>
-
-
-</td>
-</tr>
-</table>
-
+<body style="margin:0; padding:0; background-color:#efe7dc; color:#2b1f17; font-family:'Noto Sans Armenian', 'Noto Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, Helvetica, sans-serif; -webkit-font-smoothing:antialiased;">
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="email-shell" style="background-color:#efe7dc; padding:36px 14px;">
+    <tr>
+      <td align="center">
+
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%; max-width:580px; background-color:#fffdf9; border:1px solid #dfd1c0; border-radius:22px; overflow:hidden; box-shadow:0 20px 48px rgba(48, 33, 20, 0.12);">
+
+          <!-- Top Gold Accent -->
+          <tr>
+            <td style="height:6px; background:linear-gradient(90deg, #4a3525 0%, #c89b6c 50%, #4a3525 100%); background-color:#b4875e;"></td>
+          </tr>
+
+          <!-- Hero Banner -->
+          <tr>
+            <td align="center" style="padding:34px 28px 28px; background:linear-gradient(135deg, #241912 0%, #3b291d 55%, #231811 100%); background-color:#2b1e16;">
+              <p style="margin:0; font-size:11px; font-weight:800; letter-spacing:2.4px; text-transform:uppercase; color:#ddb27d;">
+                🏠 RENTORA REAL ESTATE
+              </p>
+
+              <!-- Medallion Icon -->
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:20px auto 16px;">
+                <tr>
+                  <td align="center" style="width:78px; height:78px; border-radius:50%; background-color:#3d2b1e; border:2px solid #c89b6c; font-size:34px; line-height:78px; text-align:center; box-shadow:0 8px 24px rgba(0,0,0,0.28);">
+                    🎉
+                  </td>
+                </tr>
+              </table>
+
+              <h1 class="email-title" style="margin:0; font-size:26px; line-height:34px; font-weight:800; color:#fffdf9; letter-spacing:-0.4px;">
+                Property Created Successfully
+              </h1>
+              <p style="margin:8px 0 0; font-size:14px; color:#d9c7b4;">
+                Hello, <strong style="color:#fffdf9;">{{#if name}}{{name}}{{else}}Valued Host{{/if}}</strong> 👋
+              </p>
+            </td>
+          </tr>
+
+          <!-- Main Content -->
+          <tr>
+            <td class="email-pad" style="padding:30px 34px 26px;">
+
+              <!-- Structured 3-Language Card -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#faf5ee; border:1px solid #e6d8c7; border-radius:16px;">
+                <tr>
+                  <td style="padding:16px 18px; border-bottom:1px solid #ece0d1;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td width="46" valign="top">
+                          <span style="display:inline-block; padding:3px 8px; background-color:#e9dac7; border-radius:6px; font-size:11px; font-weight:800; color:#5a3e28;">EN</span>
+                        </td>
+                        <td style="font-size:14px; line-height:21px; color:#2b1f17;">
+                          Your property has been added to <strong>Rentora</strong> and submitted for publication. Buyers and tenants will soon be able to discover your listing.
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:16px 18px; border-bottom:1px solid #ece0d1;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td width="46" valign="top">
+                          <span style="display:inline-block; padding:3px 8px; background-color:#e9dac7; border-radius:6px; font-size:11px; font-weight:800; color:#5a3e28;">HY</span>
+                        </td>
+                        <td style="font-size:14px; line-height:21px; color:#2b1f17;">
+                          Ձեր անշարժ գույքի հայտարարությունը հաջողությամբ ավելացվել է <strong>Rentora</strong> հարթակում և ուղարկվել հրապարակման։
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:16px 18px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td width="46" valign="top">
+                          <span style="display:inline-block; padding:3px 8px; background-color:#e9dac7; border-radius:6px; font-size:11px; font-weight:800; color:#5a3e28;">RU</span>
+                        </td>
+                        <td style="font-size:14px; line-height:21px; color:#2b1f17;">
+                          Ваше объявление успешно добавлено на платформу <strong>Rentora</strong> и отправлено на публикацию.
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Property Details Table -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:20px; background-color:#fffaf3; border:1px solid #e2d2be; border-radius:16px;">
+                <tr>
+                  <td style="padding:20px 22px;">
+                    <p style="margin:0 0 12px; font-size:11px; font-weight:800; letter-spacing:1.4px; text-transform:uppercase; color:#9a704c;">
+                      📋 Listing Summary
+                    </p>
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                      {{#if title}}
+                      <tr>
+                        <td style="padding:8px 0; font-size:13px; color:#7a6858; border-bottom:1px solid #efe4d6;">Property</td>
+                        <td align="right" style="padding:8px 0; font-size:14px; font-weight:700; color:#2b1f17; border-bottom:1px solid #efe4d6;">{{title}}</td>
+                      </tr>
+                      {{/if}}
+                      {{#if category}}
+                      <tr>
+                        <td style="padding:8px 0; font-size:13px; color:#7a6858; border-bottom:1px solid #efe4d6;">Category</td>
+                        <td align="right" style="padding:8px 0; font-size:13px; font-weight:700; color:#4a3525; border-bottom:1px solid #efe4d6;">{{category}}</td>
+                      </tr>
+                      {{/if}}
+                      {{#if location}}
+                      <tr>
+                        <td style="padding:8px 0; font-size:13px; color:#7a6858; border-bottom:1px solid #efe4d6;">Location</td>
+                        <td align="right" style="padding:8px 0; font-size:13px; font-weight:700; color:#4a3525; border-bottom:1px solid #efe4d6;">{{location}}</td>
+                      </tr>
+                      {{/if}}
+                      {{#if price}}
+                      <tr>
+                        <td style="padding:10px 0 2px; font-size:13px; color:#7a6858;">Price</td>
+                        <td align="right" style="padding:10px 0 2px; font-size:16px; font-weight:800; color:#2f6b4f;">{{price}} {{currency}}</td>
+                      </tr>
+                      {{/if}}
+                    </table>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- CTA Button -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px;">
+                <tr>
+                  <td align="center">
+                    <a href="{{#if propertyId}}{{appUrl}}/properties/{{propertyId}}{{else}}{{appUrl}}/my-properties{{/if}}" class="email-btn" style="display:inline-block; padding:15px 36px; background:linear-gradient(135deg, #b88655 0%, #8c5e35 100%); background-color:#9e6d40; color:#fffdf9; text-decoration:none; border-radius:14px; font-size:15px; font-weight:800; box-shadow:0 8px 20px rgba(140, 94, 53, 0.28);">
+                      View My Listing →
+                    </a>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- 3-Column Feature Cards -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:26px;">
+                <tr>
+                  <td width="32%" align="center" class="feature-col" style="background-color:#faf5ee; border:1px solid #e6d8c7; border-radius:14px; padding:14px 8px;">
+                    <div style="font-size:22px; line-height:26px;">🏡</div>
+                    <p style="margin:6px 0 0; font-size:12px; font-weight:700; color:#3d2c20;">Showcase</p>
+                  </td>
+                  <td width="2%" class="feature-spacer"></td>
+                  <td width="32%" align="center" class="feature-col" style="background-color:#faf5ee; border:1px solid #e6d8c7; border-radius:14px; padding:14px 8px;">
+                    <div style="font-size:22px; line-height:26px;">💬</div>
+                    <p style="margin:6px 0 0; font-size:12px; font-weight:700; color:#3d2c20;">Direct Chat</p>
+                  </td>
+                  <td width="2%" class="feature-spacer"></td>
+                  <td width="32%" align="center" class="feature-col" style="background-color:#faf5ee; border:1px solid #e6d8c7; border-radius:14px; padding:14px 8px;">
+                    <div style="font-size:22px; line-height:26px;">⚡</div>
+                    <p style="margin:6px 0 0; font-size:12px; font-weight:700; color:#3d2c20;">Fast Deals</p>
+                  </td>
+                </tr>
+              </table>
+
+            </td>
+          </tr>
+
+          <!-- Support & Footer -->
+          <tr>
+            <td align="center" style="padding:22px 28px; background-color:#f4ede3; border-top:1px solid #e2d5c4;">
+              <p style="margin:0 0 12px; font-size:11px; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:#8a7766;">
+                Need Assistance?
+              </p>
+              <a href="{{appUrl}}/support" style="display:inline-block; margin:4px; padding:8px 16px; background-color:#3b2a1e; color:#fffdf9; text-decoration:none; border-radius:9px; font-size:12px; font-weight:700;">
+                Rentora Support
+              </a>
+              <p style="margin:14px 0 0; font-size:12px; font-weight:700; color:#5e4f42;">
+                © {{year}} Rentora • Real Estate Marketplace
+              </p>
+            </td>
+          </tr>
+
+        </table>
+
+      </td>
+    </tr>
+  </table>
 
 </body>
 </html>

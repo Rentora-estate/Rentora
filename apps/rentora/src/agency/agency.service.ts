@@ -8,7 +8,12 @@ import { Repository } from 'typeorm';
 
 import { CreateAgencyDto } from './dto/create-agency.dto';
 import { UploadService } from '../upload/upload.service';
-import { Agency } from '@app/common-rentora';
+import {
+  Agency,
+  Property,
+  PropertyPublishing,
+  PropertyStatus,
+} from '@app/common-rentora';
 import { AgencyImage, PhotoValidator } from '@app/common-rentora';
 import { ChangeAgencyDto } from './dto/change-agency.dto';
 
@@ -20,6 +25,9 @@ export class AgencyService {
 
     @InjectRepository(AgencyImage)
     private readonly agencyImageRepo: Repository<AgencyImage>,
+
+    @InjectRepository(Property)
+    private readonly propertyRepo: Repository<Property>,
 
     private readonly uploadservice: UploadService,
   ) {}
@@ -61,6 +69,7 @@ export class AgencyService {
 
     return { message: 'Agency successfully created' };
   }
+
   async changeAgency(
     dto: ChangeAgencyDto,
     userId: number,
@@ -82,6 +91,9 @@ export class AgencyService {
     }
 
     Object.assign(existingAgency, this.getAllowedAgencyFields(dto));
+
+    existingAgency.verified = false;
+    existingAgency.verificationRejectionReason = null;
 
     if (file) {
       PhotoValidator.validator(file);
@@ -148,6 +160,8 @@ export class AgencyService {
     return agency;
   }
 
+  // apps/rentora/src/agency/agency.service.ts
+
   async deleteAgency(agencyId: number, userId: number) {
     const existingAgency = await this.agencyRepo.findOne({
       where: { id: agencyId, owner: { id: userId } },
@@ -159,7 +173,9 @@ export class AgencyService {
     }
 
     if (existingAgency.image) {
-      await this.uploadservice.deleteImage(existingAgency.image.publicId);
+      if (existingAgency.image.publicId) {
+        await this.uploadservice.deleteImage(existingAgency.image.publicId);
+      }
       await this.agencyImageRepo.remove(existingAgency.image);
     }
 
@@ -191,5 +207,24 @@ export class AgencyService {
       ...(dto.address !== undefined ? { address: dto.address } : {}),
       ...(dto.website !== undefined ? { website: dto.website } : {}),
     };
+  }
+
+  async getAgencyProperties(agencyId: number, page: number, limit: number) {
+    const [items, total] = await this.propertyRepo.findAndCount({
+      where: {
+        agency: { id: agencyId },
+        status: PropertyStatus.ACTIVE,
+        publishing: PropertyPublishing.ACTIVE,
+      },
+      relations: { images: true },
+      take: limit,
+      skip: (page - 1) * limit,
+      order: { boops: 'DESC', createdAt: 'DESC' },
+    });
+
+    const safePage = Math.max(1, Number(page) || 1);
+    const safeLimit = Math.min(50, Math.max(1, Number(limit) || 12));
+
+    return { items, total, page, limit };
   }
 }

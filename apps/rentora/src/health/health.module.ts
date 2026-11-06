@@ -6,8 +6,8 @@ import { RedisHealthIndicator } from './redis.health';
 import { RedisModule } from '@app/common-rentora';
 
 @Module({
-  imports: [TerminusModule,RedisModule],
+  imports: [TerminusModule, RedisModule],
   controllers: [HealthController],
-  providers: [RedisHealthIndicator]
+  providers: [RedisHealthIndicator],
 })
 export class HealthModule {}

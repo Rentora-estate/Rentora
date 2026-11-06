@@ -87,11 +87,13 @@ export class AdminsService {
     if (user.gmail) {
       void this.senderService.sendEmail({
         to: user.gmail,
-        from: process.env.SMTP_FROM || 'no-reply@Renotra.com',
-        subject: 'Your accaunt are blocked',
+        from: process.env.SMTP_FROM || 'no-reply@rentora.am',
+        subject: 'Account Access Restricted — Rentora',
         template: 'block-user',
         context: {
           name: user.name || user.gmail,
+          gmail: user.gmail,
+          blockedAt: new Date().toLocaleString(),
           year: new Date().getFullYear(),
         },
       });
@@ -124,11 +126,13 @@ export class AdminsService {
     if (user.gmail) {
       void this.senderService.sendEmail({
         to: user.gmail,
-        from: process.env.SMTP_FROM || 'no-reply@Renotra.com',
-        subject: 'Your accaunt are Unblocked',
+        from: process.env.SMTP_FROM || 'no-reply@rentora.am',
+        subject: 'Account Restored — Rentora',
         template: 'unBlock-user',
         context: {
           name: user.name || user.gmail,
+          gmail: user.gmail,
+          unblockedAt: new Date().toLocaleString(),
           year: new Date().getFullYear(),
         },
       });

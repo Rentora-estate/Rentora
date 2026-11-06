@@ -16,5 +16,4 @@ export class Base {
 
   @CreateDateColumn({ name: 'expired_at', type: 'timestamp without time zone' })
   expiredAt?: Date;
-
 }

@@ -34,7 +34,7 @@ export class User extends Base {
   @Column()
   age: number;
 
-  @Column({unique: true})
+  @Column({ unique: true })
   gmail: string;
 
   @Column({
@@ -45,7 +45,7 @@ export class User extends Base {
   })
   gmailStatus: EmailStatusEnum;
 
-  @Column({select: false})
+  @Column({ select: false })
   password: string;
 
   @Column({
@@ -53,7 +53,7 @@ export class User extends Base {
     enum: userRoles,
     name: 'user_role',
     default: userRoles.USER,
-    select:false
+    select: false,
   })
   userRole: userRoles;
 
@@ -65,8 +65,8 @@ export class User extends Base {
   })
   accauntStatus: accauntSatus;
 
-  @Column({name: "boops_count", default: 0})
-  boopsCount: number
+  @Column({ name: 'boops_count', default: 0 })
+  boopsCount: number;
 
   @OneToOne(() => UserSecurity, (security) => security.user)
   security: UserSecurity;
@@ -113,6 +113,6 @@ export class User extends Base {
   })
   subscriptions: UserSubscription[];
 
-  @OneToMany(() => Agency, agency => agency.owner, {onDelete: "CASCADE"})
-  agency: Agency[]
+  @OneToMany(() => Agency, (agency) => agency.owner, { onDelete: 'CASCADE' })
+  agency: Agency;
 }

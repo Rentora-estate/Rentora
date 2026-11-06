@@ -16,6 +16,6 @@ export class AgencyImage extends Base {
   @OneToOne(() => Agency, (agency) => agency.image, {
     onDelete: 'CASCADE',
   })
-  @JoinColumn({ name: 'agency_image' })
+  @JoinColumn({ name: 'agency_id' })
   agency: Agency;
 }

@@ -3,7 +3,7 @@ import { Base } from './base';
 import { User } from './user';
 import { Property } from './property';
 import { AgencyImage } from './agency-image';
-import { AgencyVerifyRejectionReason } from '@app/common-rentora/enums';
+import { JoinColumn } from 'typeorm';
 
 @Entity()
 export class Agency extends Base {
@@ -32,6 +32,7 @@ export class Agency extends Base {
   verificationRejectionReason: string | null;
 
   @ManyToOne(() => User, (user) => user.agency, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'owner_id' })
   owner: User;
 
   @OneToMany(() => Property, (property) => property.agency)
