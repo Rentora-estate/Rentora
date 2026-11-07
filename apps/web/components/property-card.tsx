@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -6,13 +7,14 @@ import {
   Check,
   GitCompare,
   Heart,
+  House,
   MapPin,
   Maximize2,
-  MoveUpRight,
   Sparkles,
 } from "lucide-react";
 
 import { useRouter } from "next/navigation";
+import type { MouseEvent } from "react";
 import { useState } from "react";
 
 import { apiMessage, userApi } from "@/lib/api";
@@ -63,13 +65,21 @@ export function PropertyCard({
   const [heartAnimating, setHeartAnimating] = useState(false);
   const [error, setError] = useState("");
 
-  const image = property.images?.[0]?.url;
+  // Use the first image that has a valid URL.
+  const image = property.images?.find(
+    (item) => Boolean(item.url),
+  )?.url;
+
   const selected = isSelected(property.id);
+
   const boosted = Boolean(
     property.boops &&
       property.status === "active" &&
       property.publishing === "ACTIVE",
   );
+
+  const hasBedrooms = Number(property.bedrooms) > 0;
+
   const pricePerSquareMeter =
     property.area > 0
       ? Math.round(
@@ -77,8 +87,10 @@ export function PropertyCard({
         )
       : undefined;
 
+  // FAVORITE
+
   const favorite = async (
-    event: React.MouseEvent<HTMLButtonElement>,
+    event: MouseEvent<HTMLButtonElement>,
   ) => {
     event.preventDefault();
     event.stopPropagation();
@@ -96,16 +108,23 @@ export function PropertyCard({
       );
 
       setSaved(result.status === "added");
+
       setHeartAnimating(true);
-      window.setTimeout(() => setHeartAnimating(false), 450);
+
+      window.setTimeout(() => {
+        setHeartAnimating(false);
+      }, 450);
+
       onFavorite?.();
     } catch (reason) {
       setError(apiMessage(reason));
     }
   };
 
+  // COMPARE
+
   const compare = (
-    event: React.MouseEvent<HTMLButtonElement>,
+    event: MouseEvent<HTMLButtonElement>,
   ) => {
     event.preventDefault();
     event.stopPropagation();
@@ -123,55 +142,129 @@ export function PropertyCard({
         .filter(Boolean)
         .join(" ")}
     >
+      {/* ==========================================
+          TOP TOOLBAR
+          BADGES + ACTION BUTTONS
+          ========================================== */}
+
+      <div className={styles.propertyCardToolbar}>
+        <div className={styles.propertyBadges}>
+          {boosted && (
+            <span className={styles.propertyBoostBadge}>
+              <Sparkles
+                size={10}
+                aria-hidden="true"
+              />
+              BOOST
+            </span>
+          )}
+
+          <span className={styles.propertyTypeBadge}>
+            {labels[property.category] || property.category}
+          </span>
+
+          {property.listing && (
+            <span className={styles.propertyListingBadge}>
+              {getListingLabel(property.listing)}
+            </span>
+          )}
+        </div>
+
+        <div className={styles.propertyActions}>
+          {/* COMPARE BUTTON */}
+
+          <button
+            type="button"
+            onClick={compare}
+            className={[
+              styles.propertyAction,
+              selected ? styles.propertyActionActive : "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
+            aria-label={
+              selected
+                ? t("property.removeFromCompare")
+                : t("compare.compareProperties")
+            }
+            aria-pressed={selected}
+            title={t("property.compare")}
+          >
+            {selected ? (
+              <Check
+                size={15}
+                strokeWidth={3}
+              />
+            ) : (
+              <GitCompare size={15} />
+            )}
+          </button>
+
+          {/* FAVORITE BUTTON */}
+
+          <button
+            type="button"
+            onClick={favorite}
+            className={[
+              styles.propertyAction,
+              saved ? styles.propertyFavoriteActive : "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
+            aria-label={t("property.saveHome")}
+            aria-pressed={saved}
+            title={t("property.saveHome")}
+          >
+            <Heart
+              size={15}
+              className={[
+                saved ? styles.propertyHeartFilled : "",
+                heartAnimating ? styles.propertyHeartPop : "",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+            />
+          </button>
+        </div>
+      </div>
+
+      {/* ==========================================
+          PROPERTY CONTENT
+          ========================================== */}
+
       <Link
         href={`/properties/${property.id}`}
         className={styles.propertyCardLink}
       >
-        {/* IMAGE */}
+        {/* PROPERTY IMAGE */}
 
         <div className={styles.propertyMedia}>
           {image ? (
-            <img
+            <PropertyMediaImage
+              key={image}
               src={image}
               alt={property.title}
-              loading="lazy"
-              decoding="async"
-              className={styles.propertyImage}
             />
           ) : (
-            <div className={styles.propertyPlaceholder} />
+            <div
+              className={styles.propertyPlaceholder}
+              aria-hidden="true"
+            >
+              <House
+                size={36}
+                strokeWidth={1.35}
+              />
+            </div>
           )}
+        </div>
 
-          <div
-            className={styles.propertyImageShade}
-            aria-hidden="true"
-          />
+        {/* PROPERTY INFORMATION */}
 
-          {/* BADGES */}
-
-          <div className={styles.propertyBadges}>
-            {boosted && (
-              <span className={styles.propertyBoostBadge}>
-                <Sparkles size={12} aria-hidden="true" />
-                BOOST
-              </span>
-            )}
-
-            <span className={styles.propertyTypeBadge}>
-              {labels[property.category] || property.category}
-            </span>
-
-            {property.listing && (
-              <span className={styles.propertyListingBadge}>
-                {getListingLabel(property.listing)}
-              </span>
-            )}
-          </div>
-
+        <div className={styles.propertyBody}>
           {/* PRICE */}
 
-          <div className={styles.propertyPriceLayer}>
-            <div>
+          <div className={styles.propertyPriceBlock}>
+            <div className={styles.propertyPriceMain}>
               <span className={styles.propertyPriceLabel}>
                 {t("common.price")}
               </span>
@@ -179,35 +272,33 @@ export function PropertyCard({
               <strong className={styles.propertyPrice}>
                 {priceOf(property)}
               </strong>
-
-              {pricePerSquareMeter !== undefined && (
-                <span className={styles.propertySquarePrice}>
-                  {formatMoney(
-                    pricePerSquareMeter,
-                    property.currency,
-                  )}{" "}
-                  / m²
-                </span>
-              )}
             </div>
 
-            <span className={styles.propertyOpenIndicator}>
-              <MoveUpRight size={17} />
-            </span>
+            {pricePerSquareMeter !== undefined && (
+              <span className={styles.propertySquarePrice}>
+                {formatMoney(
+                  pricePerSquareMeter,
+                  property.currency,
+                )}{" "}
+                / m²
+              </span>
+            )}
           </div>
-        </div>
 
-        {/* PROPERTY DETAILS */}
+          {/* TITLE AND LOCATION */}
 
-        <div className={styles.propertyBody}>
           <div className={styles.propertyMainInfo}>
             <h3 className={styles.propertyTitle}>
               {property.title}
             </h3>
 
             <p className={styles.propertyLocation}>
-              <MapPin size={14} aria-hidden="true" />
-              {cityOf(property.city)}
+              <MapPin
+                size={13}
+                aria-hidden="true"
+              />
+
+              <span>{cityOf(property.city)}</span>
             </p>
 
             {property.agency && (
@@ -217,89 +308,63 @@ export function PropertyCard({
             )}
           </div>
 
-          <div className={styles.propertySpecs}>
+          {/* PROPERTY SPECIFICATIONS */}
+
+          <div
+            className={[
+              styles.propertySpecs,
+              !hasBedrooms
+                ? styles.propertySpecsTwo
+                : "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
+          >
             <span>
-              <BedDouble size={15} aria-hidden="true" />
+              <BedDouble
+                size={15}
+                aria-hidden="true"
+              />
+
               <strong>{property.rooms}</strong>
+
               <small>{t("common.rooms")}</small>
             </span>
 
             <span>
-              <Maximize2 size={15} aria-hidden="true" />
+              <Maximize2
+                size={15}
+                aria-hidden="true"
+              />
+
               <strong>{property.area}</strong>
+
               <small>m²</small>
             </span>
 
-            {property.bedrooms ? (
+            {hasBedrooms && (
               <span>
-                <BedDouble size={15} aria-hidden="true" />
+                <BedDouble
+                  size={15}
+                  aria-hidden="true"
+                />
+
                 <strong>{property.bedrooms}</strong>
+
                 <small>{t("property.bedrooms")}</small>
-              </span>
-            ) : (
-              <span className={styles.propertyExploreSpec}>
-                <MoveUpRight size={15} aria-hidden="true" />
-                <strong>{t("common.viewProperty")}</strong>
               </span>
             )}
           </div>
         </div>
       </Link>
 
-      {/* ACTIONS */}
-
-      <div className={styles.propertyActions}>
-        <button
-          type="button"
-          onClick={compare}
-          className={[
-            styles.propertyAction,
-            selected ? styles.propertyActionActive : "",
-          ]
-            .filter(Boolean)
-            .join(" ")}
-          aria-label={
-            selected
-              ? t("property.removeFromCompare")
-              : t("compare.compareProperties")
-          }
-          aria-pressed={selected}
-          data-tip={t("property.compare")}
-        >
-          {selected ? (
-            <Check size={17} strokeWidth={3} />
-          ) : (
-            <GitCompare size={17} />
-          )}
-        </button>
-
-        <button
-          type="button"
-          onClick={favorite}
-          className={[
-            styles.propertyAction,
-            saved ? styles.propertyFavoriteActive : "",
-          ]
-            .filter(Boolean)
-            .join(" ")}
-          aria-label={t("property.saveHome")}
-          aria-pressed={saved}
-          data-tip={t("property.saveHome")}
-        >
-          <Heart
-            size={17}
-            className={[
-              saved ? styles.propertyHeartFilled : "",
-              heartAnimating ? styles.propertyHeartPop : "",
-            ]
-              .filter(Boolean)
-              .join(" ")}
-          />
-        </button>
-      </div>
+      {/* ERROR MESSAGE */}
 
       {error && (
-        <p className={styles.propertyError}>
+        <p
+          className={styles.propertyError}
+          role="alert"
+        >
           {error}
         </p>
       )}
@@ -307,9 +372,64 @@ export function PropertyCard({
   );
 }
 
+/*
+ * PROPERTY IMAGE
+ *
+ * Handles broken image URLs without displaying
+ * the browser's broken-image icon or alt text.
+ */
+
+function PropertyMediaImage({
+  src,
+  alt,
+}: {
+  src: string;
+  alt: string;
+}) {
+  const [failed, setFailed] = useState(false);
+
+  if (failed) {
+    return (
+      <div
+        className={styles.propertyPlaceholder}
+        aria-hidden="true"
+      >
+        <House
+          size={36}
+          strokeWidth={1.35}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+      draggable={false}
+      className={styles.propertyImage}
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
+/*
+ * PROPERTY SKELETON
+ */
+
 export function PropertySkeleton() {
   return (
-    <div className={styles.propertySkeleton} aria-hidden="true">
+    <div
+      className={styles.propertySkeleton}
+      aria-hidden="true"
+    >
+      <div className={styles.propertySkeletonToolbar}>
+        <div className={styles.skeletonPulse} />
+        <div className={styles.skeletonPulse} />
+      </div>
+
       <div
         className={`${styles.skeletonPulse} ${styles.skeletonImage}`}
       />

@@ -131,7 +131,7 @@
   backdrop-filter: blur(12px);
 }
 
-.catalogHeroMark > span {
+.catalogHeroMark>span {
   display: grid;
   width: 2.45rem;
   height: 2.45rem;
@@ -237,7 +237,7 @@
   padding: 0 0.2rem;
 }
 
-.catalogQuickLinks > span {
+.catalogQuickLinks>span {
   color: #9d8672;
   font-size: 0.66rem;
   font-weight: 760;
@@ -354,10 +354,7 @@
 .catalogSearchBottom {
   display: grid;
   grid-template-columns:
-    minmax(0, 1fr)
-    minmax(0, 1fr)
-    minmax(12rem, 0.9fr)
-    minmax(12rem, 0.95fr);
+    minmax(0, 1fr) minmax(0, 1fr) minmax(12rem, 0.9fr) minmax(12rem, 0.95fr);
   gap: 0.6rem;
   margin-top: 0.6rem;
 }
@@ -382,7 +379,7 @@
   background: #fcf8f3;
 }
 
-.catalogNumberField > span {
+.catalogNumberField>span {
   flex: 0 0 auto;
   color: #9b7453;
   font-size: 0.56rem;
@@ -752,7 +749,7 @@
   padding: 4rem 1rem 0.95rem;
 }
 
-.propertyPriceLayer > div {
+.propertyPriceLayer>div {
   display: grid;
   gap: 0.05rem;
 }
@@ -836,8 +833,15 @@
   font-weight: 630;
 }
 
-.propertyAgency { display: inline-flex; max-width: 100%; margin-top: .35rem; }
-.propertyAgency > :global(*) { min-width: 0; }
+.propertyAgency {
+  display: inline-flex;
+  max-width: 100%;
+  margin-top: .35rem;
+}
+
+.propertyAgency> :global(*) {
+  min-width: 0;
+}
 
 .propertyLocation svg {
   flex: 0 0 auto;
@@ -855,7 +859,7 @@
   background: #faf5ef;
 }
 
-.propertySpecs > span {
+.propertySpecs>span {
   display: flex;
   min-width: 0;
   min-height: 3.2rem;
@@ -867,7 +871,7 @@
   color: #9b7656;
 }
 
-.propertySpecs > span:last-child {
+.propertySpecs>span:last-child {
   border-right: 0;
 }
 
@@ -971,12 +975,15 @@
   0% {
     transform: scale(1);
   }
+
   35% {
     transform: scale(1.34);
   }
+
   70% {
     transform: scale(0.88);
   }
+
   100% {
     transform: scale(1);
   }
@@ -1059,7 +1066,7 @@
   padding: 1.2rem;
 }
 
-.catalogError > svg {
+.catalogError>svg {
   color: #ab7350;
 }
 
@@ -1083,7 +1090,7 @@
   text-align: center;
 }
 
-.catalogEmpty > span {
+.catalogEmpty>span {
   display: grid;
   width: 3.4rem;
   height: 3.4rem;
@@ -1126,7 +1133,7 @@
   text-align: center;
 }
 
-.loginRequired > svg {
+.loginRequired>svg {
   color: #a2734d;
 }
 
@@ -1329,6 +1336,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .propertyCard,
   .propertyImage,
   .propertyAction,
@@ -1364,17 +1372,13 @@
   border: 1px solid #dfc18e;
   border-radius: 1.7rem;
   background:
-    radial-gradient(
-      circle at 95% 0%,
+    radial-gradient(circle at 95% 0%,
       rgba(224, 188, 131, 0.32),
-      transparent 20rem
-    ),
-    linear-gradient(
-      140deg,
+      transparent 20rem),
+    linear-gradient(140deg,
       #fffaf1 0%,
       #f7ecd9 52%,
-      #fbf7f0 100%
-    );
+      #fbf7f0 100%);
   box-shadow:
     0 1.2rem 3rem rgba(77, 51, 29, 0.08),
     inset 0 1px rgba(255, 255, 255, 0.85);
@@ -1468,14 +1472,14 @@
   margin-top: 1.35rem;
 }
 
-.featuredGrid > * {
+.featuredGrid>* {
   border-color: #d6b57c;
   box-shadow:
     0 0.8rem 1.7rem rgba(91, 60, 31, 0.1),
     0 0 0 1px rgba(224, 188, 131, 0.12);
 }
 
-.featuredGrid > *:hover {
+.featuredGrid>*:hover {
   border-color: #b98a4c;
   box-shadow:
     0 1.25rem 2.5rem rgba(91, 60, 31, 0.15),
@@ -1596,4 +1600,1187 @@
   .resultsSection {
     margin-top: 2.2rem;
   }
+
+
+  /* ==========================================
+   RENTORA — MOBILE PROPERTY CARD REDESIGN
+   ========================================== */
+
+  @media (max-width: 620px) {
+    .propertyGrid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .propertyCard {
+      width: 100%;
+      min-width: 0;
+      border-radius: 18px;
+      box-shadow: 0 5px 18px rgba(65, 44, 29, 0.07);
+    }
+
+    .propertyCard:hover {
+      transform: none;
+    }
+
+    .propertyCardLink {
+      min-width: 0;
+    }
+
+    /* Image */
+
+    .propertyMedia {
+      width: 100%;
+      aspect-ratio: 1.3 / 1;
+      border-radius: 17px 17px 0 0;
+    }
+
+    .propertyBadges {
+      top: 12px;
+      left: 12px;
+      max-width: calc(100% - 76px);
+      gap: 6px;
+    }
+
+    .propertyTypeBadge,
+    .propertyListingBadge,
+    .propertyBoostBadge {
+      min-height: 28px;
+      padding: 0 9px;
+      font-size: 10px;
+      letter-spacing: 0.025em;
+    }
+
+    /* Price */
+
+    .propertyPriceLayer {
+      padding: 50px 14px 13px;
+      gap: 8px;
+    }
+
+    .propertyPriceLabel {
+      font-size: 10px;
+    }
+
+    .propertyPrice {
+      font-size: clamp(21px, 6vw, 26px);
+      line-height: 1.15;
+      overflow-wrap: anywhere;
+    }
+
+    .propertySquarePrice {
+      margin-top: 4px;
+      font-size: 11px;
+    }
+
+    .propertyOpenIndicator {
+      width: 36px;
+      height: 36px;
+      opacity: 1;
+      transform: none;
+      flex: 0 0 auto;
+    }
+
+    /* Content */
+
+    .propertyBody {
+      padding: 15px;
+    }
+
+    .propertyTitle {
+      font-size: 16px;
+      line-height: 1.4;
+      letter-spacing: -0.025em;
+      overflow-wrap: anywhere;
+    }
+
+    .propertyLocation {
+      align-items: flex-start;
+      gap: 6px;
+      margin-top: 9px;
+      font-size: 13px;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .propertyLocation svg {
+      width: 15px;
+      height: 15px;
+      margin-top: 2px;
+    }
+
+    .propertyAgency {
+      margin-top: 9px;
+    }
+
+    /* Specifications */
+
+    .propertySpecs {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin-top: 15px;
+      border-radius: 12px;
+    }
+
+    .propertySpecs>span {
+      min-height: 76px;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      padding: 9px 3px;
+      text-align: center;
+    }
+
+    .propertySpecs>span svg {
+      width: 19px;
+      height: 19px;
+      flex: 0 0 auto;
+    }
+
+    .propertySpecs strong {
+      font-size: 14px;
+      line-height: 1.2;
+    }
+
+    .propertySpecs small {
+      max-width: 100%;
+      overflow: visible;
+      white-space: normal;
+      text-align: center;
+      text-overflow: clip;
+      font-size: 11px;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    .propertyExploreSpec strong {
+      font-size: 11px;
+      overflow-wrap: anywhere;
+    }
+
+    /* Action buttons */
+
+    .propertyActions {
+      top: 10px;
+      right: 10px;
+      gap: 7px;
+    }
+
+    .propertyAction {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      touch-action: manipulation;
+    }
+
+    .propertyAction:hover {
+      transform: none;
+    }
+
+    .propertyAction::after {
+      display: none;
+    }
+
+    .propertyError {
+      padding: 11px 14px;
+      font-size: 12px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    /* Loading state */
+
+    .propertySkeleton {
+      width: 100%;
+      border-radius: 18px;
+    }
+
+    .skeletonImage {
+      aspect-ratio: 1.3 / 1;
+    }
+
+    .skeletonBody {
+      padding: 15px;
+    }
+  }
+
+  @media (max-width: 359px) {
+    .propertyBody {
+      padding: 12px;
+    }
+
+    .propertySpecs>span {
+      padding-inline: 2px;
+    }
+
+    .propertySpecs small {
+      font-size: 10px;
+    }
+
+    .propertyActions {
+      gap: 5px;
+    }
+  }
+
+
+  /* =========================================================
+   RENTORA — MOBILE EXPLORE GRID
+   Two-column property cards and compact card layout
+   ========================================================= */
+
+  @media (max-width: 620px) {
+
+    /* Two cards per row */
+
+    .propertyGrid,
+    .featuredGrid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: stretch;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    /* Featured section */
+
+    .featuredSection {
+      margin-top: 1.4rem;
+      padding: 12px;
+      border-radius: 16px;
+    }
+
+    .featuredHeader {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .featuredTitle {
+      font-size: clamp(1.15rem, 4.5vw, 1.45rem);
+      line-height: 1.15;
+      letter-spacing: -0.04em;
+    }
+
+    .featuredEyebrow {
+      font-size: 9px;
+    }
+
+    .featuredCount {
+      min-height: 32px;
+      padding: 4px 9px;
+      font-size: 11px;
+    }
+
+    .featuredGrid {
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    /* Card */
+
+    .propertyCard {
+      width: 100%;
+      min-width: 0;
+      height: 100%;
+      border-radius: 14px;
+      box-shadow: 0 4px 14px rgba(65, 44, 29, 0.07);
+    }
+
+    .propertyCard:hover {
+      transform: none;
+    }
+
+    .propertyCardLink {
+      width: 100%;
+      min-width: 0;
+      height: 100%;
+    }
+
+    /* Image */
+
+    .propertyMedia {
+      width: 100%;
+      aspect-ratio: 1.12 / 1;
+      border-radius: 13px 13px 0 0;
+    }
+
+    .propertyImage,
+    .propertyPlaceholder {
+      width: 100%;
+      height: 100%;
+    }
+
+    .propertyImage {
+      object-fit: cover;
+    }
+
+    .propertyPlaceholder {
+      display: grid;
+      place-items: center;
+      color: #e9c28e;
+      background:
+        radial-gradient(circle at 72% 18%, #b68b60, transparent 30%),
+        linear-gradient(135deg, #59412f, #261b15);
+    }
+
+    .propertyPlaceholder svg {
+      width: 32px;
+      height: 32px;
+      opacity: 0.85;
+    }
+
+    /* Badges */
+
+    .propertyBadges {
+      top: 7px;
+      left: 7px;
+      max-width: calc(100% - 88px);
+      gap: 4px;
+      z-index: 3;
+    }
+
+    .propertyTypeBadge,
+    .propertyListingBadge,
+    .propertyBoostBadge {
+      min-height: 20px;
+      padding: 0 6px;
+      border-radius: 7px;
+      font-size: 7px;
+      font-weight: 850;
+      letter-spacing: 0;
+      line-height: 1.1;
+    }
+
+    .propertyBoostBadge svg {
+      width: 9px;
+      height: 9px;
+    }
+
+    /* Price */
+
+    .propertyPriceLayer {
+      gap: 5px;
+      padding: 32px 9px 8px;
+    }
+
+    .propertyPriceLayer>div {
+      min-width: 0;
+    }
+
+    .propertyPriceLabel {
+      font-size: 8px;
+      letter-spacing: 0.07em;
+    }
+
+    .propertyPrice {
+      font-size: clamp(14px, 4.1vw, 18px);
+      line-height: 1.1;
+      letter-spacing: -0.045em;
+      overflow-wrap: anywhere;
+    }
+
+    .propertySquarePrice {
+      margin-top: 3px;
+      font-size: 8px;
+      line-height: 1.2;
+    }
+
+    .propertyOpenIndicator {
+      display: none;
+    }
+
+    /* Card content */
+
+    .propertyBody {
+      min-width: 0;
+      padding: 10px 9px 10px;
+    }
+
+    .propertyMainInfo {
+      min-width: 0;
+    }
+
+    .propertyTitle {
+      min-height: 32px;
+      font-size: 12px;
+      line-height: 1.35;
+      letter-spacing: -0.025em;
+      overflow-wrap: anywhere;
+      -webkit-line-clamp: 2;
+    }
+
+    .propertyLocation {
+      align-items: center;
+      gap: 4px;
+      margin-top: 5px;
+      font-size: 10px;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    .propertyLocation svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    /* Agency badge stays on the detail page */
+
+    .propertyAgency {
+      display: none;
+    }
+
+    /* Specifications */
+
+    .propertySpecs {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0;
+      margin-top: 10px;
+      border-radius: 9px;
+    }
+
+    .propertySpecsTwo {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .propertySpecs>span {
+      min-width: 0;
+      min-height: 52px;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+      padding: 5px 2px;
+      border-right: 1px solid #eadfd3;
+    }
+
+    .propertySpecs>span svg {
+      width: 15px;
+      height: 15px;
+      flex: 0 0 auto;
+    }
+
+    .propertySpecs strong {
+      font-size: 11px;
+      line-height: 1.15;
+    }
+
+    .propertySpecs small {
+      max-width: 100%;
+      overflow: visible;
+      font-size: 8px;
+      line-height: 1.2;
+      text-align: center;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      text-overflow: clip;
+    }
+
+    /* Compare and favorite */
+
+    .propertyActions {
+      top: 7px;
+      right: 7px;
+      gap: 4px;
+    }
+
+    .propertyAction {
+      width: 38px;
+      height: 38px;
+      min-width: 38px;
+      min-height: 38px;
+      border-radius: 50%;
+      touch-action: manipulation;
+    }
+
+    .propertyAction svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .propertyAction:hover {
+      transform: none;
+    }
+
+    .propertyAction::after {
+      display: none;
+    }
+
+    /* Error and loading */
+
+    .propertyError {
+      padding: 9px;
+      font-size: 10px;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .propertySkeleton {
+      min-width: 0;
+      border-radius: 14px;
+    }
+
+    .skeletonImage {
+      aspect-ratio: 1.12 / 1;
+    }
+
+    .skeletonBody {
+      padding: 10px;
+    }
+  }
+
+  /* Extra-small screens */
+
+  @media (max-width: 359px) {
+
+    .propertyGrid,
+    .featuredGrid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    .propertyMedia {
+      aspect-ratio: 1.35 / 1;
+    }
+
+    .propertyTitle {
+      font-size: 14px;
+    }
+
+    .propertyPrice {
+      font-size: 20px;
+    }
+
+  }
+
+  /* =========================================================
+   RENTORA — PROPERTY CARD VISUAL REWORK
+   Clean image, compact badges and smaller actions
+   ========================================================= */
+
+  .propertyCard {
+    display: flex;
+    min-width: 0;
+    height: 100%;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid #e5d8ca;
+    border-radius: 16px;
+    background: #fffdf9;
+    box-shadow: 0 5px 18px rgba(65, 44, 29, 0.055);
+    transition:
+      transform 200ms ease,
+      box-shadow 200ms ease,
+      border-color 200ms ease;
+  }
+
+  .propertyCard:hover {
+    border-color: #cfad84;
+    box-shadow: 0 12px 26px rgba(65, 44, 29, 0.11);
+    transform: translateY(-3px);
+  }
+
+  /* TOP TOOLBAR */
+
+  .propertyCardToolbar {
+    display: flex;
+    min-width: 0;
+    min-height: 45px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    border-bottom: 1px solid #f0e8df;
+    background: #fffdf9;
+    padding: 6px 8px;
+  }
+
+  .propertyBadges {
+    position: static;
+    display: flex;
+    min-width: 0;
+    max-width: calc(100% - 76px);
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    overflow: hidden;
+  }
+
+  .propertyTypeBadge,
+  .propertyListingBadge,
+  .propertyBoostBadge {
+    display: inline-flex;
+    min-width: 0;
+    min-height: 22px;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border-radius: 6px;
+    padding: 3px 6px;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 0.015em;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+    backdrop-filter: none;
+  }
+
+  .propertyTypeBadge {
+    border: 1px solid #e9dfd5;
+    background: #f4eee7;
+    color: #604a37;
+  }
+
+  .propertyListingBadge {
+    border: 1px solid #e5d3bf;
+    background: #fff9f1;
+    color: #8a6344;
+  }
+
+  .propertyBoostBadge {
+    border: 1px solid #ebd09e;
+    background: #f7e4bd;
+    color: #785122;
+    box-shadow: none;
+  }
+
+  .propertyBoostBadge svg {
+    width: 10px;
+    height: 10px;
+    flex: 0 0 auto;
+  }
+
+  /* SMALLER ACTION BUTTONS */
+
+  .propertyActions {
+    position: static;
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .propertyAction {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+    place-items: center;
+    border: 1px solid #e9ded2;
+    border-radius: 50%;
+    background: #f8f3ed;
+    color: #69513c;
+    box-shadow: none;
+    backdrop-filter: none;
+    transition:
+      background 150ms ease,
+      color 150ms ease,
+      border-color 150ms ease,
+      transform 150ms ease;
+  }
+
+  .propertyAction:hover {
+    transform: scale(1.05);
+    border-color: #cba87e;
+    background: #f0e2d1;
+  }
+
+  .propertyAction:active {
+    transform: scale(0.95);
+  }
+
+  .propertyAction::after {
+    display: none;
+  }
+
+  .propertyActionActive {
+    border-color: #c9a36f;
+    background: #493327;
+    color: #f5d6a7;
+  }
+
+  .propertyFavoriteActive {
+    border-color: #e3b8b2;
+    background: #fff1ef;
+    color: #b45b59;
+  }
+
+  .propertyHeartFilled {
+    fill: currentColor;
+  }
+
+  /* IMAGE — NO TEXT OR BUTTON OVERLAYS */
+
+  .propertyCardLink {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 0;
+    text-decoration: none;
+  }
+
+  .propertyMedia {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1.48 / 1;
+    overflow: hidden;
+    border-radius: 0;
+    background: #eee4d7;
+  }
+
+  .propertyImage {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform 350ms ease;
+  }
+
+  .propertyCard:hover .propertyImage {
+    transform: scale(1.025);
+  }
+
+  .propertyPlaceholder {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    place-items: center;
+    background:
+      radial-gradient(circle at 75% 20%,
+        rgba(215, 185, 146, 0.45),
+        transparent 35%),
+      linear-gradient(145deg, #f4eee5, #e9ddcf);
+    color: #a17c57;
+  }
+
+  .propertyPlaceholder svg {
+    width: 36px;
+    height: 36px;
+  }
+
+  /* PRICE — BELOW THE PHOTOGRAPH */
+
+  .propertyBody {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 9px;
+    padding: 11px 11px 12px;
+  }
+
+  .propertyPriceBlock {
+    display: flex;
+    min-width: 0;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 5px;
+    padding-bottom: 7px;
+    border-bottom: 1px solid #f0e6dc;
+  }
+
+  .propertyPriceMain {
+    display: grid;
+    min-width: 0;
+    gap: 2px;
+  }
+
+  .propertyPriceLabel {
+    color: #a28b75;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .propertyPrice {
+    color: #37271d;
+    font-size: clamp(15px, 1.6vw, 21px);
+    font-weight: 760;
+    letter-spacing: -0.045em;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+
+  .propertySquarePrice {
+    max-width: 44%;
+    color: #927e6b;
+    font-size: 9px;
+    font-weight: 650;
+    line-height: 1.3;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  /* TITLE AND LOCATION */
+
+  .propertyMainInfo {
+    display: grid;
+    min-width: 0;
+    gap: 4px;
+  }
+
+  .propertyTitle {
+    display: -webkit-box;
+    overflow: hidden;
+    min-height: 35px;
+    margin: 0;
+    color: #34271f;
+    font-size: 13px;
+    font-weight: 730;
+    letter-spacing: -0.025em;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .propertyLocation {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    margin: 0;
+    color: #887663;
+    font-size: 10px;
+    font-weight: 650;
+    line-height: 1.3;
+  }
+
+  .propertyLocation svg {
+    flex: 0 0 auto;
+    width: 12px;
+    height: 12px;
+    color: #aa7951;
+  }
+
+  .propertyAgency {
+    display: inline-flex;
+    max-width: 100%;
+    margin-top: 3px;
+  }
+
+  /* SPECS */
+
+  .propertySpecs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: auto;
+    overflow: hidden;
+    border: 1px solid #ebdfd2;
+    border-radius: 10px;
+    background: #faf5ef;
+  }
+
+  .propertySpecsTwo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .propertySpecs>span {
+    display: flex;
+    min-width: 0;
+    min-height: 55px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border-right: 1px solid #eadfd3;
+    padding: 5px 2px;
+    color: #a07853;
+  }
+
+  .propertySpecs>span:last-child {
+    border-right: 0;
+  }
+
+  .propertySpecs>span svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .propertySpecs strong {
+    color: #49372a;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  .propertySpecs small {
+    color: #907d6b;
+    font-size: 8px;
+    font-weight: 650;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* ERROR AND SKELETON */
+
+  .propertyError {
+    margin: 0;
+    border-top: 1px solid #f0d5d2;
+    background: #fff1f0;
+    padding: 9px 11px;
+    color: #ad4c48;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+  }
+
+  .propertySkeleton {
+    overflow: hidden;
+    border: 1px solid #e5dacf;
+    border-radius: 15px;
+    background: #fffdf9;
+  }
+
+  .propertySkeletonToolbar {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .propertySkeletonToolbar>div:first-child {
+    width: 45%;
+    height: 20px;
+    border-radius: 6px;
+  }
+
+  .propertySkeletonToolbar>div:last-child {
+    width: 65px;
+    height: 30px;
+    border-radius: 20px;
+  }
+
+  /* =========================================================
+   MOBILE
+   ========================================================= */
+
+  @media (max-width: 620px) {
+
+    .propertyGrid,
+    .featuredGrid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: stretch;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .featuredSection {
+      margin-top: 1.5rem;
+      padding: 12px;
+      border-radius: 16px;
+    }
+
+    .featuredHeader {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .featuredTitle {
+      font-size: clamp(18px, 4.8vw, 22px);
+      line-height: 1.2;
+    }
+
+    .featuredEyebrow {
+      font-size: 9px;
+    }
+
+    .featuredCount {
+      min-height: 30px;
+      padding: 4px 8px;
+      font-size: 10px;
+    }
+
+    .propertyCard {
+      border-radius: 14px;
+      box-shadow: 0 4px 13px rgba(65, 44, 29, 0.06);
+    }
+
+    .propertyCard:hover {
+      transform: none;
+    }
+
+    .propertyCardToolbar {
+      min-height: 40px;
+      gap: 4px;
+      padding: 5px 6px;
+    }
+
+    .propertyBadges {
+      max-width: calc(100% - 70px);
+      gap: 3px;
+    }
+
+    .propertyTypeBadge,
+    .propertyListingBadge,
+    .propertyBoostBadge {
+      min-height: 19px;
+      padding: 3px 5px;
+      border-radius: 5px;
+      font-size: 7px;
+    }
+
+    .propertyBoostBadge svg {
+      width: 8px;
+      height: 8px;
+    }
+
+    .propertyActions {
+      gap: 4px;
+    }
+
+    .propertyAction {
+      width: 31px;
+      height: 31px;
+      min-width: 31px;
+      min-height: 31px;
+    }
+
+    .propertyAction svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .propertyMedia {
+      aspect-ratio: 1.35 / 1;
+    }
+
+    .propertyBody {
+      gap: 7px;
+      padding: 9px 8px 9px;
+    }
+
+    .propertyPriceBlock {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 2px;
+      padding-bottom: 6px;
+    }
+
+    .propertyPrice {
+      font-size: clamp(14px, 4vw, 17px);
+      letter-spacing: -0.04em;
+    }
+
+    .propertySquarePrice {
+      max-width: 100%;
+      font-size: 8px;
+      text-align: left;
+    }
+
+    .propertyTitle {
+      min-height: 33px;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .propertyLocation {
+      font-size: 9px;
+    }
+
+    .propertyAgency {
+      display: none;
+    }
+
+    .propertySpecs {
+      margin-top: 2px;
+      border-radius: 8px;
+    }
+
+    .propertySpecs>span {
+      min-height: 49px;
+      gap: 2px;
+      padding: 4px 1px;
+    }
+
+    .propertySpecs>span svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .propertySpecs strong {
+      font-size: 10px;
+    }
+
+    .propertySpecs small {
+      font-size: 7px;
+    }
+
+    .skeletonImage {
+      aspect-ratio: 1.35 / 1;
+    }
+
+    .skeletonBody {
+      padding: 9px;
+    }
+
+    .resultsSection {
+      margin-top: 2rem;
+    }
+  }
+
+  /* Very narrow screens */
+
+  @media (max-width: 359px) {
+
+    .propertyGrid,
+    .featuredGrid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    .propertyMedia {
+      aspect-ratio: 1.5 / 1;
+    }
+
+    .propertyCardToolbar {
+      padding: 7px 9px;
+    }
+
+    .propertyTypeBadge,
+    .propertyListingBadge,
+    .propertyBoostBadge {
+      font-size: 9px;
+    }
+
+    .propertyAction {
+      width: 35px;
+      height: 35px;
+      min-width: 35px;
+      min-height: 35px;
+    }
+
+    .propertyPrice {
+      font-size: 20px;
+    }
+
+    .propertyTitle {
+      font-size: 14px;
+    }
+
+    .propertySpecs small {
+      font-size: 9px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+
+    .propertyCard,
+    .propertyImage,
+    .propertyAction {
+      transition: none;
+    }
+  }
+
+
 }

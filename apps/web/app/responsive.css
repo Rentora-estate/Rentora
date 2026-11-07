@@ -62,7 +62,7 @@ select:focus-visible {
  * pushing page content below the header. */
 .mobile-navigation-backdrop {
   position: fixed;
-  z-index: 29;
+  z-index: 45;
   inset: 88px 0 0;
   overflow-y: auto;
   background: rgba(37, 28, 22, 0.38);
@@ -193,7 +193,7 @@ select:focus-visible {
   }
 
   .mobile-navigation-backdrop {
-    inset: 72px 0 0;
+    inset: 86px 0 0;
   }
 
   .mobile-navigation-sheet {

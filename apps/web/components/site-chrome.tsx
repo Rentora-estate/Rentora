@@ -33,8 +33,8 @@ import { RentoraLogo } from "./rentora-logo";
 const isActive = (path: string, href: string) =>
   href === "/properties"
     ? path === "/properties" ||
-    path.startsWith("/properties/") ||
-    path === "/search"
+      path.startsWith("/properties/") ||
+      path === "/search"
     : path === href || path.startsWith(`${href}/`);
 
 type AgencyMenuState = "checking" | "exists" | "missing" | "error";
@@ -63,7 +63,7 @@ function LanguageSelector({ compact = false }: { compact?: boolean }) {
   ];
 
   useEffect(() => {
-    const close = (event: MouseEvent) => {
+    const close = (event: PointerEvent) => {
       if (
         root.current &&
         !root.current.contains(event.target as Node)
@@ -72,18 +72,19 @@ function LanguageSelector({ compact = false }: { compact?: boolean }) {
       }
     };
 
-    document.addEventListener("mousedown", close);
+    document.addEventListener("pointerdown", close);
 
     return () => {
-      document.removeEventListener("mousedown", close);
+      document.removeEventListener("pointerdown", close);
     };
   }, []);
 
   return (
     <div
       ref={root}
-      className={`language-selector ${compact ? "language-selector-mobile" : ""
-        }`}
+      className={`language-selector ${
+        compact ? "language-selector-mobile" : ""
+      }`}
     >
       <button
         type="button"
@@ -184,6 +185,7 @@ export function Header() {
 
   const pathname = usePathname();
   const params = useSearchParams();
+  const paramsKey = params.toString();
 
   const [open, setOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -195,12 +197,12 @@ export function Header() {
   const [agencyState, setAgencyState] =
     useState<AgencyMenuState>("checking");
 
-  // Close dropdowns when navigating to another page.
+  // Close dropdowns when navigating to another page or query.
   useEffect(() => {
     setOpen(false);
     setAccountOpen(false);
     setAuthOptionsOpen(false);
-  }, [pathname]);
+  }, [pathname, paramsKey]);
 
   // Do not leave an account dropdown open after auth changes.
   useEffect(() => {
@@ -295,8 +297,8 @@ export function Header() {
 
   const agencyRefreshKey =
     pathname === "/my-agency" ||
-      pathname === "/agency/create" ||
-      pathname === "/profile"
+    pathname === "/agency/create" ||
+    pathname === "/profile"
       ? pathname
       : "";
 
@@ -430,231 +432,237 @@ export function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#e7dfd4] bg-[#fbf9f5]/90 backdrop-blur-xl">
-      <div className="shell flex min-h-[88px] items-center justify-between py-4">
-        <Link href="/" aria-label="Rentora home">
-          <RentoraLogo variant="header" size="nav" />
-        </Link>
-
-        {/* Desktop navigation */}
-        <nav className="hidden items-center gap-1 rounded-2xl border border-stone-200/80 bg-white/70 p-1 xl:flex">
-          {links.map((link) => {
-            const Icon = link.icon;
-
-            return (
-              <Link
-                key={link.section}
-                href={link.href}
-                className={`nav-link ${isActive(
-                  pathname,
-                  link.section === "explore"
-                    ? "/properties"
-                    : link.href,
-                )
-                  ? "is-active"
-                  : ""
-                  }`}
-              >
-                <Icon size={15} />
-                {link.label}
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* Desktop actions */}
-        <div className="hidden items-center gap-3 xl:flex">
-          <LanguageSelector />
-
+    <>
+      <header className="sticky top-0 z-50 border-b border-[#e7dfd4] bg-[#fbf9f5]/90 backdrop-blur-xl">
+        <div className="shell flex min-h-[88px] items-center justify-between py-4">
           <Link
-            href="/properties/create"
-            className="btn-secondary gap-1.5 px-3 py-2 text-xs"
+            href="/"
+            aria-label="Rentora home"
+            className="inline-flex shrink-0 items-center"
           >
-            <Plus size={15} />
-            {t("navigation.addListing")}
+            <RentoraLogo variant="header" size="nav" />
           </Link>
 
-          {loading ? (
-            // Avoid showing the wrong account state during initialization.
-            <div
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#eee5da] px-3"
-              role="status"
-              aria-label="Loading account"
-            >
-              <span className="h-7 w-7 animate-pulse rounded-lg bg-stone-200" />
-              <span className="h-2 w-12 animate-pulse rounded-full bg-stone-200" />
-            </div>
-          ) : user ? (
-            // Authenticated user menu.
-            <div className="relative" ref={accountMenuRoot}>
-              <button
-                type="button"
-                onClick={() =>
-                  setAccountOpen((value) => !value)
-                }
-                className={`account-menu-trigger ${accountOpen ? "is-open" : ""
+          {/* Desktop navigation */}
+          <nav className="hidden items-center gap-1 rounded-2xl border border-stone-200/80 bg-white/70 p-1 xl:flex">
+            {links.map((link) => {
+              const Icon = link.icon;
+
+              return (
+                <Link
+                  key={link.section}
+                  href={link.href}
+                  className={`nav-link ${
+                    isActive(
+                      pathname,
+                      link.section === "explore"
+                        ? "/properties"
+                        : link.href,
+                    )
+                      ? "is-active"
+                      : ""
                   }`}
-                aria-label={
-                  user.name || t("navigation.profile")
-                }
-                aria-haspopup="menu"
-                aria-expanded={accountOpen}
-              >
-                <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#ead8bd] text-[#513f30]">
-                  <UserRound size={16} />
-                </span>
-
-                <span className="max-w-24 truncate text-sm font-bold text-stone-700">
-                  {user.name || t("navigation.profile")}
-                </span>
-
-                <ChevronDown size={15} />
-              </button>
-
-              {accountOpen && (
-                <div
-                  className="account-menu !min-w-[270px]"
-                  role="menu"
-                  aria-label={t("navigation.profile")}
                 >
-                  <Link
-                    href="/profile"
-                    role="menuitem"
-                    onClick={() => setAccountOpen(false)}
-                  >
-                    <UserRound size={15} />
-                    {t("navigation.profile")}
-                  </Link>
+                  <Icon size={15} />
+                  {link.label}
+                </Link>
+              );
+            })}
+          </nav>
 
+          {/* Desktop actions */}
+          <div className="hidden items-center gap-3 xl:flex">
+            <LanguageSelector />
+
+            <Link
+              href="/properties/create"
+              className="btn-secondary gap-1.5 px-3 py-2 text-xs"
+            >
+              <Plus size={15} />
+              {t("navigation.addListing")}
+            </Link>
+
+            {loading ? (
+              <div
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#eee5da] px-3"
+                role="status"
+                aria-label="Loading account"
+              >
+                <span className="h-7 w-7 animate-pulse rounded-lg bg-stone-200" />
+                <span className="h-2 w-12 animate-pulse rounded-full bg-stone-200" />
+              </div>
+            ) : user ? (
+              <div className="relative" ref={accountMenuRoot}>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setAccountOpen((value) => !value)
+                  }
+                  className={`account-menu-trigger ${
+                    accountOpen ? "is-open" : ""
+                  }`}
+                  aria-label={
+                    user.name || t("navigation.profile")
+                  }
+                  aria-haspopup="menu"
+                  aria-expanded={accountOpen}
+                >
+                  <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#ead8bd] text-[#513f30]">
+                    <UserRound size={16} />
+                  </span>
+
+                  <span className="max-w-24 truncate text-sm font-bold text-stone-700">
+                    {user.name || t("navigation.profile")}
+                  </span>
+
+                  <ChevronDown size={15} />
+                </button>
+
+                {accountOpen && (
                   <div
-                    className="my-1 h-px bg-[#eee5da]"
-                    aria-hidden="true"
-                  />
+                    className="account-menu !min-w-[270px]"
+                    role="menu"
+                    aria-label={t("navigation.profile")}
+                  >
+                    <Link
+                      href="/profile"
+                      role="menuitem"
+                      onClick={() => setAccountOpen(false)}
+                    >
+                      <UserRound size={15} />
+                      {t("navigation.profile")}
+                    </Link>
 
-                  <Link
-                    href={
-                      agencyState === "missing"
-                        ? "/agency/create"
-                        : "/my-agency"
-                    }
-                    role="menuitem"
-                    onClick={() => setAccountOpen(false)}
-                    aria-current={
-                      pathname === "/my-agency" ||
+                    <div
+                      className="my-1 h-px bg-[#eee5da]"
+                      aria-hidden="true"
+                    />
+
+                    <Link
+                      href={
+                        agencyState === "missing"
+                          ? "/agency/create"
+                          : "/my-agency"
+                      }
+                      role="menuitem"
+                      onClick={() => setAccountOpen(false)}
+                      aria-current={
+                        pathname === "/my-agency" ||
                         pathname === "/agency/create"
-                        ? "page"
-                        : undefined
-                    }
-                  >
-                    <Building2 size={15} />
-                    {agencyChecking
-                      ? t("agency.myAgency")
-                      : agencyLabel}
-                  </Link>
+                          ? "page"
+                          : undefined
+                      }
+                    >
+                      <Building2 size={15} />
+                      {agencyChecking
+                        ? t("agency.myAgency")
+                        : agencyLabel}
+                    </Link>
 
-                  {accountLinks.slice(1).map(
-                    ({ href, label, icon: Icon }) => (
-                      <Link
-                        key={href}
-                        href={href}
-                        role="menuitem"
-                        onClick={() => setAccountOpen(false)}
-                      >
-                        <Icon size={15} />
-                        {label}
-                      </Link>
-                    ),
-                  )}
+                    {accountLinks.slice(1).map(
+                      ({ href, label, icon: Icon }) => (
+                        <Link
+                          key={href}
+                          href={href}
+                          role="menuitem"
+                          onClick={() => setAccountOpen(false)}
+                        >
+                          <Icon size={15} />
+                          {label}
+                        </Link>
+                      ),
+                    )}
 
-                  <div
-                    className="my-1 h-px bg-[#eee5da]"
-                    aria-hidden="true"
-                  />
+                    <div
+                      className="my-1 h-px bg-[#eee5da]"
+                      aria-hidden="true"
+                    />
 
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={handleSignOut}
-                  >
-                    <LogOut size={15} />
-                    {t("navigation.logOut")}
-                  </button>
-                </div>
-              )}
-            </div>
-          ) : (
-            // Guest menu: choose sign-in or account creation.
-            <div className="relative" ref={authOptionsRoot}>
-              <button
-                type="button"
-                className="auth-choice-trigger btn-secondary inline-flex items-center gap-2 px-3 py-2 text-xs"
-                onClick={() =>
-                  setAuthOptionsOpen((value) => !value)
-                }
-                aria-haspopup="menu"
-                aria-expanded={authOptionsOpen}
-              >
-                <LogIn size={15} />
-
-                <span>
-                  {t("auth.signIn")} / {t("navigation.createAccount")}
-                </span>
-
-                <ChevronDown size={14} />
-              </button>
-
-              {authOptionsOpen && (
-                <div
-                  className="account-menu !min-w-[220px]"
-                  role="menu"
-                  aria-label={`${t("auth.signIn")} / ${t("navigation.createAccount")}`}
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={handleSignOut}
+                    >
+                      <LogOut size={15} />
+                      {t("navigation.logOut")}
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="relative" ref={authOptionsRoot}>
+                <button
+                  type="button"
+                  className="auth-choice-trigger btn-secondary inline-flex items-center gap-2 px-3 py-2 text-xs"
+                  onClick={() =>
+                    setAuthOptionsOpen((value) => !value)
+                  }
+                  aria-haspopup="menu"
+                  aria-expanded={authOptionsOpen}
                 >
-                  <Link
-                    href="/login"
-                    role="menuitem"
-                    onClick={handleAuthNavigation}
-                  >
-                    <LogIn size={15} />
-                    {t("auth.signIn")}
-                  </Link>
+                  <LogIn size={15} />
 
-                  <Link
-                    href="/register"
-                    role="menuitem"
-                    onClick={handleAuthNavigation}
+                  <span>
+                    {t("auth.signIn")} / {t("navigation.createAccount")}
+                  </span>
+
+                  <ChevronDown size={14} />
+                </button>
+
+                {authOptionsOpen && (
+                  <div
+                    className="account-menu !min-w-[220px]"
+                    role="menu"
+                    aria-label={`${t("auth.signIn")} / ${t("navigation.createAccount")}`}
                   >
-                    <UserPlus size={15} />
-                    {t("navigation.createAccount")}
-                  </Link>
-                </div>
-              )}
-            </div>
-          )}
+                    <Link
+                      href="/login"
+                      role="menuitem"
+                      onClick={handleAuthNavigation}
+                    >
+                      <LogIn size={15} />
+                      {t("auth.signIn")}
+                    </Link>
+
+                    <Link
+                      href="/register"
+                      role="menuitem"
+                      onClick={handleAuthNavigation}
+                    >
+                      <UserPlus size={15} />
+                      {t("navigation.createAccount")}
+                    </Link>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Mobile menu trigger */}
+          <button
+            type="button"
+            onClick={() => setOpen((value) => !value)}
+            className="grid h-10 w-10 place-items-center rounded-xl bg-[#f1ece4] xl:hidden"
+            aria-label={
+              open ? t("common.close") : t("navigation.explore")
+            }
+            aria-expanded={open}
+          >
+            {open ? <X size={19} /> : <Menu size={19} />}
+          </button>
         </div>
+      </header>
 
-        {/* Mobile menu trigger */}
-        <button
-          type="button"
-          onClick={() => setOpen((value) => !value)}
-          className="grid h-10 w-10 place-items-center rounded-xl bg-[#f1ece4] xl:hidden"
-          aria-label={
-            open ? t("common.close") : t("navigation.explore")
-          }
-          aria-expanded={open}
-        >
-          {open ? <X size={19} /> : <Menu size={19} />}
-        </button>
-      </div>
-
-      {/* Mobile navigation */}
+      {/* Mobile navigation — rendered outside <header> so backdrop-blur on <header> does not trap fixed positioning */}
       {open && (
         <div
           className="mobile-navigation-backdrop xl:hidden"
-          onMouseDown={() => setOpen(false)}
+          onClick={() => setOpen(false)}
         >
           <nav
             className="mobile-navigation-sheet shell"
-            onMouseDown={(event) => event.stopPropagation()}
+            aria-label={t("navigation.explore")}
+            onClick={(event) => event.stopPropagation()}
           >
             <div className="mobile-navigation-sheet-head">
               <span>{t("navigation.explore")}</span>
@@ -669,15 +677,16 @@ export function Header() {
                   key={link.section}
                   href={link.href}
                   onClick={() => setOpen(false)}
-                  className={`nav-link mobile ${isActive(
-                    pathname,
-                    link.section === "explore"
-                      ? "/properties"
-                      : link.href,
-                  )
-                    ? "is-active"
-                    : ""
-                    }`}
+                  className={`nav-link mobile ${
+                    isActive(
+                      pathname,
+                      link.section === "explore"
+                        ? "/properties"
+                        : link.href,
+                    )
+                      ? "is-active"
+                      : ""
+                  }`}
                 >
                   <Icon size={16} />
                   {link.label}
@@ -724,7 +733,7 @@ export function Header() {
                   className="nav-link mobile"
                   aria-current={
                     pathname === "/my-agency" ||
-                      pathname === "/agency/create"
+                    pathname === "/agency/create"
                       ? "page"
                       : undefined
                   }
@@ -742,6 +751,15 @@ export function Header() {
                 >
                   <LayoutGrid size={16} />
                   {t("navigation.myListings")}
+                </Link>
+
+                <Link
+                  href="/subscription"
+                  onClick={() => setOpen(false)}
+                  className="nav-link mobile"
+                >
+                  <CreditCard size={16} />
+                  {t("subscription.managePlan")}
                 </Link>
 
                 <Link
@@ -786,7 +804,7 @@ export function Header() {
           </nav>
         </div>
       )}
-    </header>
+    </>
   );
 }
 

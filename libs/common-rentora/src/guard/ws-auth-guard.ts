@@ -18,26 +18,41 @@ export class WsAuthGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
     const client = context.switchToWs().getClient<AuthenticatedSocket>();
 
-    const token: unknown = client.handshake.auth?.token;
+    const authToken: unknown = client.handshake.auth?.token;
+    const headerAuth = client.handshake.headers?.authorization;
+    const bearerToken =
+      typeof headerAuth === 'string' && headerAuth.startsWith('Bearer ')
+        ? headerAuth.slice(7).trim()
+        : undefined;
+
+    const token =
+      typeof authToken === 'string' && authToken ? authToken : bearerToken;
 
     if (typeof token !== 'string' || !token) {
       throw new UnauthorizedException('Token not provided');
     }
 
+    let payload: WsJwtPayload;
     try {
-      const payload = this.jwtService.verify<WsJwtPayload>(token, {
+      payload = this.jwtService.verify<WsJwtPayload>(token, {
         secret: this.configService.getOrThrow<string>('JWT_SECRET1'),
       });
-
-      client.user = {
-        id: payload.sub,
-        role: payload.role,
-        gmail: payload.gmail,
-      };
-
-      return true;
     } catch {
-      throw new UnauthorizedException('Invalid token');
+      try {
+        payload = this.jwtService.verify<WsJwtPayload>(token, {
+          secret: this.configService.getOrThrow<string>('JWT_SECRET'),
+        });
+      } catch {
+        throw new UnauthorizedException('Invalid token');
+      }
     }
+
+    client.user = {
+      id: payload.sub,
+      role: payload.role,
+      gmail: payload.gmail,
+    };
+
+    return true;
   }
 }

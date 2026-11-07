@@ -5,12 +5,13 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import {
   BarChart3,
+  CalendarDays,
   Check,
   CheckCircle2,
   Crown,
   HousePlus,
-  CalendarDays,
   LoaderCircle,
+  Minus,
   SearchCheck,
   Sparkles,
 } from "lucide-react";
@@ -18,7 +19,7 @@ import {
 import { useAuth } from "@/context/auth-context";
 import { useSubscription } from "@/context/subscription-context";
 import { useI18n } from "@/context/i18n-context";
-import { apiMessage, subscriptionApi } from "@/lib/api";
+import { apiMessage, propertiesApi, subscriptionApi } from "@/lib/api";
 import type { SubscriptionPlan, SubscriptionPlanName } from "@/types/models";
 import styles from "./subscription-page.module.css";
 
@@ -28,8 +29,32 @@ type PlanFeature = {
   included: boolean;
 };
 
+const WIDGET_COPY = {
+  en: {
+    usedListings: (used: number, max: number) => `Active listings: ${used} of ${max}`,
+    availableBoosts: (count: number) => `${count} listing boosts available`,
+  },
+  ru: {
+    usedListings: (used: number, max: number) => `Активные объявления: ${used} из ${max}`,
+    availableBoosts: (count: number) => `Доступно бустов: ${count}`,
+  },
+  am: {
+    usedListings: (used: number, max: number) => `Ակտիվ հայտարարություններ՝ ${used} / ${max}`,
+    availableBoosts: (count: number) => `Հասանելի բուսթեր՝ ${count}`,
+  },
+} as const;
+
 function planOrder(plan: SubscriptionPlan) {
   return { FREE: 0, PLUS: 1, PRO: 2 }[plan.plan];
+}
+
+function formatUsd(amount: number) {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amount);
 }
 
 function PlanCard({
@@ -51,6 +76,7 @@ function PlanCard({
   const isPro = plan.plan === "PRO";
   const isBusy = busyPlan === plan.plan;
   const isUnavailable = !isDevelopment && plan.price > 0;
+
   const features: PlanFeature[] = [
     {
       icon: HousePlus,
@@ -102,7 +128,7 @@ function PlanCard({
           <h2>{t(`subscription.planNames.${plan.plan}`)}</h2>
         </div>
         <span className={styles.planSymbol} aria-hidden="true">
-          {isPro ? <Crown size={19} /> : isPlus ? <Sparkles size={18} /> : <HousePlus size={18} />}
+          {isPro ? <Crown size={18} /> : isPlus ? <Sparkles size={18} /> : <HousePlus size={18} />}
         </span>
       </div>
 
@@ -110,9 +136,7 @@ function PlanCard({
         {plan.price === 0 ? (
           <strong>{t("subscription.freePrice")}</strong>
         ) : (
-          <strong>
-            {new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(plan.price / 362.21)}
-          </strong>
+          <strong>{formatUsd(plan.price / 362.21)}</strong>
         )}
         <span>{t("subscription.perMonth")}</span>
       </div>
@@ -121,17 +145,21 @@ function PlanCard({
         {features.map(({ icon: Icon, label, included }) => (
           <li className={included ? styles.included : styles.muted} key={label}>
             <span className={styles.featureIcon}>
-              <Icon size={16} aria-hidden="true" />
+              <Icon size={15} aria-hidden="true" />
             </span>
-            <span>{included ? label : t("subscription.notIncluded", { feature: label })}</span>
-            {included && <Check className={styles.featureCheck} size={16} aria-hidden="true" />}
+            <span className={styles.featureLabel}>{label}</span>
+            <span className={styles.featureStatus} aria-hidden="true">
+              {included ? <Check size={15} strokeWidth={2.2} /> : <Minus size={14} strokeWidth={2} />}
+            </span>
           </li>
         ))}
       </ul>
 
       <button
         type="button"
-        className={`${styles.planButton} ${isCurrent ? styles.currentButton : ""} ${isUnavailable ? styles.unavailable : ""}`}
+        className={`${styles.planButton} ${isPlus ? styles.plusButton : ""} ${
+          isCurrent ? styles.currentButton : ""
+        } ${isUnavailable ? styles.unavailable : ""}`}
         disabled={isCurrent || Boolean(busyPlan) || isUnavailable}
         onClick={() => onSelect(plan)}
       >
@@ -152,15 +180,9 @@ function PlansSkeleton() {
   const { t } = useI18n();
 
   return (
-    <div
-      className={styles.planGrid}
-      aria-label={t("subscription.loadingPlans")}
-    >
+    <div className={styles.planGrid} aria-label={t("subscription.loadingPlans")}>
       {[1, 2, 3].map((item) => (
-        <div
-          className={`${styles.planCard} ${styles.skeletonCard}`}
-          key={item}
-        >
+        <div className={`${styles.planCard} ${styles.skeletonCard}`} key={item}>
           <div className={styles.skeletonLineSmall} />
           <div className={styles.skeletonLineMedium} />
           <div className={styles.skeletonLineLarge} />
@@ -180,12 +202,16 @@ export function SubscriptionPage() {
   const router = useRouter();
   const { user } = useAuth();
   const { subscription, loading: subscriptionLoading, refresh } = useSubscription();
-  const { t, formatDate } = useI18n();
+  const { t, formatDate, locale } = useI18n();
+  const copy = WIDGET_COPY[locale] ?? WIDGET_COPY.en;
+
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
   const [loadingPlans, setLoadingPlans] = useState(true);
   const [plansError, setPlansError] = useState(false);
   const [notice, setNotice] = useState<{ text: string; tone: "success" | "neutral" } | null>(null);
   const [busyPlan, setBusyPlan] = useState<SubscriptionPlanName | null>(null);
+  const [activeListingsCount, setActiveListingsCount] = useState<number>(0);
+
   const canTestPurchase = process.env.NODE_ENV === "development";
 
   const loadPlans = async () => {
@@ -207,8 +233,37 @@ export function SubscriptionPage() {
     return () => window.clearTimeout(timer);
   }, []);
 
+  useEffect(() => {
+    if (!user) {
+      setActiveListingsCount(0);
+      return;
+    }
+    let active = true;
+    propertiesApi
+      .mine()
+      .then((items) => {
+        if (!active || !Array.isArray(items)) return;
+        const nonArchived = items.filter(
+          (item) => String(item.status ?? "").toUpperCase() !== "ARCHIVED"
+        );
+        setActiveListingsCount(nonArchived.length);
+      })
+      .catch(() => {
+        // Fallback silently
+      });
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
   const currentConfig = subscription?.config;
   const currentPlan = subscription?.plan;
+  const maxAllowedListings = currentConfig?.maxProperties ?? 1;
+  const usedListingsRatio = Math.min(
+    100,
+    Math.round((activeListingsCount / Math.max(1, maxAllowedListings)) * 100)
+  );
+
   const currentSummary = useMemo(() => {
     if (!subscription || subscription.plan === "FREE") return null;
     if (subscription.status !== "ACTIVE") return t("subscription.subscriptionExpired");
@@ -234,7 +289,6 @@ export function SubscriptionPage() {
     setBusyPlan(plan.plan);
 
     try {
-      // TODO: Replace this development-only request with a real checkout flow.
       await subscriptionApi.testPurchase(plan.plan);
       await refresh();
       setNotice({ text: t("subscription.testPurchaseSuccess"), tone: "success" });
@@ -251,23 +305,11 @@ export function SubscriptionPage() {
         <header className={styles.hero}>
           <div className={styles.heroCopy}>
             <p className={styles.heroEyebrow}>
-              <span className={styles.eyebrowSparkle} aria-hidden="true"><Sparkles size={13} /></span>
+              <Sparkles size={13} aria-hidden="true" />
               {t("subscription.eyebrow")}
             </p>
             <h1>{t("subscription.title")}</h1>
             <p className={styles.heroDescription}>{t("subscription.copy")}</p>
-            <div className={styles.heroAccent} aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </div>
-          </div>
-
-          <div className={styles.heroVisual} aria-hidden="true">
-            <div className={styles.orbitOuter} />
-            <div className={styles.orbitInner} />
-            <div className={styles.heroMonogram}>R</div>
-            <div className={styles.heroSparkle}><Sparkles size={17} /></div>
           </div>
 
           {subscriptionLoading ? (
@@ -279,23 +321,47 @@ export function SubscriptionPage() {
             >
               <div className={styles.summaryTopline}>
                 <span>{t("subscription.currentPlan")}</span>
-                <CalendarDays aria-hidden="true" size={18} />
+                <CalendarDays aria-hidden="true" size={16} />
               </div>
+
               <strong>{t(`subscription.planNames.${subscription.plan}`)}</strong>
-              <p>{t("subscription.activeListings", { count: currentConfig.maxProperties })}</p>
-              <p className="mt-3 flex items-center gap-2 rounded-xl border border-amber-200/80 bg-amber-50/70 px-3 py-2 text-sm font-semibold text-amber-950">
-                <Sparkles size={15} aria-hidden="true" />
-                {subscription.boopsCount ?? 0} listing boosts available
-              </p>
+
+              <div className={styles.usageBlock}>
+                <div className={styles.usageLabels}>
+                  <span>{copy.usedListings(activeListingsCount, maxAllowedListings)}</span>
+                  <span>
+                    {activeListingsCount}/{maxAllowedListings}
+                  </span>
+                </div>
+                <div
+                  className={styles.progressTrack}
+                  role="progressbar"
+                  aria-valuenow={usedListingsRatio}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                >
+                  <div
+                    className={styles.progressFill}
+                    style={{ width: `${Math.max(usedListingsRatio, activeListingsCount > 0 ? 8 : 0)}%` }}
+                  />
+                </div>
+              </div>
+
+              <div className={styles.boostRow}>
+                <Sparkles size={14} aria-hidden="true" />
+                <span>{copy.availableBoosts(subscription.boopsCount ?? 0)}</span>
+              </div>
+
               {currentSummary && <small>{currentSummary}</small>}
-              <span className={styles.summaryShine} aria-hidden="true" />
             </aside>
           ) : null}
         </header>
 
         {notice && (
           <aside
-            className={`${styles.notice} ${notice.tone === "success" ? styles.noticeSuccess : styles.noticeNeutral}`}
+            className={`${styles.notice} ${
+              notice.tone === "success" ? styles.noticeSuccess : styles.noticeNeutral
+            }`}
             role="status"
           >
             {notice.tone === "success" && <CheckCircle2 aria-hidden="true" size={18} />}
@@ -314,10 +380,7 @@ export function SubscriptionPage() {
             </button>
           </section>
         ) : (
-          <section
-            className={styles.planGrid}
-            aria-label={t("subscription.title")}
-          >
+          <section className={styles.planGrid} aria-label={t("subscription.title")}>
             {plans.map((plan) => (
               <PlanCard
                 busyPlan={busyPlan}
@@ -332,7 +395,9 @@ export function SubscriptionPage() {
         )}
 
         <section className={styles.footnote}>
-          <span className={styles.footnoteIcon}><BarChart3 size={17} aria-hidden="true" /></span>
+          <span className={styles.footnoteIcon}>
+            <BarChart3 size={17} aria-hidden="true" />
+          </span>
           <p>{t("subscription.analyticsFootnote")}</p>
           {!user && <Link href="/login">{t("subscription.signInToChoose")}</Link>}
         </section>

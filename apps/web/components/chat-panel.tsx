@@ -68,24 +68,40 @@ export function ChatPanel({ selectedRoomId }: { selectedRoomId?: number }) {
       const timer = window.setTimeout(() => setMessages([]), 0);
       return () => window.clearTimeout(timer);
     }
-    const mounted = true;
+    let mounted = true;
     const errorTimer = window.setTimeout(() => setError(""), 0);
     chatApi.messages(active).then((items) => { if (mounted) setMessages(items); }).catch((reason) => mounted && setError(apiMessage(reason)));
     const unreadTimer = window.setTimeout(() => setUnread((current) => ({ ...current, [active]: 0 })), 0);
     const token = localStorage.getItem("rentora_token");
-    const socket = io(getSocketServerUrl(), { auth: { token } });
+    const socket = io(getSocketServerUrl(), {
+      auth: { token },
+      transports: ["websocket", "polling"],
+      reconnection: true,
+      reconnectionAttempts: 10,
+      reconnectionDelay: 1000,
+    });
     socketRef.current = socket;
     const joinRoom = () => {
       socket.timeout(10_000).emit("joinRoom", active, (joinError: Error | null) => {
-        if (!mounted || !joinError) return;
-        setSocketReady(false);
-        setError(t("messages.connectionFailed"));
+        if (!mounted) return;
+        if (joinError) {
+          setSocketReady(false);
+          setError(t("messages.connectionFailed"));
+          return;
+        }
+        setSocketReady(true);
+        setError("");
       });
     };
     const onConnect = () => {
       if (!mounted) return;
       setSocketReady(true);
+      setError("");
       joinRoom();
+    };
+    const onDisconnect = () => {
+      if (!mounted) return;
+      setSocketReady(false);
     };
     const onConnectError = () => {
       if (!mounted) return;
@@ -101,13 +117,16 @@ export function ChatPanel({ selectedRoomId }: { selectedRoomId?: number }) {
       setMessages((current) => current.some((item) => item.id === message.id) ? current : [...current, message]);
     };
     socket.on("connect", onConnect);
+    socket.on("disconnect", onDisconnect);
     socket.on("connect_error", onConnectError);
     socket.on("newMessage", onMessage);
     if (socket.connected) onConnect();
     return () => {
+      mounted = false;
       window.clearTimeout(errorTimer);
       window.clearTimeout(unreadTimer);
       socket.off("connect", onConnect);
+      socket.off("disconnect", onDisconnect);
       socket.off("connect_error", onConnectError);
       socket.off("newMessage", onMessage);
       socket.disconnect();

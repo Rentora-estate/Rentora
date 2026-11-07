@@ -18,16 +18,14 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       {
-        url: "/brand/rentora-symbol.png",
+        url: "/logo.png",
         type: "image/png",
-        sizes: "512x512",
       },
     ],
     apple: [
       {
-        url: "/brand/rentora-symbol.png",
+        url: "/logo.png",
         type: "image/png",
-        sizes: "180x180",
       },
     ],
   },

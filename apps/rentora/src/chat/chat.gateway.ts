@@ -24,10 +24,32 @@ type AuthenticatedSocket = Socket & {
   user: AuthUserPayload;
 };
 
+const PRIVATE_LAN_ORIGIN_REGEX =
+  /^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3})(:\d+)?$/;
+
 @WebSocketGateway({
   cors: {
-    origin: '*',
+    origin: (
+      origin: string | undefined,
+      callback: (err: Error | null, allow?: boolean) => void,
+    ) => {
+      if (!origin || PRIVATE_LAN_ORIGIN_REGEX.test(origin)) {
+        callback(null, true);
+        return;
+      }
+      const configuredOrigins = (process.env.CORS_ORIGINS || '')
+        .split(',')
+        .map((item) => item.trim())
+        .filter(Boolean);
+      if (configuredOrigins.includes(origin)) {
+        callback(null, true);
+        return;
+      }
+      callback(new Error(`Origin ${origin} not allowed by WebSocket CORS`), false);
+    },
+    credentials: true,
   },
+  transports: ['websocket', 'polling'],
 })
 export class ChatGateway {
   @WebSocketServer()

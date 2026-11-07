@@ -294,79 +294,18 @@ button:disabled {
 .rentora-logo {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  line-height: 1
+  line-height: 1;
 }
 
-.rentora-logo-mark {
+.rentora-logo img {
   display: block;
-  flex: none;
-  overflow: hidden;
-  border-radius: 11px
-}
-
-.rentora-logo-mark img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover
-}
-
-.rentora-logo-word {
-  color: #302720;
-  font-size: 1.28rem;
-  font-weight: 750;
-  letter-spacing: -.03em;
-  line-height: 1
-}
-
-.rentora-logo-nav .rentora-logo-mark {
-  width: 36px;
-  height: 36px
-}
-
-.rentora-logo-auth .rentora-logo-mark {
-  width: 34px;
-  height: 34px
-}
-
-.rentora-logo-footer .rentora-logo-mark {
-  width: 38px;
-  height: 38px
-}
-
-.rentora-logo-admin .rentora-logo-mark {
-  width: 38px;
-  height: 38px
-}
-
-.rentora-logo-icon .rentora-logo-mark {
-  width: 38px;
-  height: 38px
-}
-
-.rentora-logo-symbol {
-  gap: 0
-}
-
-.rentora-logo-on-dark .rentora-logo-word {
-  color: #fffaf4
+  width: auto;
+  object-fit: contain;
 }
 
 .auth-logo {
   display: inline-flex;
-  margin-bottom: 28px
-}
-
-@media(max-width:640px) {
-  .rentora-logo-nav .rentora-logo-word {
-    display: none
-  }
-
-  .rentora-logo-footer .rentora-logo-mark {
-    width: 34px;
-    height: 34px
-  }
+  margin-bottom: 28px;
 }
 
 .page-space {

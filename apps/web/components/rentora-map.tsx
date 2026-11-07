@@ -278,6 +278,16 @@ export function RentoraMap({
           resizeObserver.observe(containerRef.current);
         }
 
+        if (!preview) {
+          resizeObserver = new ResizeObserver(() => {
+            if (resizeFrame !== undefined) window.cancelAnimationFrame(resizeFrame);
+            resizeFrame = window.requestAnimationFrame(() => {
+              if (!disposed) map.resize();
+            });
+          });
+          resizeObserver.observe(containerRef.current);
+        }
+
         map.on("load", () => {
           if (disposed) return;
           if (preview) {
@@ -859,7 +869,11 @@ export function RentoraMap({
   }, [fullscreen, ready]);
 
   const locateUser = () => {
-    navigator.geolocation?.getCurrentPosition(
+    if (!navigator.geolocation) {
+      setMapError("Your location is unavailable. You can continue exploring the map manually.");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
       (position) => {
         mapRef.current?.flyTo({
           center: [position.coords.longitude, position.coords.latitude],

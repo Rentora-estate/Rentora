@@ -2,7 +2,13 @@ import { Module } from '@nestjs/common';
 
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { Property, PropertyAnalytic, PropertyViews } from '@app/common-rentora';
+import {
+  ChatRoom,
+  Favorites,
+  Property,
+  PropertyAnalytic,
+  PropertyViews,
+} from '@app/common-rentora';
 
 import { AnalyticService } from './analytic.service';
 
@@ -12,7 +18,13 @@ import { SubscriptionModule } from '../subscription/subscription.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Property, PropertyViews, PropertyAnalytic]),
+    TypeOrmModule.forFeature([
+      Property,
+      PropertyViews,
+      PropertyAnalytic,
+      Favorites,
+      ChatRoom,
+    ]),
 
     SubscriptionModule,
   ],

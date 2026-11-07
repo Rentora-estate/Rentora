@@ -76,7 +76,7 @@ import { APP_GUARD } from '@nestjs/core';
     ThrottlerModule.forRoot([
       {
         ttl: 60000,
-        limit: process.env.DISABLE_THROTTLER === 'true' ? 999999 : 60,
+        limit: process.env.DISABLE_THROTTLER === 'true' ? 999999 : 300,
       },
     ]),
 

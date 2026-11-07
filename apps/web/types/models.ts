@@ -469,7 +469,23 @@ export interface PropertyAnalyticsConversion {
 
 export interface PropertyAnalyticsChartPoint {
   date: string;
+  dayOfWeek?: string;
   views: number;
+  favorites?: number;
+  chats?: number;
+}
+
+export interface PropertyAnalyticsMarketInsights {
+  city: ArmeniaCity;
+  peakDays: string[];
+  marketComparison: {
+    cityAvgFavoriteConversion: number;
+    cityAvgChatConversion: number;
+    armeniaAvgFavoriteConversion: number;
+    armeniaAvgChatConversion: number;
+    listingFavoriteConversion: number;
+    listingChatConversion: number;
+  };
 }
 
 export interface PropertyAnalytics {
@@ -485,4 +501,6 @@ export interface PropertyAnalytics {
   };
 
   chart: PropertyAnalyticsChartPoint[];
+  chart30d?: PropertyAnalyticsChartPoint[];
+  insights?: PropertyAnalyticsMarketInsights;
 }

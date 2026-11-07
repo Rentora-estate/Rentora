@@ -113,12 +113,12 @@ export function getSocketServerUrl(): string {
     const currentHost = window.location.hostname;
 
     const configuredIsLocal =
-      socketUrl.hostname === 'localhost' || socketUrl.hostname === '127.0.0.1';
+      /^(localhost|127\.0\.0\.1|192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3})$/.test(socketUrl.hostname);
 
     const currentIsLocal =
       currentHost === 'localhost' || currentHost === '127.0.0.1';
 
-    if (configuredIsLocal && !currentIsLocal) {
+    if (configuredIsLocal && socketUrl.hostname !== currentHost) {
       socketUrl.hostname = currentHost;
     }
 

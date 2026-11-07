@@ -25,7 +25,6 @@ import type { Agency, Property } from "@/types/models";
 import { useI18n } from "@/context/i18n-context";
 
 import { PropertyCard } from "./property-card";
-import { isPublicProperty } from "./property-presentation";
 import { AgencyLogo, AgencyVerified } from "./agency-brand";
 import styles from "./agency-pages.module.css";
 

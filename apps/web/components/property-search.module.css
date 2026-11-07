@@ -5,12 +5,9 @@
 .search {
   position: relative;
   z-index: 40;
-
   display: grid;
   gap: 0.6rem;
-
   width: 100%;
-
   overflow: visible;
 }
 
@@ -21,15 +18,8 @@
 .primaryRow,
 .secondaryRow {
   position: relative;
-
   display: grid;
-
-  grid-template-columns:
-    repeat(
-      4,
-      minmax(0, 1fr)
-    );
-
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.6rem;
 }
 
@@ -49,278 +39,133 @@
 .numberBox,
 .advancedNumber {
   position: relative;
-
   display: flex;
-
   min-width: 0;
   height: 3.65rem;
-
   align-items: center;
-
-  border:
-    1px solid
-    #e5d8cb;
-
-  border-radius:
-    0.95rem;
-
-  background:
-    linear-gradient(
-      180deg,
-      #fdf9f5 0%,
-      #faf5ef 100%
-    );
-
-  padding:
-    0 0.9rem;
-
+  border: 1px solid #e5d8cb;
+  border-radius: 0.95rem;
+  background: linear-gradient(
+    180deg,
+    #fdf9f5 0%,
+    #faf5ef 100%
+  );
+  padding: 0 0.9rem;
   transition:
-    border-color
-      180ms ease,
-    background
-      180ms ease,
-    box-shadow
-      180ms ease,
-    transform
-      180ms ease;
+    border-color 180ms ease,
+    background 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
 }
 
 .filterBox:hover,
 .numberBox:hover,
 .advancedNumber:hover {
-  border-color:
-    #d0ad89;
-
-  background:
-    #fffaf4;
+  border-color: #d0ad89;
+  background: #fffaf4;
 }
 
 .filterBox:focus-within,
 .numberBox:focus-within,
 .advancedNumber:focus-within {
   z-index: 50;
-
-  border-color:
-    #b98356;
-
-  background:
-    #fffaf4;
-
-  box-shadow:
-    0 0 0 3px
-    rgba(
-      176,
-      116,
-      67,
-      0.07
-    );
+  border-color: #b98356;
+  background: #fffaf4;
+  box-shadow: 0 0 0 3px rgba(176, 116, 67, 0.07);
 }
 
 /* =========================================================
    CUSTOM SELECT
    ========================================================= */
 
-.filterBox
-  :global(.custom-select) {
+.filterBox :global(.custom-select) {
   position: static;
-
   width: 100%;
-
   min-width: 0;
 }
 
-.filterBox
-  :global(.custom-select-trigger) {
+.filterBox :global(.custom-select-trigger) {
   display: flex;
-
   width: 100%;
-
   min-height: 3.4rem;
-
   align-items: center;
-
-  justify-content:
-    space-between;
-
+  justify-content: space-between;
   gap: 0.5rem;
-
-  border:
-    0 !important;
-
+  border: 0 !important;
   border-radius: 0;
-
-  background:
-    transparent !important;
-
-  padding:
-    0 !important;
-
-  color:
-    #3e2e24;
-
-  font-size:
-    0.74rem;
-
-  font-weight:
-    760;
-
-  box-shadow:
-    none !important;
-
+  background: transparent !important;
+  padding: 0 !important;
+  color: #3e2e24;
+  font-size: 0.74rem;
+  font-weight: 760;
+  box-shadow: none !important;
   outline: 0;
 }
 
-.filterBox
-  :global(.custom-select-trigger:hover),
-.filterBox
-  :global(.custom-select-trigger.is-open) {
-  border:
-    0 !important;
-
-  background:
-    transparent !important;
-
-  box-shadow:
-    none !important;
-
+.filterBox :global(.custom-select-trigger:hover),
+.filterBox :global(.custom-select-trigger.is-open) {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
   transform: none;
 }
 
-.filterBox
-  :global(.custom-select-trigger > span) {
+.filterBox :global(.custom-select-trigger > span) {
   min-width: 0;
-
   overflow: hidden;
-
-  text-overflow:
-    ellipsis;
-
-  white-space:
-    nowrap;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.filterBox
-  :global(.custom-select-trigger svg) {
+.filterBox :global(.custom-select-trigger svg) {
   flex: 0 0 auto;
-
-  color:
-    #9d7150;
+  color: #9d7150;
 }
 
 /* =========================================================
    SELECT DROPDOWN
    ========================================================= */
 
-.filterBox
-  :global(.custom-select-menu) {
+.filterBox :global(.custom-select-menu) {
   z-index: 2000;
-
-  top:
-    calc(
-      100% + 0.45rem
-    );
-
+  top: calc(100% + 0.45rem);
   left: 0;
-
   width: 100%;
-
   min-width: 11rem;
-
   max-height: 18rem;
-
   overflow-y: auto;
-
-  border:
-    1px solid
-    rgba(
-      255,
-      255,
-      255,
-      0.1
-    );
-
-  border-radius:
-    0.9rem;
-
-  background:
-    rgba(
-      45,
-      33,
-      25,
-      0.99
-    );
-
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.9rem;
+  background: rgba(45, 33, 25, 0.99);
   padding: 0.35rem;
-
-  color:
-    #fff9f1;
-
-  box-shadow:
-    0 1.2rem
-      2.8rem
-      rgba(
-        35,
-        21,
-        13,
-        0.25
-      );
-
-  backdrop-filter:
-    blur(16px);
+  color: #fff9f1;
+  box-shadow: 0 1.2rem 2.8rem rgba(35, 21, 13, 0.25);
+  backdrop-filter: blur(16px);
 }
 
-.filterBox
-  :global(.custom-select-option) {
+.filterBox :global(.custom-select-option) {
   display: flex;
-
   width: 100%;
-
-  min-height:
-    2.35rem;
-
+  min-height: 2.35rem;
   align-items: center;
-
-  justify-content:
-    space-between;
-
+  justify-content: space-between;
   gap: 0.5rem;
-
   border: 0;
-
-  border-radius:
-    0.62rem;
-
-  background:
-    transparent;
-
-  padding:
-    0.5rem 0.65rem;
-
-  color:
-    #eadfd5;
-
-  font-size:
-    0.67rem;
-
-  font-weight:
-    680;
-
+  border-radius: 0.62rem;
+  background: transparent;
+  padding: 0.5rem 0.65rem;
+  color: #eadfd5;
+  font-size: 0.67rem;
+  font-weight: 680;
   transition:
-    background
-      150ms ease,
-    color
-      150ms ease;
+    background 150ms ease,
+    color 150ms ease;
 }
 
-.filterBox
-  :global(.custom-select-option:hover),
-.filterBox
-  :global(.custom-select-option.is-selected) {
-  background:
-    #5c4230;
-
-  color:
-    #fff9f0;
+.filterBox :global(.custom-select-option:hover),
+.filterBox :global(.custom-select-option.is-selected) {
+  background: #5c4230;
+  color: #fff9f0;
 }
 
 /* =========================================================
@@ -330,35 +175,20 @@
 .numberBox input,
 .advancedNumber input {
   display: block;
-
   width: 100%;
-
   min-width: 0;
-
   border: 0;
-
   outline: 0;
-
-  background:
-    transparent;
-
+  background: transparent;
   padding: 0;
-
-  color:
-    #3f3026;
-
-  font-size:
-    0.74rem;
-
-  font-weight:
-    760;
+  color: #3f3026;
+  font-size: 0.74rem;
+  font-weight: 760;
 }
 
 .numberBox input::placeholder,
 .advancedNumber input::placeholder {
-  color:
-    #88786a;
-
+  color: #88786a;
   opacity: 1;
 }
 
@@ -368,128 +198,61 @@
 
 .advancedButton {
   display: flex;
-
   min-width: 0;
   height: 3.65rem;
-
   align-items: center;
-
   justify-content: center;
-
   gap: 0.52rem;
-
-  border:
-    1px solid
-    #dfcebe;
-
-  border-radius:
-    0.95rem;
-
-  background:
-    linear-gradient(
-      180deg,
-      #fffaf5 0%,
-      #faf4ed 100%
-    );
-
-  padding:
-    0 0.85rem;
-
-  color:
-    #664a37;
-
-  font-size:
-    0.68rem;
-
-  font-weight:
-    820;
-
-  white-space:
-    nowrap;
-
+  border: 1px solid #dfcebe;
+  border-radius: 0.95rem;
+  background: linear-gradient(
+    180deg,
+    #fffaf5 0%,
+    #faf4ed 100%
+  );
+  padding: 0 0.85rem;
+  color: #664a37;
+  font-size: 0.68rem;
+  font-weight: 820;
+  white-space: nowrap;
   transition:
-    border-color
-      180ms ease,
-    background
-      180ms ease,
-    color
-      180ms ease,
-    transform
-      180ms ease,
-    box-shadow
-      180ms ease;
+    border-color 180ms ease,
+    background 180ms ease,
+    color 180ms ease,
+    transform 180ms ease,
+    box-shadow 180ms ease;
 }
 
 .advancedIcon {
   display: grid;
-
   width: 1.9rem;
   height: 1.9rem;
-
   flex: 0 0 auto;
-
   place-items: center;
-
-  border-radius:
-    0.65rem;
-
-  background:
-    #efddc7;
-
-  color:
-    #95633f;
-
+  border-radius: 0.65rem;
+  background: #efddc7;
+  color: #95633f;
   transition:
-    background
-      180ms ease,
-    color
-      180ms ease;
+    background 180ms ease,
+    color 180ms ease;
 }
 
 .advancedButton:hover {
-  border-color:
-    #c49368;
-
-  background:
-    #f5e6d5;
-
-  transform:
-    translateY(-1px);
+  border-color: #c49368;
+  background: #f5e6d5;
+  transform: translateY(-1px);
 }
 
 .advancedButtonActive {
-  border-color:
-    #75503a;
-
-  background:
-    #493328;
-
-  color:
-    #f4dfc1;
-
-  box-shadow:
-    0 0.55rem
-      1.1rem
-      rgba(
-        63,
-        41,
-        27,
-        0.1
-      );
+  border-color: #75503a;
+  background: #493328;
+  color: #f4dfc1;
+  box-shadow: 0 0.55rem 1.1rem rgba(63, 41, 27, 0.1);
 }
 
-.advancedButtonActive
-  .advancedIcon {
-  background:
-    rgba(
-      231,
-      187,
-      129,
-      0.14
-    );
-
-  color:
-    #e8b879;
+.advancedButtonActive .advancedIcon {
+  background: rgba(231, 187, 129, 0.14);
+  color: #e8b879;
 }
 
 /* =========================================================
@@ -498,66 +261,30 @@
 
 .searchButton {
   position: relative;
-
   display: flex;
-
   min-width: 0;
   height: 3.65rem;
-
   align-items: center;
-
   justify-content: center;
-
   gap: 0.55rem;
-
   overflow: hidden;
-
-  border:
-    1px solid
-    #d2a064;
-
-  border-radius:
-    0.95rem;
-
-  background:
-    linear-gradient(
-      135deg,
-      #f0c98b 0%,
-      #dfa75e 100%
-    );
-
-  padding:
-    0 1rem;
-
-  color:
-    #38271d;
-
-  font-size:
-    0.69rem;
-
-  font-weight:
-    850;
-
-  white-space:
-    nowrap;
-
-  box-shadow:
-    0 0.6rem
-      1.35rem
-      rgba(
-        124,
-        78,
-        38,
-        0.12
-      );
-
+  border: 1px solid #d2a064;
+  border-radius: 0.95rem;
+  background: linear-gradient(
+    135deg,
+    #f0c98b 0%,
+    #dfa75e 100%
+  );
+  padding: 0 1rem;
+  color: #38271d;
+  font-size: 0.69rem;
+  font-weight: 850;
+  white-space: nowrap;
+  box-shadow: 0 0.6rem 1.35rem rgba(124, 78, 38, 0.12);
   transition:
-    transform
-      180ms ease,
-    box-shadow
-      180ms ease,
-    filter
-      180ms ease;
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    filter 180ms ease;
 }
 
 .searchButton svg {
@@ -565,68 +292,34 @@
 }
 
 .searchButton:hover {
-  filter:
-    brightness(
-      1.035
-    );
-
-  box-shadow:
-    0 0.9rem
-      1.8rem
-      rgba(
-        124,
-        78,
-        38,
-        0.18
-      );
-
-  transform:
-    translateY(-2px);
+  filter: brightness(1.035);
+  box-shadow: 0 0.9rem 1.8rem rgba(124, 78, 38, 0.18);
+  transform: translateY(-2px);
 }
 
 .searchButton::after {
   position: absolute;
-
   top: -100%;
   left: -35%;
-
   width: 28%;
   height: 300%;
-
-  background:
-    linear-gradient(
-      90deg,
-      transparent,
-      rgba(
-        255,
-        255,
-        255,
-        0.35
-      ),
-      transparent
-    );
-
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.35),
+    transparent
+  );
   content: "";
-
   opacity: 0;
-
-  transform:
-    rotate(18deg)
-    translateX(-160%);
-
+  transform: rotate(18deg) translateX(-160%);
   transition:
-    transform
-      650ms ease,
-    opacity
-      160ms ease;
+    transform 650ms ease,
+    opacity 160ms ease;
 }
 
 .searchButton:hover::after {
   opacity: 1;
-
-  transform:
-    rotate(18deg)
-    translateX(650%);
+  transform: rotate(18deg) translateX(650%);
 }
 
 /* =========================================================
@@ -635,76 +328,49 @@
 
 .advanced {
   position: relative;
-
   z-index: 10;
-
   margin-top: 0.05rem;
-
-  border-top:
-    1px solid
-    #eadfd4;
-
-  padding-top:
-    0.75rem;
-
-  animation:
-    advancedIn
-      180ms ease both;
+  border-top: 1px solid #eadfd4;
+  padding-top: 0.75rem;
+  animation: advancedIn 180ms ease both;
 }
 
 .advancedGrid {
   display: grid;
-
-  grid-template-columns:
-    repeat(
-      3,
-      minmax(0, 1fr)
-    );
-
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.6rem;
 }
 
 .advancedBox,
 .advancedNumber {
   height: 3.55rem;
-
-  background:
-    #fcf7f1;
+  background: #fcf7f1;
 }
 
 /* =========================================================
-   RESPONSIVE
+   RESPONSIVE — DESKTOP AND TABLET
    ========================================================= */
 
-@media (
-  max-width: 1050px
-) {
+@media (max-width: 1050px) {
   .primaryRow,
   .secondaryRow {
-    grid-template-columns:
-      repeat(
-        2,
-        minmax(0, 1fr)
-      );
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .advancedGrid {
-    grid-template-columns:
-      repeat(
-        2,
-        minmax(0, 1fr)
-      );
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (
-  max-width: 600px
-) {
+/* =========================================================
+   BASIC MOBILE RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 600px) {
   .primaryRow,
   .secondaryRow,
   .advancedGrid {
-    grid-template-columns:
-      1fr;
+    grid-template-columns: 1fr;
   }
 
   .filterBox,
@@ -722,25 +388,16 @@
 @keyframes advancedIn {
   from {
     opacity: 0;
-
-    transform:
-      translateY(
-        -5px
-      );
+    transform: translateY(-5px);
   }
 
   to {
     opacity: 1;
-
-    transform:
-      translateY(0);
+    transform: translateY(0);
   }
 }
 
-@media (
-  prefers-reduced-motion:
-    reduce
-) {
+@media (prefers-reduced-motion: reduce) {
   .filterBox,
   .numberBox,
   .advancedButton,
@@ -749,6 +406,393 @@
   }
 
   .advanced {
+    animation: none;
+  }
+}
+
+/* =========================================================
+   MOBILE-FIRST COMPACT SEARCH + FILTER BOTTOM SHEET
+   ========================================================= */
+
+.desktopSearch {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.mobileSearch {
+  display: none;
+}
+
+.mobileCityField {
+  display: grid;
+  min-width: 0;
+  gap: 0.35rem;
+}
+
+.mobileFieldLabel {
+  padding-left: 0.15rem;
+  color: #8f755f;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.035em;
+}
+
+.mobileFilterButton,
+.mobileSearchButton,
+.mobileResetButton,
+.mobileApplyButton,
+.mobileSheetClose {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Overlay */
+
+.mobileBackdrop {
+  position: fixed;
+  z-index: 10000;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  background: rgba(28, 20, 15, 0.52);
+  padding-top: max(12px, env(safe-area-inset-top));
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  animation: mobileBackdropIn 160ms ease both;
+}
+
+/* Bottom sheet */
+
+.mobileSheet {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  width: min(100%, 620px);
+  max-height: min(90dvh, 820px);
+  min-height: min(420px, 82dvh);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-bottom: 0;
+  border-radius: 24px 24px 0 0;
+  background: #fffdf9;
+  padding: 10px 18px calc(12px + env(safe-area-inset-bottom));
+  box-shadow: 0 -18px 60px rgba(30, 19, 12, 0.22);
+  color: #33251d;
+  animation: mobileSheetIn 220ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.mobileSheetHandle {
+  width: 42px;
+  height: 5px;
+  justify-self: center;
+  border-radius: 999px;
+  background: #dfd3c7;
+  margin-bottom: 14px;
+}
+
+/* Sheet header */
+
+.mobileSheetHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  border-bottom: 1px solid #eee4d9;
+  padding: 0 0 15px;
+}
+
+.mobileSheetHeader h2 {
+  margin: 0;
+  color: #33251d;
+  font-size: 1.28rem;
+  font-weight: 820;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+
+.mobileSheetEyebrow {
+  margin: 0 0 5px;
+  color: #a27650;
+  font-size: 0.62rem;
+  font-weight: 850;
+  letter-spacing: 0.14em;
+}
+
+.mobileSheetClose {
+  display: grid;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid #eadfd4;
+  border-radius: 14px;
+  background: #faf5ef;
+  color: #5a4433;
+}
+
+/* Scrollable filter content */
+
+.mobileSheetContent {
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 17px 1px 20px;
+}
+
+.mobileFilterSection {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.mobileFilterSection + .mobileFilterSection {
+  margin-top: 20px;
+  border-top: 1px solid #f0e7dd;
+  padding-top: 17px;
+}
+
+.mobileFilterSection h3 {
+  margin: 0;
+  color: #614936;
+  font-size: 0.78rem;
+  font-weight: 820;
+  letter-spacing: -0.01em;
+}
+
+.mobileFilterGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  min-width: 0;
+}
+
+.mobileFilterGrid > * {
+  min-width: 0;
+}
+
+.mobileFilterSection > .filterBox,
+.mobileFilterGrid .filterBox,
+.mobileFilterGrid .numberBox,
+.mobileFilterGrid .advancedNumber {
+  min-height: 54px;
+  height: auto;
+  border-radius: 13px;
+  background: #faf6f0;
+  padding: 0 12px;
+}
+
+.mobileFilterGrid .filterBox :global(.custom-select-trigger) {
+  min-height: 52px;
+  font-size: 0.82rem;
+}
+
+.mobileFilterGrid .numberBox input,
+.mobileFilterGrid .advancedNumber input {
+  min-height: 52px;
+  font-size: 16px;
+}
+
+.mobileFilterGrid .filterBox :global(.custom-select-menu) {
+  z-index: 10020;
+  max-height: min(42vh, 300px);
+}
+
+/* Sticky footer */
+
+.mobileSheetFooter {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.5fr);
+  gap: 10px;
+  border-top: 1px solid #eee4d9;
+  background: #fffdf9;
+  padding: 13px 0 0;
+}
+
+.mobileResetButton,
+.mobileApplyButton {
+  display: inline-flex;
+  min-width: 0;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 14px;
+  padding: 0 12px;
+  font-size: 0.79rem;
+  font-weight: 820;
+}
+
+.mobileResetButton {
+  border: 1px solid #e2d5c8;
+  background: #fffaf4;
+  color: #725840;
+}
+
+.mobileApplyButton {
+  border: 1px solid #c9945e;
+  background: linear-gradient(135deg, #efc98e, #dfa960);
+  color: #38271d;
+  box-shadow: 0 7px 18px rgba(154, 108, 66, 0.15);
+}
+
+/* Sheet animations */
+
+@keyframes mobileBackdropIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mobileSheetIn {
+  from {
+    opacity: 0.8;
+    transform: translateY(28px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================================
+   MOBILE SEARCH LAYOUT
+   ========================================================= */
+
+@media (max-width: 600px) {
+  .desktopSearch {
+    display: none;
+  }
+
+  .mobileSearch {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .mobileToolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .mobileCityField .filterBox {
+    min-height: 52px;
+    height: 52px;
+    border-radius: 13px;
+    background: #fffdf9;
+    padding: 0 10px;
+  }
+
+  .mobileCityField .filterBox :global(.custom-select-trigger) {
+    min-height: 50px;
+    font-size: 0.83rem;
+  }
+
+  .mobileCityField .filterBox :global(.custom-select-menu) {
+    z-index: 2000;
+    width: min(78vw, 320px);
+    max-height: 48vh;
+  }
+
+  .mobileFilterButton {
+    display: inline-flex;
+    min-width: 0;
+    min-height: 52px;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: 1px solid #d9c5b0;
+    border-radius: 13px;
+    background: #4a3528;
+    padding: 0 13px;
+    color: #fff8ef;
+    font-size: 0.76rem;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .mobileFilterCount {
+    display: grid;
+    min-width: 21px;
+    height: 21px;
+    place-items: center;
+    border-radius: 999px;
+    background: #efc98d;
+    padding: 0 5px;
+    color: #3b291d;
+    font-size: 0.66rem;
+    font-weight: 900;
+  }
+
+  .mobileSearchButton {
+    display: flex;
+    width: 100%;
+    min-height: 50px;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    border: 1px solid #d2a064;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #f0c98b 0%, #dfa75e 100%);
+    color: #38271d;
+    box-shadow: 0 7px 18px rgba(124, 78, 38, 0.13);
+    font-size: 0.82rem;
+    font-weight: 850;
+  }
+
+  .mobileSearchButton:active,
+  .mobileApplyButton:active,
+  .mobileFilterButton:active {
+    transform: scale(0.985);
+  }
+}
+
+/* =========================================================
+   VERY SMALL PHONES
+   ========================================================= */
+
+@media (max-width: 359px) {
+  .mobileToolbar {
+    grid-template-columns: minmax(0, 1fr) 48px;
+  }
+
+  .mobileFilterButton {
+    width: 48px;
+    padding: 0;
+  }
+
+  .mobileFilterButton > span:not(.mobileFilterCount) {
+    display: none;
+  }
+
+  .mobileSheet {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+
+  .mobileFilterGrid {
+    gap: 7px;
+  }
+}
+
+/* =========================================================
+   ACCESSIBILITY
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .mobileBackdrop,
+  .mobileSheet {
     animation: none;
   }
 }

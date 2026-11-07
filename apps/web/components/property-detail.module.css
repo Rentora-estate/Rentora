@@ -2195,3 +2195,627 @@
   .gallerySlider .galleryCount { top: 0.65rem; right: 0.65rem; }
   .lightboxBody { padding: 0.7rem 3rem; }
 }
+
+
+/* =========================================================
+   RENTORA — PROPERTY DETAIL LAYOUT REWORK
+   Desktop: seller on the right
+   Mobile: seller immediately after property summary
+   ========================================================= */
+
+.detailLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(17rem, 20rem);
+  column-gap: 1.5rem;
+  row-gap: 1rem;
+  align-items: start;
+}
+
+/*
+ * Flatten mainColumn so its sections can participate
+ * directly in the parent CSS Grid.
+ */
+.mainColumn {
+  display: contents;
+}
+
+/* Property summary */
+
+.summaryCard {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  border: 1px solid #e7dbcf;
+  border-radius: 18px;
+  background: #fffdf9;
+  padding: clamp(18px, 2.5vw, 28px);
+  box-shadow: 0 5px 20px rgba(57, 39, 25, 0.045);
+}
+
+/* Seller */
+
+.ownerColumn {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  min-width: 0;
+  align-self: start;
+}
+
+.ownerCard {
+  position: sticky;
+  top: 100px;
+  overflow: hidden;
+  border: 1px solid #e7dbcf;
+  border-radius: 18px;
+  background: #fffdf9;
+  box-shadow: 0 8px 26px rgba(57, 39, 25, 0.07);
+}
+
+/* Remaining sections */
+
+.mainColumn > :not(.summaryCard) {
+  grid-column: 1;
+  min-width: 0;
+}
+
+/* =========================================================
+   TYPOGRAPHY
+   ========================================================= */
+
+.title {
+  max-width: 100%;
+  color: #30241d;
+  font-size: clamp(28px, 3vw, 42px);
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+
+.sectionTitle {
+  color: #35271f;
+  font-size: clamp(21px, 2vw, 28px);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+
+.address {
+  color: #756657;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.descriptionText {
+  color: #66594e;
+  font-size: 15px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   PRICE
+   ========================================================= */
+
+.summaryHeading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(230px, 290px);
+  align-items: start;
+  gap: 20px;
+  margin-top: 22px;
+}
+
+.priceCard {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  align-content: start;
+  gap: 5px;
+  border: 1px solid #e8d9c7;
+  border-radius: 14px;
+  background: #f8f1e8;
+  padding: 18px;
+  color: #38291f;
+  box-shadow: none;
+}
+
+.priceLabel {
+  color: #94785f;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+}
+
+.priceValue {
+  color: #302219;
+  font-size: clamp(25px, 2.5vw, 34px);
+  font-weight: 750;
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.pricePerMeter {
+  color: #806d5b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Price history */
+
+.priceCard .historyTrigger {
+  border-color: #eadccd;
+  background: #fffaf4;
+  color: #574333;
+}
+
+.priceCard .historyTriggerIcon {
+  background: #efdfca;
+  color: #956c48;
+}
+
+/* =========================================================
+   QUICK FACTS
+   ========================================================= */
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 18px;
+}
+
+.factCard {
+  display: flex;
+  min-width: 0;
+  min-height: 66px;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #eadfd3;
+  border-radius: 12px;
+  background: #faf6f0;
+  padding: 11px;
+}
+
+.factIcon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 11px;
+  background: #f0dfc9;
+  color: #946b47;
+}
+
+.factCopy {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.factCopy small {
+  color: #927e6a;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.045em;
+}
+
+.factCopy strong {
+  color: #403126;
+  font-size: 15px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   SELLER CARD
+   ========================================================= */
+
+.ownerHeader {
+  padding: 20px;
+}
+
+.ownerEyebrow {
+  color: #9a704d;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+}
+
+.ownerProfile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.ownerAvatar {
+  width: 52px;
+  height: 52px;
+  flex: 0 0 auto;
+  overflow: hidden;
+}
+
+.ownerName {
+  color: #34271f;
+  font-size: 17px;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.verified {
+  font-size: 11px;
+}
+
+.ownerActions {
+  display: grid;
+  gap: 9px;
+  border-top: 1px solid #eee4da;
+  padding: 16px 20px;
+}
+
+.primaryAction,
+.callAction,
+.secondaryAction {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 750;
+  transition: background 160ms ease;
+}
+
+.primaryAction {
+  background: #493326;
+  color: #fffaf4;
+}
+
+.primaryAction:hover {
+  background: #604431;
+}
+
+.callAction {
+  border: 1px solid #e4d2be;
+  background: #f8f1e8;
+  color: #594330;
+}
+
+.secondaryGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.secondaryAction {
+  min-width: 0;
+  border: 1px solid #e7d9ca;
+  background: #fffdf9;
+  color: #594330;
+  padding: 8px;
+  font-size: 12px;
+}
+
+.ownerMeta {
+  border-top: 1px solid #eee4da;
+  padding: 14px 20px;
+}
+
+.agencyListing {
+  margin-top: 14px;
+}
+
+/* =========================================================
+   CONTENT SECTIONS
+   ========================================================= */
+
+.contentCard,
+.historyCard {
+  min-width: 0;
+  border: 1px solid #e7dbcf;
+  border-radius: 16px;
+  background: #fffdf9;
+  padding: clamp(18px, 2vw, 26px);
+  box-shadow: 0 5px 18px rgba(57, 39, 25, 0.035);
+}
+
+.characteristicsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.characteristicItem {
+  min-width: 0;
+  border-radius: 12px;
+  padding: 13px;
+}
+
+.characteristicCopy {
+  min-width: 0;
+}
+
+.characteristicCopy small,
+.characteristicCopy strong {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.characteristicCopy small {
+  font-size: 11px;
+}
+
+.characteristicCopy strong {
+  font-size: 14px;
+}
+
+.featureGroup {
+  min-width: 0;
+  padding: 16px 0;
+}
+
+.featureChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.featureChip {
+  min-height: 40px;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.locationMap {
+  width: 100%;
+  height: 300px;
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+/* =========================================================
+   TABLET
+   ========================================================= */
+
+@media (max-width: 1100px) and (min-width: 901px) {
+  .detailLayout {
+    grid-template-columns: minmax(0, 1fr) 17rem;
+    column-gap: 14px;
+  }
+
+  .summaryHeading {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+
+/* =========================================================
+   MOBILE — SELLER IMMEDIATELY AFTER SUMMARY
+   ========================================================= */
+
+@media (max-width: 900px) {
+  .detailShell {
+    padding-top: 10px;
+    padding-bottom: calc(90px + env(safe-area-inset-bottom));
+  }
+
+  .detailPage {
+    gap: 12px;
+  }
+
+  .detailLayout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-flow: row;
+    gap: 12px;
+  }
+
+  .summaryCard {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .ownerColumn {
+    grid-column: 1;
+    grid-row: 2;
+    position: relative;
+  }
+
+  .ownerCard {
+    position: relative;
+    top: auto;
+  }
+
+  .mainColumn > :not(.summaryCard) {
+    grid-column: 1;
+  }
+
+  .summaryHeading {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    margin-top: 16px;
+  }
+
+  .title {
+    font-size: clamp(25px, 6.5vw, 34px);
+    line-height: 1.15;
+  }
+
+  .address {
+    margin-top: 8px;
+    font-size: 13px;
+  }
+
+  .priceCard {
+    border-radius: 13px;
+    padding: 16px;
+  }
+
+  .priceValue {
+    font-size: clamp(26px, 7vw, 34px);
+  }
+
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 14px;
+  }
+
+  .factCard {
+    min-height: 62px;
+    gap: 9px;
+    padding: 9px;
+  }
+
+  .ownerHeader {
+    padding: 16px;
+  }
+
+  .ownerActions {
+    padding: 12px 16px;
+  }
+
+  .ownerMeta {
+    padding: 12px 16px;
+  }
+
+  .detailSections {
+    gap: 12px;
+  }
+}
+
+/* =========================================================
+   SMALL MOBILE
+   ========================================================= */
+
+@media (max-width: 520px) {
+  .summaryCard,
+  .contentCard,
+  .historyCard {
+    border-radius: 14px;
+    padding: 15px;
+  }
+
+  .summaryTopline {
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .summaryBadges {
+    gap: 6px;
+  }
+
+  .summaryBadge,
+  .summaryBadgeSoft {
+    min-height: 29px;
+    padding: 0 9px;
+    font-size: 9px;
+  }
+
+  .title {
+    font-size: clamp(24px, 6.8vw, 30px);
+    font-weight: 650;
+    letter-spacing: -0.035em;
+  }
+
+  .priceCard {
+    padding: 14px;
+  }
+
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .factCard {
+    min-height: 58px;
+    gap: 7px;
+    padding: 8px;
+  }
+
+  .factIcon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .factCopy small {
+    font-size: 9px;
+  }
+
+  .factCopy strong {
+    font-size: 13px;
+  }
+
+  .ownerProfile {
+    gap: 10px;
+  }
+
+  .ownerAvatar {
+    width: 46px;
+    height: 46px;
+  }
+
+  .ownerName {
+    font-size: 15px;
+  }
+
+  .primaryAction,
+  .callAction {
+    min-height: 46px;
+    font-size: 13px;
+  }
+
+  .characteristicsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .characteristicItem {
+    min-height: 65px;
+    gap: 8px;
+    padding: 9px;
+  }
+
+  .characteristicIcon {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 auto;
+  }
+
+  .characteristicCopy small {
+    font-size: 9px;
+  }
+
+  .characteristicCopy strong {
+    font-size: 12px;
+  }
+
+  .sectionTitle {
+    font-size: 21px;
+  }
+
+  .descriptionText {
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .locationMap {
+    height: 250px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detailLayout *,
+  .detailLayout *::before,
+  .detailLayout *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
