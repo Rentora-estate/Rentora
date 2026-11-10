@@ -943,3 +943,66 @@ select:focus-visible {
     font-size: 11px !important;
   }
 }
+
+
+/* Compact mobile navigation and persistent header language control. */
+@media (max-width: 1199px) {
+  .mobile-header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-left: auto;
+  }
+  .mobile-header-actions .language-selector-mobile {
+    margin: 0;
+  }
+  .mobile-header-actions .language-selector-trigger,
+  .mobile-menu-toggle {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 1px solid #e5d9cd;
+    border-radius: 13px;
+    background: #f8f3ec;
+    color: #433126;
+  }
+  .mobile-header-actions .language-selector-trigger {
+    padding: 0 9px;
+  }
+  .mobile-header-actions .language-selector-menu {
+    right: 0;
+    left: auto;
+    z-index: 90;
+  }
+  .mobile-navigation-backdrop {
+    padding: 8px 12px 16px;
+  }
+  .mobile-navigation-sheet {
+    width: min(100%, 420px);
+    min-height: 0;
+    max-height: calc(100dvh - 105px);
+    margin: 0 0 0 auto;
+    overflow-y: auto;
+    align-content: start;
+    gap: 2px;
+    border-radius: 18px;
+    padding: 12px 14px 16px;
+  }
+  .mobile-navigation-sheet .nav-link {
+    min-height: 44px;
+    padding: 10px 12px;
+  }
+}
+@media (max-width: 767px) {
+  .mobile-navigation-backdrop {
+    inset: 72px 0 0;
+  }
+  .mobile-navigation-sheet {
+    min-height: 0;
+    max-height: calc(100dvh - 88px);
+  }
+}
