@@ -2784,3 +2784,28 @@
 
 
 }
+
+/* Clear listing photography: badges belong to listing data, not the image.
+   Keep boost sorting and the boosted card's gold border intact. */
+.propertyCard .propertyBadges {
+  display: none;
+}
+
+/* Preserve favorite/compare controls in their own compact row above the image. */
+.propertyCard .propertyCardToolbar {
+  min-height: 40px;
+  justify-content: flex-end;
+  gap: 0;
+  padding: 4px 9px;
+}
+
+.propertyCard .propertyActions {
+  margin-left: auto;
+}
+
+@media (max-width: 620px) {
+  .propertyCard .propertyCardToolbar {
+    min-height: 38px;
+    padding: 4px 7px;
+  }
+}
