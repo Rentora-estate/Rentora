@@ -2154,6 +2154,10 @@
 
   }
 
+}
+
+/* The mobile-only rules above end here. The card visual rework below
+   applies to both desktop and mobile; its own media queries tune sizing. */
   /* =========================================================
    RENTORA — PROPERTY CARD VISUAL REWORK
    Clean image, compact badges and smaller actions
@@ -2782,8 +2786,6 @@
     }
   }
 
-
-}
 
 /* Clear listing photography: badges belong to listing data, not the image.
    Keep boost sorting and the boosted card's gold border intact. */
