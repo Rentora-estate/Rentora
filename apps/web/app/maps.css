@@ -1536,3 +1536,98 @@ html[data-map-fullscreen='true'] .rentora-ai-fab.map-ai-fab {
     animation: none;
   }
 }
+
+
+/* Mobile map: give the canvas actual usable space and keep filters inside viewport. */
+@media (max-width: 800px) {
+  .map-search-page:not(.is-fullscreen) {
+    height: auto;
+    min-height: calc(100dvh - 72px);
+    overflow: visible;
+    padding: 10px 10px 16px;
+  }
+  .map-search-header {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 0;
+    margin-bottom: 8px;
+  }
+  .map-search-title {
+    flex: 1 1 170px;
+  }
+  .map-search-header h1 {
+    font-size: clamp(1.05rem, 4.5vw, 1.35rem);
+    line-height: 1.15;
+  }
+  .map-filter-link {
+    align-self: center;
+    width: auto;
+    min-height: 42px;
+  }
+  .map-mobile-tabs {
+    margin-bottom: 8px;
+  }
+  .map-search-workspace {
+    flex: none;
+    height: max(520px, calc(100dvh - 210px));
+    min-height: 520px;
+    overflow: hidden;
+  }
+  .map-results-panel,
+  .map-canvas-panel,
+  .global-rentora-map {
+    height: 100%;
+    min-height: 0;
+  }
+  .map-filter-popover {
+    position: fixed;
+    z-index: 100;
+    top: max(80px, env(safe-area-inset-top));
+    right: 10px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    left: 10px;
+    max-height: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 0 10px;
+    pointer-events: auto;
+  }
+  .map-filter-popover .map-filter-panel {
+    max-width: 100%;
+    gap: 12px;
+    margin: 0;
+    padding: 14px;
+  }
+  .map-filter-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+  .map-filter-grid > * {
+    min-width: 0;
+  }
+  .map-filter-panel-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    padding: 10px 0 0;
+    background: #fdfaf5;
+  }
+  .map-filter-panel-actions button {
+    min-height: 44px;
+  }
+}
+@media (max-width: 520px) {
+  .map-filter-grid {
+    grid-template-columns: 1fr;
+  }
+  .map-filter-link span {
+    max-width: none;
+  }
+  .map-search-page:not(.is-fullscreen) .map-search-workspace {
+    height: max(520px, calc(100dvh - 200px));
+  }
+}
