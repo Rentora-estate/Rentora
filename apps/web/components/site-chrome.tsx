@@ -638,18 +638,20 @@ export function Header() {
             )}
           </div>
 
-          {/* Mobile menu trigger */}
-          <button
-            type="button"
-            onClick={() => setOpen((value) => !value)}
-            className="grid h-10 w-10 place-items-center rounded-xl bg-[#f1ece4] xl:hidden"
-            aria-label={
-              open ? t("common.close") : t("navigation.explore")
-            }
-            aria-expanded={open}
-          >
-            {open ? <X size={19} /> : <Menu size={19} />}
-          </button>
+          {/* Mobile language switcher is always accessible beside navigation. */}
+          <div className="mobile-header-actions xl:hidden">
+            <LanguageSelector compact />
+            <button
+              type="button"
+              onClick={() => setOpen((value) => !value)}
+              className="mobile-menu-toggle"
+              aria-label={open ? t("common.close") : t("navigation.explore")}
+              aria-expanded={open}
+              aria-controls="rentora-mobile-navigation"
+            >
+              {open ? <X size={21} /> : <Menu size={21} />}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -661,12 +663,12 @@ export function Header() {
         >
           <nav
             className="mobile-navigation-sheet shell"
+            id="rentora-mobile-navigation"
             aria-label={t("navigation.explore")}
             onClick={(event) => event.stopPropagation()}
           >
             <div className="mobile-navigation-sheet-head">
               <span>{t("navigation.explore")}</span>
-              <LanguageSelector compact />
             </div>
 
             {links.map((link) => {
