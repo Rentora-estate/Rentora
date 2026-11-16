@@ -65,7 +65,18 @@
     "logIn": "Log in",
     "createAccount": "Create account",
     "homes": "Homes",
-    "rentoraTagline": "Thoughtful renting, built around real places and real people."
+    "rentoraTagline": "Thoughtful renting, built around real places and real people.",
+    "menu": "Navigation",
+    "menuCopy": "Everything you need, close at hand.",
+    "discover": "Discover",
+    "activity": "Activity",
+    "manage": "Manage",
+    "account": "Account",
+    "viewProfile": "View your profile",
+    "guestTitle": "Welcome to Rentora",
+    "guestCopy": "Sign in to save homes and manage listings.",
+    "homeLabel": "Rentora home",
+    "loadingAccount": "Loading account"
   },
   "home": {
     "eyebrow": "A better way to rent",
@@ -255,6 +266,13 @@
     "properties": "Properties",
     "availableHomes": "Available homes",
     "listingsFound": "{count} listings found",
+    "popularCities": "Popular cities",
+    "promoted": "Promoted",
+    "featuredHomes": "Featured homes",
+    "moreHomes": "More homes",
+    "allHomesFeatured": "All available homes are shown above.",
+    "removeFilter": "Remove filter",
+    "filters": "Filters",
     "advancedFilters": "Advanced filters",
     "hideAdvancedFilters": "Hide advanced filters",
     "clearFilters": "Clear filters",
@@ -303,6 +321,16 @@
     "listingId": "Listing ID",
     "listed": "Listed",
     "viewAllPhotos": "View all photos",
+    "photosSoon": "Photos will appear here soon.",
+    "photosLabel": "Photos of {title}",
+    "photoAlt": "{title}, photo {current}",
+    "photoThumbnails": "Photo thumbnails",
+    "openPhoto": "Open photo {current} of {total}",
+    "selectPhoto": "Select photo {current}",
+    "previousPhoto": "Previous photo",
+    "nextPhoto": "Next photo",
+    "closePhotos": "Close photos",
+    "allPhotosFor": "All photos of {title}",
     "viewOnMap": "View on map",
     "pricePerSquareMeter": "{price} / m²",
     "category": "Category",
@@ -383,7 +411,24 @@
     "backToListings": "Back to my listings",
     "expired": "Expired",
     "noExpiredListings": "No expired listings",
-    "expiredCopy": "Listings whose publication period has ended will appear here."
+    "expiredCopy": "Listings whose publication period has ended will appear here.",
+    "analytics": "Analytics",
+    "boostActive": "Boost active",
+    "getBoosts": "Get Boosts",
+    "boostListing": "Boost listing",
+    "activatingBoost": "Activating…",
+    "loadingBalance": "Loading balance…",
+    "boostActivated": "Boost activated for {title}.",
+    "listingBoosts": "Listing Boosts",
+    "boostsCopy": "Give an active listing more visibility without changing its content.",
+    "available": "Available",
+    "getMore": "Get more",
+    "promotion": "Promotion",
+    "boostConfirmTitle": "Activate Boost?",
+    "boostConfirmCopy": "Use one Boost for {title}. This action starts promotion immediately.",
+    "boostsAvailable": "{count} Boosts available",
+    "balanceAfter": "Balance after activation: {count}",
+    "confirmBoost": "Activate Boost"
   },
   "profile": {
     "eyebrow": "My account",
@@ -400,7 +445,10 @@
     "verifiedEmail": "Verified email",
     "myListings": "My listings",
     "logOut": "Log out",
-    "updated": "Your profile has been updated."
+    "updated": "Your profile has been updated.",
+    "phoneFormat": "Format: +374 91 123 456",
+    "photoHint": "PNG, JPG or WebP · up to 5 MB",
+    "uploadPhoto": "Upload new photo"
   },
   "auth": {
     "welcomeBack": "Welcome back",
@@ -429,15 +477,30 @@
     "resetPassword": "Reset password",
     "alreadyAccount": "Already have an account?",
     "noAccount": "Don’t have an account?",
-    "backToLogin": "Back to login"
+    "backToLogin": "Back to login",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "passwordHint": "Use at least 8 characters.",
+    "verifying": "Verifying…",
+    "sending": "Sending…",
+    "resetting": "Resetting…",
+    "haveCode": "I already have a code",
+    "useDifferentEmail": "Use a different email",
+    "codeSentCopy": "If an account matches this email, a verification code has been sent.",
+    "resetCompleteTitle": "Password updated",
+    "resetCompleteCopy": "Your new password is ready. You can now sign in to Rentora."
   },
   "map": {
     "eyebrow": "Explore by location",
     "title": "Find homes on the map",
     "copy": "Move across Armenia, then search the homes in the area you are viewing.",
     "advancedFilters": "Advanced filters",
+    "filters": "Filters",
     "filterTitle": "Filter map results",
     "filterCopy": "Filters stay in the map URL and apply to this area.",
+    "locationAndType": "Location & home",
+    "budget": "Budget",
+    "details": "Property details",
     "applyToMap": "Apply to map",
     "searchThisArea": "Search this area",
     "searching": "Searching…",
@@ -458,7 +521,14 @@
     "fullscreen": "Expand map",
     "exitFullscreen": "Exit fullscreen",
     "filtersActive": "{count} filters",
-    "resultsUnavailable": "We couldn’t load homes for this area. Please try again."
+    "resultsUnavailable": "We couldn’t load homes for this area. Please try again.",
+    "configurationTitle": "Mapbox is not configured",
+    "configurationCopy": "Add a public NEXT_PUBLIC_MAPBOX_TOKEN to apps/web/.env.local, then restart the web app.",
+    "mapLoadError": "The Mapbox map could not be loaded. Check the public token and network connection.",
+    "libraryError": "The Mapbox library could not be loaded.",
+    "locationUnavailable": "Your location is unavailable. You can continue exploring the map manually.",
+    "canvasLabel": "Property map",
+    "loadingResults": "Loading map results"
   },
   "messages": {
     "title": "Messages",
@@ -478,12 +548,21 @@
     "chooseConversationFirst": "Choose a conversation first",
     "backToConversations": "Back to conversations",
     "today": "Today",
-    "yesterday": "Yesterday"
+    "yesterday": "Yesterday",
+    "participant": "Rentora member",
+    "connected": "Connected",
+    "reconnecting": "Reconnecting…"
   },
   "favorites": {
     "title": "Saved homes",
     "empty": "No saved homes yet",
-    "copy": "Save a home to revisit it here."
+    "copy": "Save a home to revisit it here.",
+    "eyebrow": "Your shortlist",
+    "count": "Saved: {count}",
+    "browse": "Explore homes",
+    "remove": "Remove from saved",
+    "removeHint": "Use the filled heart on a card to remove it from your saved homes.",
+    "emptyCopy": "Explore available homes and tap the heart to build a shortlist you can return to."
   },
   "compare": {
     "title": "Compare homes",
@@ -514,7 +593,8 @@
     "lowerPrice": "Lower price",
     "lowerPricePerSquareMeter": "Lower price / m²",
     "largerArea": "Larger area",
-    "moreRooms": "More rooms"
+    "moreRooms": "More rooms",
+    "limitReached": "You can compare up to two homes at a time."
   },
   "create": {
     "title": "Create a listing",
@@ -564,6 +644,32 @@
     "locationRequired": "Choose an exact address on the map.",
     "imagesOnly": "Only image files can be added.",
     "maxPhotos": "You can add up to 10 photos."
+    ,"continue": "Continue"
+    ,"stepsLabel": "Listing creation steps"
+    ,"reviewCopy": "Check the details before publishing your listing."
+    ,"publishNotice": "Publishing will send the information shown above to Rentora. If something is incorrect, return to the relevant step before publishing."
+    ,"coverHint": "The first image will be used as the cover."
+    ,"photoLimitHint": "You can add up to 10 images."
+    ,"dailyPriceCopy": "Enter the rental price for one day."
+    ,"monthlyPriceCopy": "Enter the rental price for one month."
+    ,"salePriceCopy": "Enter the total asking price for the property."
+    ,"dailyPriceHint": "The amount charged per day."
+    ,"monthlyPriceHint": "The amount charged per month."
+    ,"salePriceHint": "The total price of the property."
+    ,"landDetailsCopy": "Add the plot area and only the details that apply to land."
+    ,"houseDetailsCopy": "Describe the house itself. Floor count means floors in the house, not an apartment floor."
+    ,"commercialDetailsCopy": "Add the relevant area and commercial building details."
+    ,"houseBuildingCopy": "For a house, enter the number of floors in the house itself."
+    ,"knownBuildingCopy": "Add building information when it is known."
+    ,"houseFloorsHint": "Floors in the house"
+    ,"locationMismatch": "The selected address and listing city do not match. Choose the matching city or another address."
+    ,"editTitle": "Edit listing"
+    ,"editCopy": "Keep the important details accurate and easy to understand."
+    ,"detailsSection": "Property details"
+    ,"existingPhotos": "Current photos"
+    ,"existingPhotosCopy": "Photos already published with this listing. Photo replacement is not available in the current edit flow."
+    ,"saveChanges": "Save changes"
+    ,"savingChanges": "Saving…"
   },
   "subscription": {
     "eyebrow": "Rentora plans",
@@ -584,6 +690,7 @@
     "prioritySearch": "Priority placement in search",
     "notIncluded": "{feature} — not included",
     "currentPlan": "Current plan",
+    "active": "Active",
     "choosePlan": "Choose plan",
     "activateTestPlan": "Activate test plan",
     "freePlan": "Free plan",
@@ -606,7 +713,27 @@
     "signInToChoose": "Sign in to choose a plan",
     "listingLimitTitle": "Your active listing limit is reached",
     "listingLimitCopy": "You've reached the active listing limit for your current plan.",
-    "listingsUsed": "{used} of {max} active listings used"
+    "listingsUsed": "{used} of {max} active listings used",
+    "canceled": "Canceled",
+    "boopsAvailable": "Boops available",
+    "advancedAnalyticsShort": "Analytics",
+    "prioritySearchShort": "Priority search",
+    "manageBoosts": "Manage listings and boosts",
+    "currentUnavailable": "Subscription details are unavailable",
+    "currentUnavailableCopy": "Your plans remain visible. Try loading your account subscription again.",
+    "guestPlanCopy": "Sign in to see your current plan, listing allowance and Boops balance.",
+    "boostEyebrow": "Listing promotion",
+    "boostTitle": "BOOST and Boops",
+    "boostCopy": "Use one available Boop to promote an eligible published listing from My listings.",
+    "boostActive": "BOOST active",
+    "boostValidUntil": "Active until {date}",
+    "noActiveBoosts": "No promoted listings right now",
+    "noActiveBoostsCopy": "Eligible published listings can be promoted from My listings when you have Boops available.",
+    "compareEyebrow": "Plan comparison",
+    "compareTitle": "Choose the right allowance",
+    "compareCopy": "Prices and limits below come directly from the current Rentora plan configuration.",
+    "noPlans": "No plans available",
+    "noPlansCopy": "Rentora has not returned any available plans yet."
   },
   "support": {
     "eyebrow": "Rentora help",
@@ -619,6 +746,9 @@
     "myTickets": "My tickets",
     "ticketHistory": "Your support history",
     "ticketsCount": "{count} tickets",
+    "refresh": "Refresh requests",
+    "loadingCopy": "Loading your support requests…",
+    "loadFailed": "We could not load your requests",
     "category": "Category",
     "chooseCategory": "Choose a category",
     "subject": "Subject",
@@ -807,6 +937,15 @@
     "delete": "Delete Agency",
     "deleting": "Deleting…",
     "deleteConfirm": "Delete this agency profile? Your properties will remain on Rentora.",
+    "confirmDeleteTitle": "Delete agency profile?",
+    "confirmDeleteCopy": "This removes the agency profile permanently. Your existing property listings will remain on Rentora.",
+    "confirmDeleteAction": "Delete profile",
+    "loadErrorTitle": "We could not load the agency",
+    "profileDetails": "Agency details",
+    "verificationNoteTitle": "Verification follows submission",
+    "verificationNoteCopy": "Keep the public details accurate. Rentora displays the verified badge only after the agency is confirmed.",
+    "verificationUnconfirmed": "Verification not confirmed",
+    "verificationUnconfirmedCopy": "Your profile remains manageable, but the verified badge is shown only after confirmation.",
     "verified": "Verified",
     "properties": "Properties",
     "yourProperties": "Your agency properties",
@@ -824,10 +963,96 @@
     "listedBy": "Listed by",
     "view": "View Agency",
     "call": "Call Agency",
+    "emailAgency": "Email Agency",
+    "contactAgency": "Contact agency",
     "noProperties": "No agency properties yet",
     "noPublicProperties": "This agency has no public properties yet.",
     "discoverTitle": "Discover trusted agencies",
     "discoverCopy": "Find verified real estate professionals across Armenia.",
     "noAgencies": "No verified agencies yet"
+  },
+  "analytics": {
+    "dynamics": "Views & activity",
+    "dynamicsCopy": "Daily views, saves and inquiries for this listing.",
+    "area": "Area",
+    "viewsAreaChart": "Views area chart",
+    "bars": "Bars",
+    "periodViews": "Period views",
+    "views": "Views",
+    "saved": "Saved",
+    "chats": "Chats",
+    "viewsInPeriod": "Views in period",
+    "favoritesAdded": "Favorites added",
+    "chatsStarted": "Chats started",
+    "funnel": "Conversion funnel",
+    "funnelTitle": "From view to conversation",
+    "funnelCopy": "See how visitors move from viewing your property to saving it and starting a chat.",
+    "propertyViews": "Property views",
+    "fullReach": "100% reach",
+    "baseAudience": "Base audience",
+    "savedFavorites": "Saved to favorites",
+    "conversionFromViews": "Conversion from views",
+    "dropoff": "Drop-off",
+    "directChats": "Direct chats started",
+    "saveToChat": "Save-to-chat ratio",
+    "overallDropoff": "Overall drop-off",
+    "marketBenchmark": "Audience & market benchmark",
+    "cityComparison": "{city} & Armenia comparison",
+    "outperforming": "★ Outperforming market",
+    "benchmark": "Market benchmark",
+    "marketCopy": "How this listing compares with averages in {city} and Armenia.",
+    "favoriteConversion": "Favorite conversion",
+    "thisListing": "This listing",
+    "cityAverage": "{city} average",
+    "armeniaAverage": "Armenia average",
+    "chatConversion": "Chat conversion",
+    "yourListing": "Your listing",
+    "cityAverageShort": "{city} avg",
+    "armeniaAverageShort": "Armenia avg",
+    "timingInsights": "Audience timing",
+    "peakDays": "Peak activity days",
+    "peakDaysCopy": "The strongest days based on this listing’s engagement and inquiries.",
+    "engagementWindow": "Highest engagement window",
+    "peakActivity": "Peak activity: {days}",
+    "peakActivityCopy": "People in {city} are most active during {days}.",
+    "weeklyRhythm": "Weekly activity rhythm",
+    "listingStatus": "Listing status",
+    "boosted": "Boost active",
+    "standard": "Standard placement",
+    "manageBoost": "Manage Boost",
+    "today": "Today",
+    "sevenDays": "7 days",
+    "thirtyDays": "30 days",
+    "allTime": "All time",
+    "matrix": "Performance matrix",
+    "matrixTitle": "Detailed statistics by period",
+    "matrixCopy": "Compare real listing performance across available periods.",
+    "metric": "Metric",
+    "last7": "Last 7 days",
+    "last30": "Last 30 days",
+    "allTimeOverview": "30-day activity · all-time totals",
+    "unavailable": "Analytics unavailable",
+    "loadError": "We could not load analytics for this property.",
+    "exportCsv": "Export CSV",
+    "printPdf": "Print / PDF",
+    "viewListing": "View listing",
+    "premium": "Property analytics",
+    "views7": "Views · 7 days",
+    "views30": "Views · 30 days",
+    "totalViews": "Total views",
+    "viewsToday": "{count} views today",
+    "allTimeValue": "All time: {value}",
+    "favorites7": "Favorites · 7 days",
+    "favorites30": "Favorites · 30 days",
+    "totalFavorites": "Total favorites",
+    "savedToday": "{count} saved today",
+    "rateValue": "{value} rate",
+    "chats7": "Chats · 7 days",
+    "chats30": "Chats · 30 days",
+    "startedToday": "{count} started today",
+    "totalValue": "Total: {value}",
+    "favoriteConversionValue": "Favorite conversion: {value}",
+    "leadEfficiency": "Lead efficiency",
+    "days": { "Mon": "Monday", "Tue": "Tuesday", "Wed": "Wednesday", "Thu": "Thursday", "Fri": "Friday", "Sat": "Saturday", "Sun": "Sunday" }
   }
 }

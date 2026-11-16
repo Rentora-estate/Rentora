@@ -9,7 +9,6 @@ import {
   Eye,
   GitCompare,
   Heart,
-  Languages,
   Map,
   MapPin,
   MessageCircle,
@@ -18,13 +17,16 @@ import {
   Sparkles,
 } from "lucide-react";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { useI18n } from "@/context/i18n-context";
+import { apiMessage, propertiesApi } from "@/lib/api";
+import type { Property } from "@/types/models";
 
 import { RentoraMap } from "./rentora-map";
 import { RentoraAiHeroSearch } from "./rentora-ai-hero-search";
 import { SearchForm } from "./search-form";
+import { PropertyCard, PropertySkeleton } from "./property-card";
 
 import mapStyles from "./home-map-showcase.module.css";
 import decisionStyles from "./home-decision-showcase.module.css";
@@ -152,10 +154,12 @@ export function HomeView() {
         </div>
       </section>
 
+      <MobileFeaturedHomes />
+
       {/* =====================================================
           CITY DISCOVERY — editorial city guide
       ===================================================== */}
-      <section className="relative isolate overflow-hidden border-y border-[#e4d5c4] bg-[#f8f3eb] py-10 sm:py-14">
+      <section className="home-mobile-city-section relative isolate overflow-hidden border-y border-[#e4d5c4] bg-[#f8f3eb] py-10 sm:py-14">
         {/* Subtle architectural background */}
         <div
           aria-hidden="true"
@@ -167,7 +171,7 @@ export function HomeView() {
         />
 
         <div className="shell relative">
-          <div className="mb-7 flex flex-col justify-between gap-5 md:mb-9 md:flex-row md:items-end">
+          <div className="home-mobile-city-heading mb-7 flex flex-col justify-between gap-5 md:mb-9 md:flex-row md:items-end">
             <div className="max-w-2xl">
               <p className="mb-3 inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#926b48] sm:text-[11px]">
                 <span className="grid h-7 w-7 place-items-center rounded-full border border-[#d9c4ac] bg-[#fffaf3]">
@@ -205,7 +209,7 @@ export function HomeView() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="home-mobile-city-grid grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {[
               {
                 code: "YEREVAN",
@@ -270,7 +274,7 @@ export function HomeView() {
             ].map((city) => (
               <article
                 key={city.code}
-                className="group relative isolate flex min-h-[228px] min-w-0 flex-col overflow-hidden rounded-[20px] border p-4 shadow-[0_4px_16px_rgba(70,48,30,0.045)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(70,48,30,0.11)] sm:min-h-[238px] sm:p-5"
+                className="home-mobile-city-card group relative isolate flex min-h-[228px] min-w-0 flex-col overflow-hidden rounded-[20px] border p-4 shadow-[0_4px_16px_rgba(70,48,30,0.045)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(70,48,30,0.11)] sm:min-h-[238px] sm:p-5"
                 style={{
                   background: `linear-gradient(135deg, ${city.surface} 0%, #f8f0e5 100%)`,
                   borderColor: `${city.accent}38`,
@@ -475,14 +479,14 @@ export function HomeView() {
       {/* =====================================================
           02 — MAP DISCOVERY
       ===================================================== */}
-      <section className={mapStyles.section}>
+      <section className={`${mapStyles.section} home-mobile-map-section`}>
         <div
           className={mapStyles.backgroundGrid}
           aria-hidden="true"
         />
 
-        <div className={`shell ${mapStyles.layout}`}>
-          <div className={mapStyles.copy}>
+        <div className={`shell ${mapStyles.layout} home-mobile-map-layout`}>
+          <div className={`${mapStyles.copy} home-mobile-map-copy`}>
             <p className={mapStyles.eyebrow}>
               <MapPin size={14} aria-hidden="true" />
 
@@ -515,9 +519,9 @@ export function HomeView() {
             </div>
           </div>
 
-          <div className={mapStyles.visual}>
+          <div className={`${mapStyles.visual} home-mobile-map-visual`}>
             <div
-              className={mapStyles.backPanel}
+              className={`${mapStyles.backPanel} home-mobile-map-backdrop`}
               aria-hidden="true"
             />
 
@@ -534,7 +538,7 @@ export function HomeView() {
                 </div>
               </div>
 
-              <div className={mapStyles.mapViewport}>
+              <div className={`${mapStyles.mapViewport} home-mobile-map-viewport`}>
                 <RentoraMap
                   preview
                   highlightArmenia
@@ -550,7 +554,7 @@ export function HomeView() {
             </div>
 
             <div
-              className={mapStyles.countryMark}
+              className={`${mapStyles.countryMark} home-mobile-map-country`}
               aria-hidden="true"
             >
               AM
@@ -562,15 +566,15 @@ export function HomeView() {
       {/* =====================================================
           03 — WHY RENTORA
       ===================================================== */}
-      <section className={extraStyles.whySection}>
+      <section className={`${extraStyles.whySection} home-mobile-why-section`}>
         <div
-          className={extraStyles.whyWord}
+          className={`${extraStyles.whyWord} home-mobile-why-word`}
           aria-hidden="true"
         >
           RENTORA
         </div>
 
-        <div className={`shell ${extraStyles.whyLayout}`}>
+        <div className={`shell ${extraStyles.whyLayout} home-mobile-why-layout`}>
           <div className={extraStyles.whyIntro}>
             <p className={extraStyles.lightEyebrow}>
               {t("home.approach")}
@@ -594,7 +598,7 @@ export function HomeView() {
             </Link>
           </div>
 
-          <div className={extraStyles.whyReasons}>
+          <div className={`${extraStyles.whyReasons} home-mobile-why-reasons`}>
             <WhyReason
               number="01"
               icon={Sparkles}
@@ -622,7 +626,7 @@ export function HomeView() {
       {/* =====================================================
           04 — DECISION WORKSPACE
       ===================================================== */}
-      <section className={decisionStyles.section}>
+      <section className={`${decisionStyles.section} home-mobile-decision-section`}>
         <div
           className={decisionStyles.glow}
           aria-hidden="true"
@@ -633,7 +637,7 @@ export function HomeView() {
           aria-hidden="true"
         />
 
-        <div className={`shell ${decisionStyles.layout}`}>
+        <div className={`shell ${decisionStyles.layout} home-mobile-decision-layout`}>
           <div className={decisionStyles.copy}>
             <p className={decisionStyles.eyebrow}>
               <span />
@@ -657,7 +661,7 @@ export function HomeView() {
               {t("home.toolsCopy")}
             </p>
 
-            <div className={decisionStyles.steps}>
+            <div className={`${decisionStyles.steps} home-mobile-decision-steps`}>
               <DecisionStep
                 number="01"
                 href="/favorites"
@@ -684,7 +688,7 @@ export function HomeView() {
             </div>
           </div>
 
-          <div className={decisionStyles.visual}>
+          <div className={`${decisionStyles.visual} home-mobile-decision-visual`}>
             <div
               className={decisionStyles.visualHalo}
               aria-hidden="true"
@@ -859,9 +863,9 @@ export function HomeView() {
       {/* =====================================================
           05 — FOR OWNERS
       ===================================================== */}
-      <section className={extraStyles.ownerSection}>
-        <div className={`shell ${extraStyles.ownerLayout}`}>
-          <div className={extraStyles.ownerVisual}>
+      <section className={`${extraStyles.ownerSection} home-mobile-owner-section`}>
+        <div className={`shell ${extraStyles.ownerLayout} home-mobile-owner-layout`}>
+          <div className={`${extraStyles.ownerVisual} home-mobile-owner-visual`}>
             <div
               className={extraStyles.ownerGlow}
               aria-hidden="true"
@@ -955,7 +959,7 @@ export function HomeView() {
             </div>
           </div>
 
-          <div className={extraStyles.ownerCopy}>
+          <div className={`${extraStyles.ownerCopy} home-mobile-owner-copy`}>
             <p className={extraStyles.darkEyebrow}>
               {t("home.readyToList")}
             </p>
@@ -968,7 +972,7 @@ export function HomeView() {
               {t("home.listingCtaCopy")}
             </p>
 
-            <div className={extraStyles.ownerBenefits}>
+            <div className={`${extraStyles.ownerBenefits} home-mobile-owner-benefits`}>
               <span>
                 <Check size={15} />
                 {t("home.talkDirectly")}
@@ -1002,7 +1006,7 @@ export function HomeView() {
       {/* =====================================================
           06 — RENTORA / SPACE, REIMAGINED
       ===================================================== */}
-      <section className="relative isolate overflow-hidden bg-[#2c2019] py-16 text-[#fff4e7] sm:py-20 lg:py-24">
+      <section className="home-mobile-space-section relative isolate overflow-hidden bg-[#2c2019] py-16 text-[#fff4e7] sm:py-20 lg:py-24">
         {/* Atmospheric background */}
         <div
           aria-hidden="true"
@@ -1022,9 +1026,9 @@ export function HomeView() {
           }}
         />
 
-        <div className="shell relative grid items-center gap-8 lg:grid-cols-[0.78fr_1.22fr] lg:gap-8">
+        <div className="home-mobile-space-layout shell relative grid items-center gap-8 lg:grid-cols-[0.78fr_1.22fr] lg:gap-8">
           {/* Editorial text */}
-          <div className="relative z-10 max-w-xl">
+          <div className="home-mobile-space-copy relative z-10 max-w-xl">
             <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#d0a87e]/30 bg-white/[0.04] px-3.5 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#dfbd94]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#dfbd94]" />
               {t("home.architectureEyebrow")}
@@ -1069,7 +1073,7 @@ export function HomeView() {
           </div>
 
           {/* Signature illustration */}
-          <div className="relative mx-auto w-full max-w-[760px] min-w-0">
+          <div className="home-mobile-space-visual relative mx-auto w-full max-w-[760px] min-w-0">
             <div
               aria-hidden="true"
               className="absolute inset-[10%] rounded-full bg-[#cda477]/10 blur-3xl"
@@ -1426,6 +1430,111 @@ export function HomeView() {
       HERO AI
       ========================================================= */
 
+function MobileFeaturedHomes() {
+  const { t } = useI18n();
+  const [properties, setProperties] = useState<Property[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [requestVersion, setRequestVersion] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+
+    propertiesApi
+      .all()
+      .then((items) => {
+        if (!active) return;
+
+        setProperties(
+          items.filter(
+            (property) =>
+              Boolean(property.boops) &&
+              property.status === "active" &&
+              property.publishing === "ACTIVE",
+          ),
+        );
+        setError("");
+      })
+      .catch((cause) => {
+        if (!active) return;
+        setError(apiMessage(cause));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [requestVersion]);
+
+  if (!loading && !error && properties.length === 0) {
+    return null;
+  }
+
+  const retry = () => {
+    setLoading(true);
+    setError("");
+    setRequestVersion((version) => version + 1);
+  };
+
+  return (
+    <section
+      className="home-mobile-featured"
+      aria-labelledby="home-mobile-featured-title"
+    >
+      <div className="shell">
+        <div className="home-mobile-featured-heading">
+          <div>
+            <p>
+              <Sparkles size={13} aria-hidden="true" />
+              {t("home.discoveryEyebrow")}
+            </p>
+            <h2 id="home-mobile-featured-title">
+              {t("home.discoveryTitle")}
+            </h2>
+          </div>
+
+          <Link href="/properties">
+            {t("home.seeAllHomes")}
+            <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+        </div>
+
+        <p className="home-mobile-featured-copy">
+          {t("home.discoveryCopy")}
+        </p>
+
+        {error ? (
+          <div className="home-mobile-featured-error" role="status">
+            <span>{error}</span>
+            <button type="button" onClick={retry}>
+              {t("common.tryAgain")}
+            </button>
+          </div>
+        ) : (
+          <div
+            className="home-mobile-featured-rail"
+            aria-busy={loading}
+            aria-live="polite"
+          >
+            {loading
+              ? [1, 2].map((item) => (
+                  <PropertySkeleton key={item} />
+                ))
+              : properties.map((property) => (
+                  <PropertyCard
+                    key={property.id}
+                    property={property}
+                  />
+                ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
       function AiProductDemo({
         compact = false,
 }: {
@@ -1573,7 +1682,7 @@ export function HomeView() {
   return (
       <Link
         href={href}
-        className={decisionStyles.step}
+        className={`${decisionStyles.step} home-mobile-decision-step`}
       >
         <span className={decisionStyles.stepNumber}>
           {number}

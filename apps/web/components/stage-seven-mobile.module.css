@@ -1,0 +1,636 @@
+.profilePage,
+.ownerPage,
+.analyticsPage {
+  --s7-espresso: #2c1a11;
+  --s7-brown: #513f30;
+  --s7-gold: #b78a5b;
+  --s7-cream: #fffaf3;
+  --s7-line: #e7d9cb;
+}
+
+.profileIdentity,
+.profileNav,
+.profileForm,
+.profilePlan,
+.profileAgency,
+.profileActions,
+.boostPanel,
+.analyticsTopbar,
+.analyticsActions,
+.analyticsHero,
+.analyticsMetrics,
+.analyticsMainGrid,
+.analyticsChart,
+.analyticsTable {
+  min-width: 0;
+}
+
+.analyticsMobilePeriods {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .profilePage {
+    padding-block: 1.35rem calc(2.5rem + env(safe-area-inset-bottom)) !important;
+  }
+
+  .profileHeader {
+    margin-bottom: 1rem !important;
+  }
+
+  .profileHeader > p:first-child {
+    padding: .3rem .65rem !important;
+    font-size: .62rem !important;
+    letter-spacing: .08em !important;
+  }
+
+  .profileHeader h1 {
+    margin-top: .55rem !important;
+    font-size: clamp(1.85rem, 8.5vw, 2.4rem) !important;
+    font-weight: 760 !important;
+    line-height: 1.08;
+  }
+
+  .profileHeader > p:last-child {
+    margin-top: .35rem !important;
+    line-height: 1.5;
+  }
+
+  .profileLayout {
+    display: grid !important;
+    gap: .8rem !important;
+  }
+
+  .profileSidebar {
+    border-radius: 1.25rem !important;
+    padding: 1rem !important;
+  }
+
+  .profileIdentity {
+    display: grid !important;
+    grid-template-columns: 4rem minmax(0, 1fr) !important;
+    align-items: center !important;
+    gap: .8rem !important;
+    border-bottom: 0 !important;
+    padding-bottom: 0 !important;
+    text-align: left !important;
+  }
+
+  .profileIdentity > div:first-child,
+  .profileIdentity > div:first-child > div:first-child {
+    width: 4rem !important;
+    height: 4rem !important;
+  }
+
+  .profileIdentity h2 {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    margin-top: .25rem !important;
+    padding-right: 2rem;
+    font-size: 1.05rem !important;
+  }
+
+  .profileIdentity > p {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    margin-top: .55rem !important;
+  }
+
+  .profileIdentity > div:last-child {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+    justify-self: start;
+    margin: 0 0 .05rem !important;
+    padding: .22rem .55rem !important;
+    font-size: .62rem !important;
+  }
+
+  .profileIdentity button {
+    width: 2.15rem !important;
+    height: 2.15rem !important;
+  }
+
+  .profileNav {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .45rem !important;
+    margin-top: .9rem !important;
+    border-top: 1px solid var(--s7-line);
+    padding-top: .8rem;
+  }
+
+  .profileNav a {
+    min-height: 2.9rem;
+    min-width: 0;
+    gap: .55rem !important;
+    padding: .65rem .7rem !important;
+    overflow-wrap: anywhere;
+    font-size: .76rem !important;
+    line-height: 1.25;
+  }
+
+  .profileSidebar > div:last-child {
+    margin-top: .7rem !important;
+    padding-top: .7rem !important;
+  }
+
+  .profileSidebar > div:last-child button {
+    min-height: 2.75rem;
+    justify-content: center;
+  }
+
+  .profileForm,
+  .profilePlan,
+  .profileAgency {
+    border-radius: 1.25rem !important;
+    padding: 1rem !important;
+  }
+
+  .profileForm > div:first-child {
+    padding-bottom: .9rem !important;
+  }
+
+  .profileForm h2 {
+    font-size: 1.3rem !important;
+  }
+
+  .profileFields {
+    grid-template-columns: 1fr !important;
+    gap: .9rem !important;
+    margin-top: 1rem !important;
+  }
+
+  .profileFields label {
+    grid-column: auto !important;
+    min-width: 0;
+  }
+
+  .profileFields input {
+    min-height: 3rem;
+    font-size: 1rem !important;
+  }
+
+  .profilePhoto {
+    margin-top: 1rem !important;
+    padding: .85rem !important;
+  }
+
+  .profilePhoto > div:first-child {
+    min-width: 0;
+  }
+
+  .profilePhoto label {
+    min-height: 2.85rem;
+    justify-content: center;
+  }
+
+  .profileActions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .55rem !important;
+    margin-top: 1rem !important;
+    padding-top: .9rem !important;
+  }
+
+  .profileActions > div:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .profileActions > div:last-child {
+    display: grid !important;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .55rem !important;
+  }
+
+  .profileActions button {
+    min-height: 3rem;
+    width: 100%;
+    justify-content: center;
+    padding-inline: .75rem !important;
+  }
+
+  .profilePlan {
+    gap: .85rem !important;
+  }
+
+  .profilePlan > div {
+    width: 100%;
+    min-width: 0 !important;
+  }
+
+  .profilePlan > div:nth-child(2) {
+    padding: .75rem !important;
+  }
+
+  .profilePlan > div:last-child a,
+  .profileAgency > a {
+    min-height: 2.85rem;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .profileAgency {
+    align-items: stretch !important;
+  }
+
+  .ownerPage {
+    padding: 1.25rem 0 calc(3rem + env(safe-area-inset-bottom)) !important;
+  }
+
+  .ownerPage :global(.owner-workspace-hero) {
+    border-radius: 1.35rem;
+    padding: 1.15rem !important;
+  }
+
+  .ownerPage :global(.owner-listings-intro) {
+    gap: .9rem;
+  }
+
+  .ownerPage :global(.owner-listings-intro h1) {
+    margin-top: .4rem;
+    font-size: clamp(1.8rem, 8vw, 2.35rem);
+    letter-spacing: -.045em;
+  }
+
+  .ownerPage :global(.owner-listings-intro p:not(.eyebrow)) {
+    margin-top: .5rem;
+    font-size: .83rem;
+  }
+
+  .ownerPage :global(.owner-intro-actions) {
+    gap: .5rem;
+  }
+
+  .ownerPage :global(.owner-intro-actions > *) {
+    min-height: 2.9rem;
+    min-width: 0;
+    padding-inline: .65rem;
+    text-align: center;
+  }
+
+  .ownerPage :global(.owner-summary-row) {
+    flex-wrap: nowrap;
+    gap: .45rem;
+    margin-inline: -.2rem;
+    overflow-x: auto;
+    padding: .2rem .2rem .4rem;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  .ownerPage :global(.owner-summary-row::-webkit-scrollbar) {
+    display: none;
+  }
+
+  .ownerPage :global(.owner-summary-row span) {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
+
+  .boostPanel {
+    margin-bottom: 1rem !important;
+    border-radius: 1.15rem !important;
+    padding: .9rem !important;
+  }
+
+  .boostPanel > div:first-child > span {
+    width: 2.65rem !important;
+    height: 2.65rem !important;
+  }
+
+  .boostPanel h2 {
+    font-size: .95rem;
+  }
+
+  .boostPanel p {
+    font-size: .76rem !important;
+    line-height: 1.45;
+  }
+
+  .boostPanel > div:last-child {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+
+  .boostPanel > div:last-child > * {
+    min-width: 0 !important;
+    min-height: 2.9rem;
+  }
+
+  .ownerPage :global(.owner-listings-section) {
+    margin-top: 1.35rem;
+  }
+
+  .ownerPage :global(.owner-listing-toolbar) {
+    gap: .55rem;
+    margin: .9rem 0 1rem;
+    border-radius: 1rem;
+    padding: .55rem;
+  }
+
+  .ownerPage :global(.owner-filter-tabs) {
+    scroll-snap-type: x proximity;
+  }
+
+  .ownerPage :global(.owner-filter-tabs button) {
+    min-height: 2.55rem;
+    scroll-snap-align: start;
+  }
+
+  .ownerPage :global(.owner-sort) {
+    min-width: 0;
+  }
+
+  .ownerPage :global(.owner-sort select) {
+    min-height: 2.7rem;
+    min-width: 0;
+    font-size: .78rem;
+  }
+
+  .ownerPage :global(.owner-property-grid) {
+    gap: .85rem;
+  }
+
+  .ownerPage :global(.owner-property-card) {
+    border-radius: 1.15rem;
+    box-shadow: 0 10px 25px rgba(57, 41, 27, .075);
+  }
+
+  .ownerPage :global(.owner-property-image) {
+    aspect-ratio: 1.72 / 1;
+  }
+
+  .ownerPage :global(.owner-property-image-top) {
+    top: .65rem;
+    left: .65rem;
+    max-width: calc(100% - 7.2rem);
+    padding-right: 0;
+  }
+
+  .ownerPage :global(.owner-property-image-top span) {
+    padding: .25rem .42rem;
+    font-size: .52rem;
+  }
+
+  .ownerPage :global(.owner-status-badge) {
+    top: .65rem;
+    right: .65rem;
+  }
+
+  .ownerPage :global(.owner-property-content) {
+    padding: .85rem .9rem .75rem;
+  }
+
+  .ownerPage :global(.owner-property-title h2) {
+    font-size: .95rem;
+  }
+
+  .ownerPage :global(.owner-property-facts) {
+    gap: .65rem;
+    margin-top: .7rem;
+    padding-top: .6rem;
+  }
+
+  .ownerPage :global(.owner-property-actions) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .45rem;
+    padding: .65rem;
+  }
+
+  .ownerPage :global(.owner-property-actions > *) {
+    min-width: 0;
+    min-height: 2.75rem !important;
+    padding-inline: .4rem !important;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+
+  .ownerPage :global(.owner-property-actions > span),
+  .ownerPage :global(.owner-property-actions > .owner-archive-action),
+  .ownerPage :global(.owner-property-actions > .owner-restore-action),
+  .ownerPage :global(.owner-property-actions > a[href="/subscription"]),
+  .ownerPage :global(.owner-property-actions > button:nth-last-child(2)) {
+    grid-column: 1 / -1;
+  }
+
+  .ownerPage :global(.owner-confirm-backdrop) {
+    align-items: end;
+    padding: .75rem;
+  }
+
+  .ownerPage :global(.owner-confirm-dialog) {
+    width: 100%;
+    max-height: calc(100dvh - 1.5rem);
+    overflow-y: auto;
+    border-radius: 1.35rem;
+    padding: 1.1rem 1rem calc(1rem + env(safe-area-inset-bottom));
+  }
+
+  .analyticsPage {
+    padding: 1.15rem 0 calc(3rem + env(safe-area-inset-bottom)) !important;
+    overflow-x: clip;
+  }
+
+  .analyticsTopbar {
+    align-items: stretch !important;
+    flex-direction: column;
+    gap: .75rem !important;
+  }
+
+  .analyticsTopbar > a {
+    min-height: 2.65rem;
+  }
+
+  .analyticsActions {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .45rem !important;
+  }
+
+  .analyticsActions > * {
+    min-height: 2.75rem;
+    min-width: 0;
+    justify-content: center;
+    padding: .55rem .4rem !important;
+    font-size: .67rem !important;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  .analyticsHero {
+    margin-top: .75rem !important;
+    border-radius: 1.35rem !important;
+  }
+
+  .analyticsHero > div > div:first-child {
+    padding: 1.15rem !important;
+  }
+
+  .analyticsHero h1 {
+    margin-top: .75rem !important;
+    font-size: clamp(1.55rem, 7vw, 2rem) !important;
+    line-height: 1.12;
+    overflow-wrap: anywhere;
+  }
+
+  .analyticsHero h1 + div {
+    margin-top: .65rem !important;
+    font-size: .76rem !important;
+  }
+
+  .analyticsHero h1 + div + div {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    margin-top: 1rem !important;
+  }
+
+  .analyticsHero h1 + div + div button {
+    min-height: 2.7rem;
+    min-width: 0;
+    padding: .45rem !important;
+  }
+
+  .analyticsMetrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: .65rem !important;
+    margin-top: .75rem !important;
+  }
+
+  .analyticsMetrics > article {
+    border-radius: 1.15rem !important;
+    padding: .9rem !important;
+  }
+
+  .analyticsMetrics > article strong {
+    font-size: 1.75rem !important;
+  }
+
+  .analyticsMetrics > article > div:first-child > div:last-child {
+    width: 2.25rem !important;
+    height: 2.25rem !important;
+    border-radius: .75rem !important;
+  }
+
+  .analyticsMainGrid {
+    gap: .75rem !important;
+    margin-top: .75rem !important;
+  }
+
+  .analyticsChart > section,
+  .analyticsMainGrid > section,
+  .analyticsPage :global(section.rounded-\[28px\]) {
+    border-radius: 1.2rem !important;
+    padding: .95rem !important;
+  }
+
+  .analyticsChart header {
+    gap: .75rem !important;
+  }
+
+  .analyticsChart h2,
+  .analyticsTable h2 {
+    font-size: 1.25rem !important;
+  }
+
+  .analyticsChart header > div:last-child {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .analyticsChart header > div:last-child > div:first-child {
+    flex: 1;
+  }
+
+  .analyticsChart header > div:last-child button {
+    min-height: 2.6rem;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .analyticsChart svg {
+    min-width: 0 !important;
+    height: 12.5rem !important;
+  }
+
+  .analyticsChart :global(.overflow-x-auto) {
+    overscroll-behavior-inline: contain;
+  }
+
+  .analyticsTable :global(.overflow-x-auto) {
+    display: none;
+  }
+
+  .analyticsMobilePeriods {
+    display: grid;
+    gap: .65rem;
+    margin-top: 1rem;
+  }
+
+  .analyticsMobilePeriods article {
+    border: 1px solid #eadfd3;
+    border-radius: 1rem;
+    background: #faf5ee;
+    padding: .8rem;
+  }
+
+  .analyticsMobilePeriods article[data-active="true"] {
+    border-color: #c99b6a;
+    background: #fff8ef;
+    box-shadow: 0 8px 20px rgba(80, 52, 31, .07);
+  }
+
+  .analyticsMobilePeriods h3 {
+    margin: 0;
+    color: #3c2b20;
+    font-size: .78rem;
+    font-weight: 820;
+  }
+
+  .analyticsMobilePeriods dl {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .45rem;
+    margin: .65rem 0 0;
+  }
+
+  .analyticsMobilePeriods dt {
+    color: #8b796b;
+    font-size: .58rem;
+    font-weight: 760;
+    line-height: 1.25;
+  }
+
+  .analyticsMobilePeriods dd {
+    margin: .18rem 0 0;
+    color: #2c1a11;
+    font-size: .88rem;
+    font-weight: 820;
+  }
+}
+
+@media (max-width: 350px) {
+  .profileNav,
+  .profileActions > div:last-child,
+  .analyticsActions,
+  .analyticsMetrics {
+    grid-template-columns: 1fr !important;
+  }
+
+  .ownerPage :global(.owner-property-actions) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ownerPage :global(.owner-property-actions > span),
+  .ownerPage :global(.owner-property-actions > .owner-archive-action),
+  .ownerPage :global(.owner-property-actions > .owner-restore-action),
+  .ownerPage :global(.owner-property-actions > a[href="/subscription"]),
+  .ownerPage :global(.owner-property-actions > button:nth-last-child(2)) {
+    grid-column: 1 / -1;
+  }
+}

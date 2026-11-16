@@ -48,6 +48,7 @@ import {
 import {
   useI18n,
 } from "@/context/i18n-context";
+import styles from "./stage-seven-mobile.module.css";
 
 type OwnerFilter =
   | "all"
@@ -331,10 +332,10 @@ function OwnerPropertyCard({
         <Link
           href={`/my-properties/${property.id}/analytics`}
           className="btn-secondary"
-          aria-label={`Analytics: ${property.title}`}
+          aria-label={`${t("myListings.analytics")}: ${property.title}`}
         >
           <BarChart3 size={15} />
-          Analytics
+          {t("myListings.analytics")}
         </Link>
 
         <Link
@@ -350,7 +351,7 @@ function OwnerPropertyCard({
         property.publishing === "ACTIVE" ? (
           <span className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-bold text-amber-900">
             <Sparkles size={15} aria-hidden="true" />
-            Boost active
+            {t("myListings.boostActive")}
           </span>
         ) : property.status === "active" &&
           property.publishing === "ACTIVE" ? (
@@ -358,10 +359,10 @@ function OwnerPropertyCard({
             <Link
               href="/subscription"
               className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-[#dbc4a9] bg-[#fbf5ed] px-3 py-2 text-sm font-semibold text-[#65482f] transition hover:bg-[#f3e7d8]"
-              aria-label="Get more listing boosts"
+              aria-label={t("myListings.getBoosts")}
             >
               <Sparkles size={15} aria-hidden="true" />
-              Get boosts
+              {t("myListings.getBoosts")}
             </Link>
           ) : (
             <button
@@ -373,7 +374,7 @@ function OwnerPropertyCard({
                 boopsBalance === null
               }
               className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-[#765638] bg-[#4b3628] px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#634832] disabled:cursor-not-allowed disabled:opacity-60"
-              aria-label={`Boost listing: ${property.title}`}
+              aria-label={`${t("myListings.boostListing")}: ${property.title}`}
             >
               {boostBusy ? (
                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
@@ -382,10 +383,10 @@ function OwnerPropertyCard({
               )}
 
               {boostBusy
-                ? "Activating…"
+                ? t("myListings.activatingBoost")
                 : boopsBalance === null
-                  ? "Loading balance…"
-                  : "Boost listing"}
+                  ? t("myListings.loadingBalance")
+                  : t("myListings.boostListing")}
             </button>
           )
         ) : null}
@@ -642,7 +643,7 @@ export function OwnerListingsPage() {
       );
 
       setNotice(
-        `Boost activated for “${target.title}”. It will receive priority in public search.`,
+        t("myListings.boostActivated", { title: target.title }),
       );
 
       setBoostTarget(null);
@@ -686,7 +687,7 @@ export function OwnerListingsPage() {
   };
 
   return (
-    <main className="owner-listings-page">
+    <main className={`${styles.ownerPage} owner-listings-page`}>
       <div className="shell owner-listings-shell">
         <section className="owner-workspace-hero">
           <header className="owner-listings-intro">
@@ -768,7 +769,7 @@ export function OwnerListingsPage() {
           </div>
         </section>
 
-        <section className="mb-6 flex flex-col gap-3 rounded-2xl border border-[#e8d7c3] bg-gradient-to-r from-[#fffaf3] via-white to-[#f8efe3] p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <section className={`${styles.boostPanel} mb-6 flex flex-col gap-3 rounded-2xl border border-[#e8d7c3] bg-gradient-to-r from-[#fffaf3] via-white to-[#f8efe3] p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-5`}>
           <div className="flex items-start gap-3">
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#4b3628] text-[#f8d9a8] shadow-sm">
               <Sparkles size={20} aria-hidden="true" />
@@ -776,11 +777,11 @@ export function OwnerListingsPage() {
 
             <div>
               <h2 className="font-bold text-[#3f2e22]">
-                Listing boosts
+                {t("myListings.listingBoosts")}
               </h2>
 
               <p className="mt-1 text-sm text-[#806c5a]">
-                Boost an eligible published listing to give it priority in search results.
+                {t("myListings.boostsCopy")}
               </p>
             </div>
           </div>
@@ -792,7 +793,7 @@ export function OwnerListingsPage() {
               </strong>
 
               <span className="text-xs font-medium text-[#806c5a]">
-                Available
+                {t("myListings.available")}
               </span>
             </div>
 
@@ -800,7 +801,7 @@ export function OwnerListingsPage() {
               href="/subscription"
               className="btn-secondary"
             >
-              Get more
+              {t("myListings.getMore")}
             </Link>
           </div>
         </section>
@@ -1000,15 +1001,15 @@ export function OwnerListingsPage() {
               aria-labelledby="boost-confirm-title"
             >
               <p className="eyebrow">
-                Listing promotion
+                {t("myListings.promotion")}
               </p>
 
               <h2 id="boost-confirm-title">
-                Boost this listing?
+                {t("myListings.boostConfirmTitle")}
               </h2>
 
               <p>
-                “{boostTarget.title}” will receive priority in public search. One boost will be deducted from your balance.
+                {t("myListings.boostConfirmCopy", { title: boostTarget.title })}
               </p>
 
               <div className="mt-4 flex items-center gap-3 rounded-xl border border-[#ead9c5] bg-[#fffaf3] p-3">
@@ -1020,14 +1021,13 @@ export function OwnerListingsPage() {
 
                 <div>
                   <strong className="block text-[#4b3628]">
-                    {boopsBalance ?? "—"} boosts available
+                    {t("myListings.boostsAvailable", { count: boopsBalance ?? "—" })}
                   </strong>
 
                   <span className="text-sm text-[#806c5a]">
-                    Balance after activation:{" "}
-                    {boopsBalance === null
-                      ? "—"
-                      : Math.max(0, boopsBalance - 1)}
+                    {t("myListings.balanceAfter", {
+                      count: boopsBalance === null ? "—" : Math.max(0, boopsBalance - 1),
+                    })}
                   </span>
                 </div>
               </div>
@@ -1039,7 +1039,7 @@ export function OwnerListingsPage() {
                   disabled={boostBusyId !== null}
                   onClick={() => setBoostTarget(null)}
                 >
-                  Cancel
+                  {t("common.cancel")}
                 </button>
 
                 <button
@@ -1053,11 +1053,11 @@ export function OwnerListingsPage() {
                   onClick={() => void activateBoost()}
                 >
                   {boostBusyId === boostTarget.id
-                    ? "Activating…"
+                    ? t("myListings.activatingBoost")
                     : (
                         <>
                           <Sparkles size={15} />
-                          Confirm boost
+                          {t("myListings.confirmBoost")}
                         </>
                       )}
                 </button>

@@ -42,7 +42,7 @@ export class UserService {
     private readonly senderservice: SenderService,
     private readonly i18n: I18nService,
     private readonly analyticservice: AnalyticService,
-  ) {}
+  ) { }
 
   private t(key: string, args?: Record<string, any>): string {
     return this.i18n.t(key, {
@@ -107,7 +107,17 @@ export class UserService {
       throw new BadRequestException(this.t('user.TRY_AGAIN_LATER'));
     }
 
-    const isMatch = await bcrypt.compare(dto.Oldpassword, user.password);
+
+    if (!user.password) {
+      throw new BadRequestException(
+        this.t('user.INVALID_PASSWORD'),
+      );
+    }
+
+    const isMatch = await bcrypt.compare(
+      dto.Oldpassword,
+      user.password,
+    );
 
     if (!isMatch) {
       throw new BadRequestException(this.t('user.INVALID_PASSWORD'));

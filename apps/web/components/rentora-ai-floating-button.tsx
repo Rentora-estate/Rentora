@@ -10,7 +10,9 @@ import {
 
 import { useI18n } from "@/context/i18n-context";
 import { useRentoraAi } from "@/context/rentora-ai-context";
+import { useCompare } from "@/context/compare-context";
 import { getRentoraAiCopy } from "@/lib/rentora-ai-copy";
+import styles from "./rentora-ai.module.css";
 
 const HIDDEN_PATHS = [
   "/login",
@@ -31,6 +33,7 @@ export function RentoraAiFloatingButton() {
     isOpen,
     openPanel,
   } = useRentoraAi();
+  const { selectedIds } = useCompare();
 
   const copy =
     getRentoraAiCopy(locale);
@@ -55,10 +58,13 @@ export function RentoraAiFloatingButton() {
   // every one of these routes at tablet/desktop widths.
   const isDenseMobileWorkspace =
     pathname === "/search" ||
+    pathname === "/compare" ||
+    pathname === "/favorites" ||
     pathname === "/messages" ||
     pathname === "/profile" ||
     pathname.startsWith("/properties/") ||
-    pathname.startsWith("/my-properties");
+    pathname.startsWith("/my-properties") ||
+    (isMapWorkspace && selectedIds.length > 0);
 
   if (
     hidden ||
@@ -72,15 +78,15 @@ export function RentoraAiFloatingButton() {
       type="button"
       onClick={openPanel}
       aria-label={copy.askAi}
-      className={`rentora-ai-fab ${isMapWorkspace ? "map-ai-fab" : ""} ${isDenseMobileWorkspace ? "mobile-hidden-ai" : ""} group fixed bottom-5 right-4 z-50 flex h-14 items-center gap-2 rounded-full border border-[#e6c99f]/40 bg-[#3e3026] px-4 text-[#f5d8ae] shadow-[0_16px_45px_rgba(39,27,19,.28)] transition duration-300 hover:-translate-y-1 hover:bg-[#4c392b] hover:shadow-[0_20px_55px_rgba(39,27,19,.36)] sm:bottom-6 sm:right-6 sm:px-5`}
+      className={`${styles.fab} rentora-ai-fab ${isMapWorkspace ? "map-ai-fab" : ""} ${isDenseMobileWorkspace ? "mobile-hidden-ai" : ""}`}
     >
-      <span className="grid h-8 w-8 place-items-center rounded-full bg-[#f0d0a2]/12 transition group-hover:bg-[#f0d0a2]/20">
+      <span className={styles.fabIcon}>
         <Sparkles
           size={16}
         />
       </span>
 
-      <span className="hidden text-xs font-black tracking-[-.01em] sm:inline">
+      <span className={styles.fabLabel}>
         {copy.askAi}
       </span>
     </button>

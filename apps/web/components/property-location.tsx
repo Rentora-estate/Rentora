@@ -22,7 +22,7 @@ import {
   useI18n,
 } from "@/context/i18n-context";
 
-import styles from "./property-detail.module.css";
+import styles from "./property-experience.module.css";
 
 export function PropertyLocation({
   property,

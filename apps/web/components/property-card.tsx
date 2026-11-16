@@ -1,6 +1,7 @@
 
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import {
   BedDouble,
@@ -32,7 +33,7 @@ import {
   priceOf,
 } from "./property-presentation";
 
-import styles from "./properties-catalog.module.css";
+import styles from "./property-card.module.css";
 import { AgencyBadge } from "./agency-brand";
 
 export const labels = categoryLabels;
@@ -44,11 +45,13 @@ export {
 
 type PropertyCardProps = {
   property: Property;
-  onFavorite?: () => void;
+  initiallySaved?: boolean;
+  onFavorite?: (saved: boolean) => void;
 };
 
 export function PropertyCard({
   property,
+  initiallySaved = false,
   onFavorite,
 }: PropertyCardProps) {
   const { user } = useAuth();
@@ -61,7 +64,7 @@ export function PropertyCard({
 
   const router = useRouter();
 
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState(initiallySaved);
   const [heartAnimating, setHeartAnimating] = useState(false);
   const [error, setError] = useState("");
 
@@ -107,7 +110,9 @@ export function PropertyCard({
         property.id,
       );
 
-      setSaved(result.status === "added");
+      const nextSaved = result.status === "added";
+
+      setSaved(nextSaved);
 
       setHeartAnimating(true);
 
@@ -115,7 +120,7 @@ export function PropertyCard({
         setHeartAnimating(false);
       }, 450);
 
-      onFavorite?.();
+      onFavorite?.(nextSaved);
     } catch (reason) {
       setError(apiMessage(reason));
     }
@@ -142,35 +147,7 @@ export function PropertyCard({
         .filter(Boolean)
         .join(" ")}
     >
-      {/* ==========================================
-          TOP TOOLBAR
-          BADGES + ACTION BUTTONS
-          ========================================== */}
-
-      <div className={styles.propertyCardToolbar}>
-        <div className={styles.propertyBadges}>
-          {boosted && (
-            <span className={styles.propertyBoostBadge}>
-              <Sparkles
-                size={10}
-                aria-hidden="true"
-              />
-              BOOST
-            </span>
-          )}
-
-          <span className={styles.propertyTypeBadge}>
-            {labels[property.category] || property.category}
-          </span>
-
-          {property.listing && (
-            <span className={styles.propertyListingBadge}>
-              {getListingLabel(property.listing)}
-            </span>
-          )}
-        </div>
-
-        <div className={styles.propertyActions}>
+      <div className={styles.propertyActions}>
           {/* COMPARE BUTTON */}
 
           <button
@@ -211,9 +188,17 @@ export function PropertyCard({
             ]
               .filter(Boolean)
               .join(" ")}
-            aria-label={t("property.saveHome")}
+            aria-label={
+              saved
+                ? t("favorites.remove")
+                : t("property.saveHome")
+            }
             aria-pressed={saved}
-            title={t("property.saveHome")}
+            title={
+              saved
+                ? t("favorites.remove")
+                : t("property.saveHome")
+            }
           >
             <Heart
               size={15}
@@ -225,7 +210,6 @@ export function PropertyCard({
                 .join(" ")}
             />
           </button>
-        </div>
       </div>
 
       {/* ==========================================
@@ -256,19 +240,35 @@ export function PropertyCard({
               />
             </div>
           )}
+
+          {boosted && (
+            <span
+              className={styles.propertyBoostSignal}
+              aria-label={t("search.promoted")}
+              title={t("search.promoted")}
+            >
+              <Sparkles size={13} />
+            </span>
+          )}
         </div>
 
         {/* PROPERTY INFORMATION */}
 
         <div className={styles.propertyBody}>
+          <div className={styles.propertyMetaRow}>
+            <span>{labels[property.category] || property.category}</span>
+            {property.listing && (
+              <>
+                <i aria-hidden="true" />
+                <span>{getListingLabel(property.listing)}</span>
+              </>
+            )}
+          </div>
+
           {/* PRICE */}
 
           <div className={styles.propertyPriceBlock}>
             <div className={styles.propertyPriceMain}>
-              <span className={styles.propertyPriceLabel}>
-                {t("common.price")}
-              </span>
-
               <strong className={styles.propertyPrice}>
                 {priceOf(property)}
               </strong>
@@ -403,11 +403,13 @@ function PropertyMediaImage({
   }
 
   return (
-    <img
+    <Image
       src={src}
       alt={alt}
+      fill
+      unoptimized
+      sizes="(max-width: 359px) calc(100vw - 2rem), (max-width: 620px) 50vw, (max-width: 1050px) 50vw, 33vw"
       loading="lazy"
-      decoding="async"
       draggable={false}
       className={styles.propertyImage}
       onError={() => setFailed(true)}

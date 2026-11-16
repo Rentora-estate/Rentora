@@ -8,7 +8,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DataSource, QueryFailedError, Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 
 import { LoginDto } from './dto/login.dto';
@@ -16,6 +16,7 @@ import { CreateAuthDto } from './dto/auth.dto';
 import { IJwtconfig } from '@app/common-rentora/models/jwt.config';
 import {
   EmailStatusEnum,
+  OAuthAccount,
   SecretCode,
   User,
   UserSecurity,
@@ -30,7 +31,9 @@ import { sendVerifyCodeDto } from './dto/sendverifyCode.dto';
 import { I18nService, I18nContext } from 'nestjs-i18n';
 import { randomUUID } from 'crypto';
 import { RedisService } from '@app/common-rentora/redis/redis.service';
-import { JwtPayload } from '@app/common-rentora/interfaces';
+import { JwtPayload, VerifiedGoogleProfile } from '@app/common-rentora/interfaces';
+import { GoogleRegistrationService } from './google-registration.service';
+import { CompleteGoogleRegistrationDto } from './dto/complete-google-registration.dto';
 
 @Injectable()
 export class AuthService {
@@ -46,11 +49,16 @@ export class AuthService {
     @InjectRepository(SecretCode)
     private readonly secretCodeRepo: Repository<SecretCode>,
 
+    @InjectRepository(OAuthAccount)
+    private readonly oauthRepo: Repository<OAuthAccount>,
+
     private readonly jwtservice: JwtService,
     private readonly redisservice: RedisService,
     private readonly configService: ConfigService,
     private readonly senderservice: SenderService,
     private readonly i18n: I18nService,
+    private readonly dataSource: DataSource,
+    private readonly googleRegistration: GoogleRegistrationService,
   ) {
     this.jwtconfig = this.configService.get('JWTCONFIG') as IJwtconfig;
   }
@@ -433,4 +441,257 @@ export class AuthService {
       message: 'Logged out successfully',
     };
   }
+
+
+  private isUniqueConstraintError(
+    error: QueryFailedError,
+  ): boolean {
+    const driverError = error.driverError as {
+      code?: string;
+      errno?: number;
+    };
+
+    if (driverError.code === '23505') {
+      return true;
+    }
+
+    if (driverError.errno === 1062) {
+      return true;
+    }
+
+    return false;
+  }
+
+
+  async completeGoogleRegistration(
+    dto: CompleteGoogleRegistrationDto,
+  ) {
+    const pending = await this.googleRegistration.consume(
+      dto.registrationToken,
+    );
+
+    if (!pending.googleId || !pending.email) {
+      throw new UnauthorizedException(
+        'Invalid Google registration',
+      );
+    }
+
+    const email = pending.email.trim().toLowerCase();
+    const phone = dto.phone.trim();
+
+    const existingOAuth = await this.oauthRepo.findOne({
+      where: {
+        provider: 'google',
+        providerUserId: pending.googleId,
+      },
+    });
+
+    if (existingOAuth) {
+      throw new BadRequestException(
+        'Google account is already registered',
+      );
+    }
+
+    const existingEmail = await this.userRepo.findOne({
+      where: { gmail: email },
+    });
+
+    if (existingEmail) {
+      throw new BadRequestException(
+        'Email is already registered. Sign in to link Google.',
+      );
+    }
+
+    const existingPhone = await this.userRepo.findOne({
+      where: { phone },
+    });
+
+    if (existingPhone) {
+      throw new BadRequestException(
+        'Phone number is already registered',
+      );
+    }
+
+    let userId: number;
+
+    try {
+      userId = await this.dataSource.transaction(
+        async (manager) => {
+          const googleAccount = await manager.findOne(
+            OAuthAccount,
+            {
+              where: {
+                provider: 'google',
+                providerUserId: pending.googleId,
+              },
+            },
+          );
+
+          if (googleAccount) {
+            throw new BadRequestException(
+              'Google account is already registered',
+            );
+          }
+
+          const emailOwner = await manager.findOne(User, {
+            where: { gmail: email },
+          });
+
+          if (emailOwner) {
+            throw new BadRequestException(
+              'Email is already registered',
+            );
+          }
+
+          const phoneOwner = await manager.findOne(User, {
+            where: { phone },
+          });
+
+          if (phoneOwner) {
+            throw new BadRequestException(
+              'Phone number is already registered',
+            );
+          }
+
+          const user = manager.create(User, {
+            name: pending.name || email.split('@')[0],
+            gmail: email,
+            phone,
+            age: dto.age,
+            password: null,
+            gmailStatus: EmailStatusEnum.NOT_VERIFIED,
+            accauntStatus: accauntSatus.ACTIVE,
+          });
+
+          const savedUser = await manager.save(User, user);
+
+          const security = manager.create(UserSecurity, {
+            user: savedUser,
+            temporaryBlock: 0,
+            permanetlyBlock: false,
+            totalAttemps: 0,
+            temporaryBlockUntil: null,
+          });
+
+          await manager.save(UserSecurity, security);
+
+          const oauth = manager.create(OAuthAccount, {
+            provider: 'google',
+            providerUserId: pending.googleId,
+            user: savedUser,
+          });
+
+          await manager.save(OAuthAccount, oauth);
+
+          return savedUser.id;
+        },
+      );
+    } catch (error) {
+      if (
+        error instanceof QueryFailedError &&
+        this.isUniqueConstraintError(error)
+      ) {
+        throw new BadRequestException(
+          'Account data is already registered',
+        );
+      }
+
+      throw error;
+    }
+
+    const createdUser = await this.userRepo
+      .createQueryBuilder('user')
+      .addSelect('user.userRole')
+      .where('user.id = :id', { id: userId })
+      .getOneOrFail();
+
+    const token = await this.generateToken(createdUser);
+
+    return {
+      ...token,
+      message: 'Google registration completed',
+    };
+  }
+
+
+  async googleLogin(profile: VerifiedGoogleProfile) {
+    if (
+      !profile.googleId ||
+      !profile.email ||
+      profile.emailVerified !== true
+    ) {
+      throw new UnauthorizedException(
+        'Invalid Google account',
+      );
+    }
+
+    const email = profile.email.trim().toLowerCase();
+
+    // 1. Ищем привязанный Google-аккаунт.
+    const oauth = await this.oauthRepo.findOne({
+      where: {
+        provider: 'google',
+        providerUserId: profile.googleId,
+      },
+      relations: {
+        user: {
+          security: true,
+        },
+      },
+    });
+
+    if (oauth) {
+      const user = oauth.user;
+
+      // 2. Не допускаем обхода блокировок.
+      if (
+        user.accauntStatus !== accauntSatus.ACTIVE ||
+        user.security?.permanetlyBlock ||
+        (user.security?.temporaryBlockUntil &&
+          user.security.temporaryBlockUntil > new Date())
+      ) {
+        throw new ForbiddenException(
+          'Account is blocked',
+        );
+      }
+
+      // 3. Загружаем роль для JWT.
+      const authenticatedUser = await this.userRepo
+        .createQueryBuilder('user')
+        .addSelect('user.userRole')
+        .where('user.id = :id', { id: user.id })
+        .getOneOrFail();
+
+      return {
+        status: 'authenticated' as const,
+        ...(await this.generateToken(authenticatedUser)),
+      };
+    }
+
+    // 4. Проверяем совпадение email.
+    const existingUser = await this.userRepo.findOne({
+      where: { gmail: email },
+    });
+
+    if (existingUser) {
+      return {
+        status: 'link_required' as const,
+      };
+    }
+
+    // 5. Начинаем регистрацию через Redis.
+    const registrationToken =
+      await this.googleRegistration.create({
+        googleId: profile.googleId,
+        email,
+        name: profile.name,
+      });
+
+    return {
+      status: 'registration_required' as const,
+      registrationToken,
+    };
+  }
+
+
 }

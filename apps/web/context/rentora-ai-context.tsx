@@ -179,66 +179,66 @@ export function RentoraAiProvider({
    * when the frontend is mounted.
    */
   useEffect(() => {
-    try {
-      const stored =
-        sessionStorage.getItem(
+    const frame = window.requestAnimationFrame(() => {
+      try {
+        const stored =
+          sessionStorage.getItem(
+            AI_STORAGE_KEY,
+          );
+
+        if (stored) {
+          const parsed =
+            JSON.parse(
+              stored,
+            ) as Partial<PersistedAiState>;
+
+          if (
+            Array.isArray(
+              parsed.messages,
+            )
+          ) {
+            setMessages(
+              parsed.messages,
+            );
+          }
+
+          if (
+            typeof parsed.previousResponseId ===
+            "string"
+          ) {
+            setPreviousResponseId(
+              parsed.previousResponseId,
+            );
+          }
+
+          if (
+            typeof parsed.draft ===
+            "string"
+          ) {
+            setDraft(
+              parsed.draft,
+            );
+          }
+
+          if (
+            typeof parsed.isOpen ===
+            "boolean"
+          ) {
+            setIsOpen(
+              parsed.isOpen,
+            );
+          }
+        }
+      } catch {
+        sessionStorage.removeItem(
           AI_STORAGE_KEY,
         );
-
-      if (!stored) {
+      } finally {
         setHydrated(true);
-
-        return;
       }
+    });
 
-      const parsed =
-        JSON.parse(
-          stored,
-        ) as Partial<PersistedAiState>;
-
-      if (
-        Array.isArray(
-          parsed.messages,
-        )
-      ) {
-        setMessages(
-          parsed.messages,
-        );
-      }
-
-      if (
-        typeof parsed.previousResponseId ===
-        "string"
-      ) {
-        setPreviousResponseId(
-          parsed.previousResponseId,
-        );
-      }
-
-      if (
-        typeof parsed.draft ===
-        "string"
-      ) {
-        setDraft(
-          parsed.draft,
-        );
-      }
-
-      if (
-        typeof parsed.isOpen ===
-        "boolean"
-      ) {
-        setIsOpen(
-          parsed.isOpen,
-        );
-      }
-    } catch {
-      sessionStorage.removeItem(
-        AI_STORAGE_KEY,
-      );
-    } finally {
-      setHydrated(true);
-    }
+    return () => window.cancelAnimationFrame(frame);
   }, []);
 
   /*
@@ -381,7 +381,6 @@ export function RentoraAiProvider({
             );
           }
 
-          setDraft("");
         } catch (reason) {
           setMessages(
             (current) =>
@@ -402,6 +401,12 @@ export function RentoraAiProvider({
             apiMessage(
               reason,
             ),
+          );
+
+          setDraft((current) =>
+            current.trim()
+              ? current
+              : userMessage.text,
           );
         } finally {
           setLoading(false);
@@ -469,6 +474,8 @@ export function RentoraAiProvider({
 
         setError("");
 
+        setDraft("");
+
         const userMessage =
           createUserMessage(
             message,
@@ -529,6 +536,12 @@ export function RentoraAiProvider({
                     }
                   : item,
             ),
+        );
+
+        setDraft((current) =>
+          current.trim() === message.text
+            ? ""
+            : current,
         );
 
         await executeMessage(

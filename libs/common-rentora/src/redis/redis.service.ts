@@ -53,4 +53,11 @@ export class RedisService implements OnModuleDestroy {
       await this.redis.quit();
     }
   }
+
+  async getAndDelete(
+    key: string,
+  ): Promise<string | null> {
+    return this.redis.getdel(key);
+  }
+
 }

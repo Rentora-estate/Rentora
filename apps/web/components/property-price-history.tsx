@@ -37,7 +37,7 @@ import {
   formatMoney,
 } from "./property-presentation";
 
-import styles from "./property-detail.module.css";
+import styles from "./property-experience.module.css";
 
 type PropertyPrice =
   Pick<

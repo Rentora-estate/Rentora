@@ -1,7 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, List, Map as MapIcon, MapPin, SlidersHorizontal } from "lucide-react";
+import { ChevronRight, List, Map as MapIcon, MapPin, SlidersHorizontal, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { propertiesApi } from "@/lib/api";
@@ -9,7 +10,7 @@ import type { Property, PropertyMapBounds } from "@/types/models";
 import { cityOf, labels, priceOf } from "./property-card";
 import { RentoraMap } from "./rentora-map";
 import { MapFilterPanel } from "./map-filter-panel";
-import { applySearchState, searchRequestFromState, searchStateFromParams, type SearchFormState } from "@/lib/property-search";
+import { applySearchState, blankSearchState, searchRequestFromState, searchStateFromParams, type SearchFormState } from "@/lib/property-search";
 import { StatusBadge } from "./status-badge";
 import { useI18n } from "@/context/i18n-context";
 
@@ -50,6 +51,7 @@ export function MapSearchView({ scope = "public" }: { scope?: "public" | "mine" 
   const [mobileMode, setMobileMode] = useState<"map" | "list">("map");
   const [isFullscreen, setIsFullscreen] = useState(false);
   const loadedBoundsRef = useRef<PropertyMapBounds | null>(null);
+  const filterDialogRef = useRef<HTMLDivElement | null>(null);
   const activeFilterCount = Object.values(activeFilters).filter(Boolean).length;
 
   useEffect(() => {
@@ -69,6 +71,86 @@ export function MapSearchView({ scope = "public" }: { scope?: "public" | "mine" 
       window.removeEventListener("keydown", exitOnEscape);
     };
   }, [isFullscreen]);
+
+  useEffect(() => {
+    if (!filtersOpen) return;
+
+    const dialog = filterDialogRef.current;
+    const opener = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
+    const body = document.body;
+    const mobileSheet = window.matchMedia("(max-width: 800px)").matches;
+    const scrollY = window.scrollY;
+    const bodyStyle = {
+      position: body.style.position,
+      top: body.style.top,
+      left: body.style.left,
+      right: body.style.right,
+      width: body.style.width,
+      overflow: body.style.overflow,
+    };
+
+    if (mobileSheet) {
+      body.dataset.mapFiltersOpen = "true";
+      body.style.position = "fixed";
+      body.style.top = `-${scrollY}px`;
+      body.style.left = "0";
+      body.style.right = "0";
+      body.style.width = "100%";
+      body.style.overflow = "hidden";
+    }
+
+    const focusFrame = window.requestAnimationFrame(() => {
+      dialog?.querySelector<HTMLElement>("button, input, [tabindex='0']")?.focus();
+    });
+
+    const handleKeydown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setFiltersOpen(false);
+        return;
+      }
+
+      if (event.key !== "Tab" || !dialog) return;
+
+      const focusable = Array.from(
+        dialog.querySelectorAll<HTMLElement>(
+          "button:not([disabled]), input:not([disabled]), [tabindex='0']",
+        ),
+      );
+      const first = focusable[0];
+      const last = focusable.at(-1);
+
+      if (!first || !last) return;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeydown);
+
+    return () => {
+      window.cancelAnimationFrame(focusFrame);
+      document.removeEventListener("keydown", handleKeydown);
+
+      if (mobileSheet) {
+        delete body.dataset.mapFiltersOpen;
+        body.style.position = bodyStyle.position;
+        body.style.top = bodyStyle.top;
+        body.style.left = bodyStyle.left;
+        body.style.right = bodyStyle.right;
+        body.style.width = bodyStyle.width;
+        body.style.overflow = bodyStyle.overflow;
+        window.scrollTo(0, scrollY);
+      }
+
+      opener?.focus();
+    };
+  }, [filtersOpen]);
 
   const searchArea = useCallback(async (nextBounds: PropertyMapBounds, filters = activeFilters) => {
     setLoading(true);
@@ -114,7 +196,9 @@ export function MapSearchView({ scope = "public" }: { scope?: "public" | "mine" 
     const next = new URLSearchParams(params.toString());
     next.set("property", String(id));
     router.replace(`${pathname}?${next.toString()}`, { scroll: false });
-    window.requestAnimationFrame(() => document.querySelector(`[data-map-property-id="${id}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
+    if (mobileMode === "list" || window.matchMedia("(min-width: 801px)").matches) {
+      window.requestAnimationFrame(() => document.querySelector(`[data-map-property-id="${id}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
+    }
   };
 
   const setFilter = <Key extends keyof SearchFormState>(key: Key, value: SearchFormState[Key]) => setFilterForm((current) => ({ ...current, [key]: value }));
@@ -128,24 +212,46 @@ export function MapSearchView({ scope = "public" }: { scope?: "public" | "mine" 
     await searchArea(searchBounds, filterForm);
   };
 
+  const resetFilters = async () => {
+    const clearedFilters = { ...blankSearchState };
+    const next = applySearchState(new URLSearchParams(params.toString()), clearedFilters);
+    router.replace(`${pathname}?${next.toString()}`, { scroll: false });
+    setFilterForm(clearedFilters);
+    setFiltersOpen(false);
+    const searchBounds = pendingBounds || bounds;
+    setPendingBounds(null);
+    await searchArea(searchBounds, clearedFilters);
+  };
+
+  const clearSelectedProperty = () => {
+    setSelectedId(null);
+    const next = new URLSearchParams(params.toString());
+    next.delete("property");
+    router.replace(next.size ? `${pathname}?${next.toString()}` : pathname, { scroll: false });
+  };
+
   const selected = items.find((property) => property.id === selectedId);
   const title = isMyMap ? t("myListings.myMapTitle") : t("map.title");
   const eyebrow = isMyMap ? t("myListings.eyebrow") : t("map.eyebrow");
   const description = isMyMap ? t("myListings.myMapCopy") : t("map.copy");
-  const countLabel = isMyMap ? t("common.listings") : t("common.homes");
   const shouldFitInitialResults = !mapTarget && !cityTarget && !selectedId && !hasExplicitBounds;
 
   return <main className={`map-search-page ${isFullscreen ? "is-fullscreen" : ""}`}>
     <header className="map-search-header">
       <div className="map-search-title"><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p>{description}</p></div>
-      <button type="button" className="map-filter-link" onClick={() => setFiltersOpen((current) => !current)} aria-expanded={filtersOpen}>
+      <button type="button" className="map-filter-link map-filter-link-desktop" onClick={() => setFiltersOpen((current) => !current)} aria-expanded={filtersOpen}>
         <SlidersHorizontal size={16}/> <span>{t("map.advancedFilters")}</span>{activeFilterCount > 0 && <b>{activeFilterCount}</b>}
       </button>
     </header>
-    {filtersOpen && <div className="map-filter-popover"><MapFilterPanel state={filterForm} onChange={setFilter} onApply={() => void applyFilters()} onClose={() => setFiltersOpen(false)}/></div>}
-    <div className="map-mobile-tabs" role="tablist">
-      <button type="button" role="tab" aria-selected={mobileMode === "map"} className={mobileMode === "map" ? "is-active" : ""} onClick={() => setMobileMode("map")}><MapIcon size={16}/> {t("map.map")}</button>
-      <button type="button" role="tab" aria-selected={mobileMode === "list"} className={mobileMode === "list" ? "is-active" : ""} onClick={() => setMobileMode("list")}><List size={16}/> {items.length} {countLabel}</button>
+    {filtersOpen && <div className="map-filter-layer" onPointerDown={(event) => { if (event.target === event.currentTarget) setFiltersOpen(false); }}><div ref={filterDialogRef} className="map-filter-popover" role="dialog" aria-modal="true" aria-label={t("map.filterTitle")}><MapFilterPanel state={filterForm} onChange={setFilter} onApply={() => void applyFilters()} onReset={() => void resetFilters()} onClose={() => setFiltersOpen(false)}/></div></div>}
+    <div className="map-mobile-toolbar">
+      <button type="button" className="map-filter-link map-filter-link-mobile" onClick={() => setFiltersOpen(true)} aria-expanded={filtersOpen}>
+        <SlidersHorizontal size={16}/><span>{t("map.filters")}</span>{activeFilterCount > 0 && <b>{activeFilterCount}</b>}
+      </button>
+      <div className="map-mobile-tabs" role="tablist">
+        <button type="button" role="tab" aria-selected={mobileMode === "map"} className={mobileMode === "map" ? "is-active" : ""} onClick={() => setMobileMode("map")}><MapIcon size={16}/> {t("map.map")}</button>
+        <button type="button" role="tab" aria-selected={mobileMode === "list"} className={mobileMode === "list" ? "is-active" : ""} onClick={() => setMobileMode("list")}><List size={16}/> {items.length}</button>
+      </div>
     </div>
     <div className={`map-search-workspace show-${mobileMode}`}>
       <aside className="map-results-panel" aria-label={t("map.list")}>
@@ -161,7 +267,7 @@ export function MapSearchView({ scope = "public" }: { scope?: "public" | "mine" 
       <section className="map-canvas-panel">
         <RentoraMap properties={items} initialCenter={requestedCenter} initialZoom={mapTarget ? 14 : cityTarget ? 11 : undefined} selectedId={selectedId} highlightedId={hoveredId} onHighlightProperty={setHoveredId} onSelectProperty={selectProperty} onBoundsChange={updateBounds} fitToProperties={shouldFitInitialResults} initialFitReady={!loading} fullscreen={isFullscreen} onToggleFullscreen={() => setIsFullscreen((current) => !current)} fullscreenLabel={t("map.fullscreen")} exitFullscreenLabel={t("map.exitFullscreen")} twoDLabel={t("map.twoD")} threeDLabel={t("map.threeD")} myLocationLabel={t("map.myLocation")} className="global-rentora-map"/>
         {pendingBounds && <button type="button" className="search-this-area" onClick={() => void commitArea()} disabled={loading}>{loading ? t("map.searching") : t("map.searchThisArea")}</button>}
-        {selected && <SelectedPropertyPreview property={selected} onClose={() => setSelectedId(null)}/>}
+        {selected && <SelectedPropertyPreview property={selected} onClose={clearSelectedProperty}/>}
       </section>
     </div>
   </main>;
@@ -170,19 +276,20 @@ export function MapSearchView({ scope = "public" }: { scope?: "public" | "mine" 
 function MapPropertyRow({ property, selected, highlighted, owned, onSelect, onHighlight }: { property: Property; selected: boolean; highlighted: boolean; owned: boolean; onSelect: () => void; onHighlight: (id: number | null) => void }) {
   const { t } = useI18n();
   return <button type="button" data-map-property-id={property.id} onClick={onSelect} onMouseEnter={() => onHighlight(property.id)} onMouseLeave={() => onHighlight(null)} onFocus={() => onHighlight(property.id)} onBlur={() => onHighlight(null)} className={`map-property-row ${selected ? "is-selected" : ""} ${highlighted ? "is-highlighted" : ""}`}>
-    <div className="map-property-thumbnail">{property.images?.[0]?.url ? <img src={property.images[0].url} alt=""/> : <MapPin size={19}/>}</div>
+    <div className="map-property-thumbnail">{property.images?.[0]?.url ? <Image src={property.images[0].url} alt="" width={188} height={152} unoptimized/> : <MapPin size={19}/>}</div>
     <div className="map-property-copy"><div className="map-property-price">{priceOf(property)}</div><strong>{property.title}</strong><span>{cityOf(property.city)} · {labels[property.category] || property.category}</span><small>{property.rooms} {t("common.rooms")} · {property.area} m²</small>{owned && <div className="map-owned-statuses"><StatusBadge value={property.publishing} kind="publishing"/><StatusBadge value={property.status} kind="property"/></div>}</div>
     <ChevronRight className="map-property-row-arrow" size={16}/>
   </button>;
 }
 
 function MapResultsSkeleton() {
-  return <div className="map-result-list map-result-skeletons" aria-label="Loading"><div/><div/><div/><div/></div>;
+  const { t } = useI18n();
+  return <div className="map-result-list map-result-skeletons" role="status" aria-label={t("map.loadingResults")}><div/><div/><div/><div/></div>;
 }
 
 function SelectedPropertyPreview({ property, onClose }: { property: Property; onClose: () => void }) {
   const { t } = useI18n();
-  return <div className="map-selected-preview"><button type="button" onClick={onClose} aria-label={t("map.closePreview")}><ChevronLeft size={17}/></button><div>{property.images?.[0]?.url && <img src={property.images[0].url} alt=""/>}<div><span>{cityOf(property.city)}</span><strong>{property.title}</strong><b>{priceOf(property)}</b></div></div><Link href={`/properties/${property.id}`}>{t("common.viewListing")}</Link></div>;
+  return <div className="map-selected-preview"><button type="button" onClick={onClose} aria-label={t("map.closePreview")}><X size={16}/></button><div><div className="map-selected-preview-image">{property.images?.[0]?.url ? <Image src={property.images[0].url} alt="" width={124} height={116} unoptimized/> : <MapPin size={19}/>}</div><div><span>{cityOf(property.city)} · {labels[property.category] || property.category}</span><strong>{property.title}</strong><b>{priceOf(property)}</b><small>{property.rooms} {t("common.rooms")} · {property.area} m²</small></div></div><Link href={`/properties/${property.id}`} aria-label={`${t("common.viewListing")}: ${property.title}`}><span>{t("common.viewListing")}</span><ChevronRight size={16}/></Link></div>;
 }
 
 function parseId(value: string | null) { const id = Number(value); return Number.isSafeInteger(id) && id > 0 ? id : null; }

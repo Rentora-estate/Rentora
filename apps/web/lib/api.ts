@@ -268,6 +268,35 @@ export const authApi = {
 
   logout: () =>
     api.post<MessageResponse>('/auth/logout').then((response) => response.data),
+
+
+  googleExchange: () =>
+    api
+      .post<
+        | {
+          status: "authenticated";
+          accessToken: string;
+        }
+        | {
+          status: "registration_required";
+          registrationToken: string;
+        }
+        | {
+          status: "link_required";
+        }
+      >("/auth/google/exchange")
+      .then((response) => response.data),
+
+  completeGoogleRegistration: (data: {
+    registrationToken: string;
+    phone: string;
+    age: number;
+  }) =>
+    api
+      .post<AuthResponse>("/auth/google/complete", data)
+      .then((response) => response.data),
+
+
 };
 /*
  * ============================================================
@@ -538,6 +567,16 @@ export const adminAuthApi = {
         accessToken: string;
       }>('/admin-auth/login', data)
       .then((response) => response.data),
+
+
+  startGoogleLogin: () => {
+    if (typeof window === 'undefined') return;
+
+    window.location.assign(
+      'http://localhost:2000/auth/google'
+    );
+  },
+
 };
 
 /*

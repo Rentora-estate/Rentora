@@ -680,7 +680,7 @@
 
   .mobileToolbar {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) 52px;
     align-items: end;
     gap: 9px;
     min-width: 0;
@@ -707,7 +707,8 @@
 
   .mobileFilterButton {
     display: inline-flex;
-    min-width: 0;
+    width: 52px;
+    min-width: 52px;
     min-height: 52px;
     align-items: center;
     justify-content: center;
@@ -715,11 +716,15 @@
     border: 1px solid #d9c5b0;
     border-radius: 13px;
     background: #4a3528;
-    padding: 0 13px;
+    padding: 0;
     color: #fff8ef;
     font-size: 0.76rem;
     font-weight: 800;
     white-space: nowrap;
+  }
+
+  .mobileFilterButton > span:not(.mobileFilterCount) {
+    display: none;
   }
 
   .mobileFilterCount {

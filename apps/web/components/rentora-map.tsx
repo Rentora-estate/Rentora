@@ -11,6 +11,7 @@ import {
 
 import type { Property, PropertyMapBounds } from "@/types/models";
 import { getValidCoordinates, hasValidCoordinates } from "@/lib/geocoding";
+import { useI18n } from "@/context/i18n-context";
 
 type Coordinates = {
   latitude: number;
@@ -93,15 +94,14 @@ function getFeaturePropertyId(feature: unknown): number | null {
 }
 
 export function MapConfigurationNotice({ compact = false }: { compact?: boolean }) {
+  const { t } = useI18n();
+
   return (
     <div className={`map-configuration-notice ${compact ? "is-compact" : ""}`}>
       <MapPinned size={compact ? 18 : 24} />
       <div>
-        <strong>Mapbox is not configured</strong>
-        <p>
-          Add a public <code>NEXT_PUBLIC_MAPBOX_TOKEN</code> to{" "}
-          <code>apps/web/.env.local</code>, then restart the web app.
-        </p>
+        <strong>{t("map.configurationTitle")}</strong>
+        <p>{t("map.configurationCopy")}</p>
       </div>
     </div>
   );
@@ -127,12 +127,18 @@ export function RentoraMap({
   initialFitReady = false,
   fullscreen = false,
   onToggleFullscreen,
-  fullscreenLabel = "Expand map",
-  exitFullscreenLabel = "Exit fullscreen",
-  twoDLabel = "2D",
-  threeDLabel = "3D",
-  myLocationLabel = "Use my location",
+  fullscreenLabel,
+  exitFullscreenLabel,
+  twoDLabel,
+  threeDLabel,
+  myLocationLabel,
 }: RentoraMapProps) {
+  const { t } = useI18n();
+  const resolvedFullscreenLabel = fullscreenLabel || t("map.fullscreen");
+  const resolvedExitFullscreenLabel = exitFullscreenLabel || t("map.exitFullscreen");
+  const resolvedTwoDLabel = twoDLabel || t("map.twoD");
+  const resolvedThreeDLabel = threeDLabel || t("map.threeD");
+  const resolvedMyLocationLabel = myLocationLabel || t("map.myLocation");
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<import("mapbox-gl").Map | null>(null);
   const mapboxRef = useRef<typeof import("mapbox-gl").default | null>(null);
@@ -545,13 +551,11 @@ export function RentoraMap({
 
         map.on("error", (event) => {
           if (event.error?.message) {
-            setMapError(
-              "The Mapbox map could not be loaded. Check the public token and network connection.",
-            );
+            setMapError("map.mapLoadError");
           }
         });
       })
-      .catch(() => setMapError("The Mapbox library could not be loaded."));
+      .catch(() => setMapError("map.libraryError"));
 
     return () => {
       disposed = true;
@@ -870,7 +874,7 @@ export function RentoraMap({
 
   const locateUser = () => {
     if (!navigator.geolocation) {
-      setMapError("Your location is unavailable. You can continue exploring the map manually.");
+      setMapError("map.locationUnavailable");
       return;
     }
     navigator.geolocation.getCurrentPosition(
@@ -882,9 +886,7 @@ export function RentoraMap({
         });
       },
       () => {
-        setMapError(
-          "Your location is unavailable. You can continue exploring the map manually.",
-        );
+        setMapError("map.locationUnavailable");
       },
       { enableHighAccuracy: true, timeout: 10_000 },
     );
@@ -900,7 +902,7 @@ export function RentoraMap({
 
   return (
     <div className={`rentora-map ${className}`}>
-      <div ref={containerRef} className="rentora-map-canvas" aria-label="Property map" />
+      <div ref={containerRef} className="rentora-map-canvas" aria-label={t("map.canvasLabel")} />
 
       {!preview && (
         <div className="map-utility-controls">
@@ -908,18 +910,18 @@ export function RentoraMap({
             type="button"
             onClick={() => setIsThreeDimensional((current) => !current)}
             aria-pressed={isThreeDimensional}
-            aria-label={isThreeDimensional ? twoDLabel : threeDLabel}
-            title={isThreeDimensional ? twoDLabel : threeDLabel}
+            aria-label={isThreeDimensional ? resolvedTwoDLabel : resolvedThreeDLabel}
+            title={isThreeDimensional ? resolvedTwoDLabel : resolvedThreeDLabel}
           >
             <Box size={17} />
-            {isThreeDimensional ? twoDLabel : threeDLabel}
+            {isThreeDimensional ? resolvedTwoDLabel : resolvedThreeDLabel}
           </button>
 
           <button
             type="button"
             onClick={locateUser}
-            aria-label={myLocationLabel}
-            title={myLocationLabel}
+            aria-label={resolvedMyLocationLabel}
+            title={resolvedMyLocationLabel}
           >
             <LocateFixed size={17} />
           </button>
@@ -928,8 +930,8 @@ export function RentoraMap({
             <button
               type="button"
               onClick={onToggleFullscreen}
-              aria-label={fullscreen ? exitFullscreenLabel : fullscreenLabel}
-              title={fullscreen ? exitFullscreenLabel : fullscreenLabel}
+              aria-label={fullscreen ? resolvedExitFullscreenLabel : resolvedFullscreenLabel}
+              title={fullscreen ? resolvedExitFullscreenLabel : resolvedFullscreenLabel}
             >
               {fullscreen ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
             </button>
@@ -937,7 +939,7 @@ export function RentoraMap({
         </div>
       )}
 
-      {mapError && <div className="map-error">{mapError}</div>}
+      {mapError && <div className="map-error">{t(mapError)}</div>}
     </div>
   );
 }

@@ -26,6 +26,7 @@ import { agencyApi, apiMessage, propertiesApi, userApi } from "@/lib/api";
 import type { Agency } from "@/types/models";
 import { useI18n } from "@/context/i18n-context";
 import { useSubscription } from "@/context/subscription-context";
+import styles from "./stage-seven-mobile.module.css";
 
 function formatArmenianPhone(value: string) {
   const digits = value.replace(/\D/g, "").replace(/^374/, "").slice(0, 8);
@@ -57,11 +58,15 @@ export function ProfilePage() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    if (user) {
+    if (!user) return;
+
+    const timer = window.setTimeout(() => {
       setName(user.name || "");
       setPhone(user.phone || "+374");
       setAge(String(user.age || ""));
-    }
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, [user]);
 
   useEffect(
@@ -179,10 +184,10 @@ export function ProfilePage() {
   );
 
   return (
-    <main className="min-h-[calc(100vh-5rem)] bg-[#F7F2EC] py-10 md:py-14 text-[#2C1A11]">
+    <main className={`${styles.profilePage} min-h-[calc(100vh-5rem)] bg-[#F7F2EC] py-10 md:py-14 text-[#2C1A11]`}>
       <div className="shell mx-auto max-w-6xl px-4 sm:px-6">
         {/* Page Header */}
-        <header className="mb-8">
+        <header className={`${styles.profileHeader} mb-8`}>
           <p className="inline-flex items-center gap-2 rounded-full border border-[#E5D7C8] bg-[#FBF8F5] px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#7A6455]">
             <Sparkles size={12} className="text-[#A46338]" />
             {t("profile.eyebrow")}
@@ -196,14 +201,14 @@ export function ProfilePage() {
         </header>
 
         {/* Main 2-Column Layout */}
-        <div className="grid items-start gap-6 lg:grid-cols-[310px_1fr] lg:gap-8">
+        <div className={`${styles.profileLayout} grid items-start gap-6 lg:grid-cols-[310px_1fr] lg:gap-8`}>
           {/* 1. LEFT SIDEBAR (Unified User Card + Navigation Menu) */}
           <aside
             aria-label={t("profile.title")}
-            className="flex flex-col rounded-2xl border border-[#EADCCF] bg-[#FBF8F5] p-6 shadow-[0_10px_30px_-15px_rgba(44,26,17,0.07)]"
+            className={`${styles.profileSidebar} flex flex-col rounded-2xl border border-[#EADCCF] bg-[#FBF8F5] p-6 shadow-[0_10px_30px_-15px_rgba(44,26,17,0.07)]`}
           >
             {/* User Identity Block */}
-            <div className="flex flex-col items-center border-b border-[#EADCCF]/80 pb-6 text-center">
+            <div className={`${styles.profileIdentity} flex flex-col items-center border-b border-[#EADCCF]/80 pb-6 text-center`}>
               <div className="relative">
                 <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#3A2318] to-[#6B442A] text-xl font-bold tracking-wide text-white shadow-md ring-4 ring-[#F5ECE5]">
                   {avatarSrc ? (
@@ -242,13 +247,13 @@ export function ProfilePage() {
               {user?.gmailStatus === "VERIFIED" && (
                 <div className="mt-3.5 inline-flex items-center gap-1.5 rounded-full border border-[#D5DEC9] bg-[#EEF2E6] px-3 py-1 text-[11px] font-semibold tracking-wide text-[#3F5A36]">
                   <ShieldCheck size={13} className="text-[#4D6B43]" />
-                  <span>Verified account</span>
+                  <span>{t("profile.verifiedEmail")}</span>
                 </div>
               )}
             </div>
 
             {/* Navigation Links */}
-            <nav className="mt-5 flex flex-col gap-1.5">
+            <nav className={`${styles.profileNav} mt-5 flex flex-col gap-1.5`}>
               {navigation.map(({ href, label, icon: Icon, active }) => (
                 <Link
                   key={href}
@@ -287,7 +292,7 @@ export function ProfilePage() {
             {/* Personal Information Form Card */}
             <form
               onSubmit={save}
-              className="rounded-2xl border border-[#EADCCF] bg-[#FBF8F5] p-6 sm:p-8 shadow-[0_10px_30px_-15px_rgba(44,26,17,0.07)]"
+              className={`${styles.profileForm} rounded-2xl border border-[#EADCCF] bg-[#FBF8F5] p-6 sm:p-8 shadow-[0_10px_30px_-15px_rgba(44,26,17,0.07)]`}
             >
               <div className="border-b border-[#EADCCF]/80 pb-5">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9A7B63]">
@@ -299,7 +304,7 @@ export function ProfilePage() {
               </div>
 
               {/* Inputs Grid */}
-              <div className="mt-6 grid gap-5 sm:grid-cols-2">
+              <div className={`${styles.profileFields} mt-6 grid gap-5 sm:grid-cols-2`}>
                 {/* Name Field */}
                 <label className="block sm:col-span-1">
                   <span className="mb-2 block text-xs font-semibold uppercase tracking-wider text-[#7A6455]">
@@ -363,7 +368,7 @@ export function ProfilePage() {
                     />
                   </div>
                   <span className="mt-1.5 block text-[11px] font-medium text-[#9A8678]">
-                    Format: +374 91 123 456
+                    {t("profile.phoneFormat")}
                   </span>
                 </label>
               </div>
@@ -371,7 +376,7 @@ export function ProfilePage() {
               {/* Profile Photo Horizontal Bar */}
               <section
                 aria-labelledby="profile-photo-title"
-                className="mt-6 flex flex-col justify-between gap-4 rounded-xl border border-[#E3D4C5] bg-[#FAF6F2] p-4 sm:flex-row sm:items-center"
+                className={`${styles.profilePhoto} mt-6 flex flex-col justify-between gap-4 rounded-xl border border-[#E3D4C5] bg-[#FAF6F2] p-4 sm:flex-row sm:items-center`}
               >
                 <div className="flex items-center gap-4">
                   <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#3A2318] to-[#6B442A] text-base font-bold text-white shadow-sm">
@@ -393,7 +398,7 @@ export function ProfilePage() {
                       {t("profile.profilePhoto")}
                     </h3>
                     <p className="mt-0.5 text-xs text-[#7A6455]">
-                      PNG, JPG or WebP up to 5MB
+                      {t("profile.photoHint")}
                     </p>
                     {photo && (
                       <p className="mt-1 text-xs font-semibold text-[#A46338]">
@@ -406,7 +411,7 @@ export function ProfilePage() {
                 <div>
                   <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#D8C5B4] bg-white px-4 py-2 text-xs font-semibold text-[#2C1A11] shadow-2xs transition-colors hover:bg-[#F5ECE5]">
                     <Upload size={14} className="text-[#8A6B54]" />
-                    <span>Upload new photo</span>
+                    <span>{t("profile.uploadPhoto")}</span>
                     <input
                       ref={fileInputRef}
                       type="file"
@@ -421,7 +426,7 @@ export function ProfilePage() {
               </section>
 
               {/* Status Feedback & Action Buttons */}
-              <div className="mt-6 flex flex-col justify-between gap-4 border-t border-[#EADCCF]/80 pt-5 sm:flex-row sm:items-center">
+              <div className={`${styles.profileActions} mt-6 flex flex-col justify-between gap-4 border-t border-[#EADCCF]/80 pt-5 sm:flex-row sm:items-center`}>
                 <div>
                   {error && (
                     <p
@@ -474,7 +479,7 @@ export function ProfilePage() {
               subscription && (
                 <section
                   aria-label={t("subscription.currentPlan")}
-                  className="flex flex-col justify-between gap-5 rounded-2xl border border-[#EADCCF] bg-[#FBF8F5] p-6 shadow-[0_10px_30px_-15px_rgba(44,26,17,0.07)] md:flex-row md:items-center"
+                  className={`${styles.profilePlan} flex flex-col justify-between gap-5 rounded-2xl border border-[#EADCCF] bg-[#FBF8F5] p-6 shadow-[0_10px_30px_-15px_rgba(44,26,17,0.07)] md:flex-row md:items-center`}
                 >
                   {/* Left: Plan Icon, Plan Name, Active Badge & Validity */}
                   <div className="flex items-start gap-4">
@@ -494,7 +499,7 @@ export function ProfilePage() {
                         </h3>
                         <span className="inline-flex items-center rounded-full border border-[#D8C7B6] bg-[#F3EAE0] px-2.5 py-0.5 text-[11px] font-semibold text-[#5C4332]">
                           {subscription.status === "ACTIVE"
-                            ? "Active"
+                            ? t("subscription.active")
                             : subscription.status}
                         </span>
                       </div>
@@ -553,7 +558,7 @@ export function ProfilePage() {
             )}
 
             {/* Agency Quick Card */}
-            <section className="flex flex-col justify-between gap-4 rounded-2xl border border-[#EADCCF] bg-[#FBF8F5] p-6 shadow-[0_10px_30px_-15px_rgba(44,26,17,0.07)] sm:flex-row sm:items-center">
+            <section className={`${styles.profileAgency} flex flex-col justify-between gap-4 rounded-2xl border border-[#EADCCF] bg-[#FBF8F5] p-6 shadow-[0_10px_30px_-15px_rgba(44,26,17,0.07)] sm:flex-row sm:items-center`}>
               <div className="flex items-start gap-4">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#E5D7C8] bg-[#FAF6F2] text-[#6B442A]">
                   <Building2 size={19} />

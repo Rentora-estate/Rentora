@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 
 import {
@@ -19,6 +20,7 @@ import {
 } from "lucide-react";
 
 import {
+  useCallback,
   useEffect,
   useMemo,
   useState,
@@ -67,7 +69,7 @@ import {
   priceOf,
 } from "./property-presentation";
 
-import styles from "./property-detail.module.css";
+import styles from "./property-experience.module.css";
 import { AgencyCompact } from "./agency-brand";
 
 type DetailFact = {
@@ -187,7 +189,7 @@ export function PropertyDetailView({
       id,
     );
 
-  const load = () => {
+  const load = useCallback(() => {
     setLoading(true);
 
     setLoadError("");
@@ -209,7 +211,7 @@ export function PropertyDetailView({
             false,
           ),
       );
-  };
+  }, [id]);
 
   useEffect(() => {
     const timer =
@@ -222,7 +224,7 @@ export function PropertyDetailView({
       window.clearTimeout(
         timer,
       );
-  }, [id]);
+  }, [load]);
 
   const contact =
     async () => {
@@ -760,6 +762,62 @@ export function PropertyDetailView({
                 </div>
               </div>
 
+              <div className={styles.summaryActions}>
+                <button
+                  type="button"
+                  onClick={favorite}
+                  className={`${styles.summaryAction} ${
+                    saved ? styles.summaryActionSelected : ""
+                  }`}
+                  aria-label={
+                    saved
+                      ? t("property.savedHome")
+                      : t("property.saveHome")
+                  }
+                  aria-pressed={saved}
+                >
+                  <Heart
+                    size={18}
+                    className={[
+                      saved ? styles.heartFilled : "",
+                      heartAnimating ? styles.heartPop : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" ")}
+                  />
+                  <span>
+                    {saved
+                      ? t("property.savedHome")
+                      : t("property.saveHome")}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => compare.toggleProperty(property.id)}
+                  className={`${styles.summaryAction} ${
+                    selected ? styles.summaryActionSelected : ""
+                  }`}
+                  aria-label={
+                    selected
+                      ? t("property.removeFromCompare")
+                      : t("property.compare")
+                  }
+                  aria-pressed={selected}
+                >
+                  {selected ? (
+                    <Check size={18} />
+                  ) : (
+                    <GitCompare size={18} />
+                  )}
+                  <span>
+                    {selected
+                      ? t("property.addedToCompare")
+                      : t("property.compare")}
+                  </span>
+                </button>
+              </div>
+
               <div
                 className={
                   styles.facts
@@ -814,6 +872,33 @@ export function PropertyDetailView({
                   ),
                 )}
               </div>
+
+              <div className={styles.mobileContactActions}>
+                <button
+                  type="button"
+                  onClick={contact}
+                  className={styles.mobileMessageAction}
+                >
+                  <MessageCircle size={18} />
+                  {t("property.messageOwner")}
+                </button>
+
+                {property.owner?.phone && (
+                  <a
+                    href={`tel:${property.owner.phone}`}
+                    className={styles.mobileCallAction}
+                  >
+                    <Phone size={18} />
+                    {t("property.callOwner")}
+                  </a>
+                )}
+              </div>
+
+              {actionError && (
+                <p className={styles.mobileActionError} role="status">
+                  {actionError}
+                </p>
+              )}
             </section>
 
             {/* =====================
@@ -980,7 +1065,7 @@ export function PropertyDetailView({
                     {property.owner
                       ?.image
                       ?.url ? (
-                      <img
+                      <Image
                         src={
                           property
                             .owner
@@ -990,6 +1075,9 @@ export function PropertyDetailView({
                         alt={
                           hostName
                         }
+                        fill
+                        unoptimized
+                        sizes="56px"
                       />
                     ) : (
                       initials || (

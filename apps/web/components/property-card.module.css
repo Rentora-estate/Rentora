@@ -1,0 +1,592 @@
+.propertyCard {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  height: 100%;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(101, 72, 50, 0.1);
+  border-radius: 20px;
+  background: #fffdf9;
+  box-shadow: 0 10px 32px rgba(57, 38, 24, 0.07);
+  isolation: isolate;
+  container-type: inline-size;
+  transition:
+    transform 260ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    box-shadow 260ms ease,
+    border-color 260ms ease;
+}
+
+.propertyCard::after {
+  position: absolute;
+  z-index: -1;
+  inset: auto 18% -36px;
+  height: 54px;
+  border-radius: 50%;
+  background: rgba(166, 111, 67, 0.1);
+  content: "";
+  filter: blur(24px);
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+.propertyCard:hover {
+  border-color: rgba(154, 107, 69, 0.24);
+  box-shadow: 0 20px 46px rgba(57, 38, 24, 0.13);
+  transform: translateY(-5px);
+}
+
+.propertyCard:hover::after {
+  opacity: 1;
+}
+
+.propertyCardBoosted {
+  border-color: rgba(189, 139, 75, 0.42);
+  box-shadow:
+    inset 0 3px 0 #c89555,
+    0 12px 34px rgba(88, 58, 30, 0.09);
+}
+
+.propertyCardLink {
+  display: flex;
+  min-width: 0;
+  height: 100%;
+  flex: 1;
+  flex-direction: column;
+  color: inherit;
+  text-decoration: none;
+}
+
+.propertyMedia {
+  position: relative;
+  aspect-ratio: 1.42 / 1;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 76% 18%, rgba(206, 168, 123, 0.32), transparent 34%),
+    #e9dfd3;
+}
+
+.propertyMedia::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(28, 19, 13, 0.04), transparent 62%, rgba(28, 19, 13, 0.14));
+  content: "";
+  pointer-events: none;
+}
+
+.propertyImage,
+.propertyPlaceholder {
+  width: 100%;
+  height: 100%;
+}
+
+.propertyImage {
+  display: block;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 650ms cubic-bezier(0.2, 0.72, 0.25, 1);
+}
+
+.propertyCard:hover .propertyImage {
+  transform: scale(1.035);
+}
+
+.propertyPlaceholder {
+  display: grid;
+  place-items: center;
+  color: #8f745e;
+}
+
+.propertyBoostSignal {
+  position: absolute;
+  z-index: 3;
+  top: 12px;
+  left: 12px;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid rgba(255, 245, 226, 0.62);
+  border-radius: 50%;
+  background: rgba(75, 51, 34, 0.84);
+  color: #f4d49e;
+  box-shadow: 0 7px 18px rgba(33, 21, 13, 0.22);
+  backdrop-filter: blur(10px);
+}
+
+.propertyActions {
+  position: absolute;
+  z-index: 6;
+  top: 11px;
+  right: 11px;
+  display: flex;
+  gap: 7px;
+}
+
+.propertyAction {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.64);
+  border-radius: 50%;
+  background: rgba(255, 252, 247, 0.92);
+  color: #513c2d;
+  box-shadow: 0 7px 18px rgba(36, 23, 14, 0.16);
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition:
+    transform 170ms ease,
+    background 170ms ease,
+    color 170ms ease,
+    border-color 170ms ease;
+}
+
+.propertyAction:hover {
+  background: #fffaf2;
+  transform: translateY(-2px) scale(1.04);
+}
+
+.propertyAction:focus-visible {
+  outline: 3px solid rgba(188, 137, 83, 0.42);
+  outline-offset: 2px;
+}
+
+.propertyActionActive,
+.propertyFavoriteActive {
+  border-color: #5a3e2c;
+  background: #4b3426;
+  color: #fff8ed;
+}
+
+.propertyHeartFilled {
+  fill: currentColor;
+}
+
+.propertyHeartPop {
+  animation: propertyHeartPop 430ms cubic-bezier(0.2, 0.85, 0.35, 1.3);
+}
+
+.propertyBody {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  padding: 16px 17px 17px;
+}
+
+.propertyMetaRow {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+  overflow: hidden;
+  color: #9a7658;
+  font-size: 10px;
+  font-weight: 780;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.propertyMetaRow span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.propertyMetaRow i {
+  width: 3px;
+  height: 3px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #c49a70;
+}
+
+.propertyPriceBlock {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 9px;
+}
+
+.propertyPriceMain {
+  min-width: 0;
+}
+
+.propertyPrice {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  color: #2f2119;
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 770;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.propertySquarePrice {
+  flex: 0 1 auto;
+  color: #8e7a68;
+  font-size: 10px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.propertyMainInfo {
+  min-width: 0;
+  margin-top: 11px;
+}
+
+.propertyTitle {
+  display: -webkit-box;
+  min-height: 2.55em;
+  overflow: hidden;
+  color: #3b2b22;
+  font-size: 16px;
+  font-weight: 690;
+  letter-spacing: -0.025em;
+  line-height: 1.28;
+  text-wrap: pretty;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.propertyLocation {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+  margin: 7px 0 0;
+  color: #7d6a5b;
+  font-size: 11px;
+  font-weight: 620;
+}
+
+.propertyLocation svg {
+  flex: 0 0 auto;
+  color: #a57450;
+}
+
+.propertyLocation span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.propertyAgency {
+  display: block;
+  min-width: 0;
+  margin-top: 8px;
+}
+
+.propertySpecs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+.propertySpecsTwo {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.propertySpecs > span {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: auto auto;
+  grid-template-areas: "icon value" "icon label";
+  align-items: center;
+  justify-content: center;
+  column-gap: 6px;
+  border-left: 1px solid #eee4da;
+  color: #826b59;
+}
+
+.propertySpecs > span:first-child {
+  border-left: 0;
+}
+
+.propertySpecs svg {
+  grid-area: icon;
+  color: #9f7655;
+}
+
+.propertySpecs strong {
+  grid-area: value;
+  overflow: hidden;
+  color: #4a372b;
+  font-size: 12px;
+  font-weight: 780;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+}
+
+.propertySpecs small {
+  grid-area: label;
+  overflow: hidden;
+  color: #9a8879;
+  font-size: 8px;
+  font-weight: 650;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.propertyError {
+  margin: 0;
+  border-top: 1px solid #efd9d2;
+  background: #fff1ed;
+  padding: 8px 14px;
+  color: #9b493b;
+  font-size: 11px;
+}
+
+.propertySkeleton {
+  overflow: hidden;
+  border: 1px solid #e8ddd2;
+  border-radius: 20px;
+  background: #fffdf9;
+}
+
+.propertySkeletonToolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 7px;
+  padding: 11px;
+}
+
+.propertySkeletonToolbar > span,
+.propertySkeletonToolbar > div {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+
+.skeletonPulse {
+  background: linear-gradient(90deg, #eee4d9 20%, #f8f2eb 38%, #eee4d9 56%);
+  background-size: 220% 100%;
+  animation: skeletonPulse 1.3s linear infinite;
+}
+
+.skeletonImage {
+  aspect-ratio: 1.42 / 1;
+}
+
+.skeletonBody {
+  display: grid;
+  gap: 11px;
+  padding: 16px;
+}
+
+.skeletonTitle {
+  width: 74%;
+  height: 20px;
+  border-radius: 8px;
+}
+
+.skeletonMeta {
+  width: 48%;
+  height: 12px;
+  border-radius: 6px;
+}
+
+.skeletonSpecs {
+  height: 44px;
+  border-radius: 11px;
+}
+
+@keyframes propertyHeartPop {
+  0%, 100% { transform: scale(1); }
+  38% { transform: scale(1.34); }
+  70% { transform: scale(0.9); }
+}
+
+@keyframes skeletonPulse {
+  to { background-position: -220% 0; }
+}
+
+@media (max-width: 620px) {
+  .propertyCard {
+    border-color: rgba(101, 72, 50, 0.08);
+    border-radius: 15px;
+    box-shadow: 0 6px 18px rgba(57, 38, 24, 0.07);
+  }
+
+  .propertyCard:hover {
+    transform: none;
+  }
+
+  .propertyMedia,
+  .skeletonImage {
+    aspect-ratio: 1.2 / 1;
+  }
+
+  .propertyActions {
+    top: 7px;
+    right: 7px;
+    gap: 5px;
+  }
+
+  .propertyAction {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    box-shadow: 0 5px 14px rgba(36, 23, 14, 0.14);
+  }
+
+  .propertyAction svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .propertyBoostSignal {
+    top: 7px;
+    left: 7px;
+    width: 27px;
+    height: 27px;
+  }
+
+  .propertyBody {
+    padding: 10px 10px 11px;
+  }
+
+  .propertyMetaRow {
+    gap: 5px;
+    font-size: 7.5px;
+    letter-spacing: 0.035em;
+  }
+
+  .propertyPriceBlock {
+    display: block;
+    margin-top: 7px;
+  }
+
+  .propertyPrice {
+    overflow: visible;
+    font-size: clamp(14px, 4.15vw, 18px);
+    letter-spacing: -0.04em;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .propertySquarePrice {
+    display: block;
+    margin-top: 3px;
+    font-size: 8px;
+    line-height: 1.25;
+    white-space: normal;
+  }
+
+  .propertyMainInfo {
+    margin-top: 8px;
+  }
+
+  .propertyTitle {
+    min-height: 2.62em;
+    font-size: 12.25px;
+    line-height: 1.31;
+  }
+
+  .propertyLocation {
+    gap: 3px;
+    margin-top: 5px;
+    font-size: 9px;
+  }
+
+  .propertyLocation svg {
+    width: 11px;
+    height: 11px;
+  }
+
+  .propertyAgency {
+    margin-top: 6px;
+    transform: scale(0.88);
+    transform-origin: left center;
+  }
+
+  .propertySpecs {
+    padding-top: 9px;
+  }
+
+  .propertySpecs > span {
+    display: flex;
+    min-height: 32px;
+    flex-wrap: wrap;
+    gap: 2px 3px;
+  }
+
+  .propertySpecs svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .propertySpecs strong {
+    font-size: 10px;
+  }
+
+  .propertySpecs small {
+    width: 100%;
+    min-height: 2.2em;
+    text-align: center;
+    font-size: 7.5px;
+    line-height: 1.12;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .propertySkeleton {
+    border-radius: 15px;
+  }
+
+  .propertySkeletonToolbar {
+    padding: 7px;
+  }
+}
+
+@media (max-width: 359px) {
+  .propertyMedia,
+  .skeletonImage {
+    aspect-ratio: 1.46 / 1;
+  }
+
+  .propertyBody {
+    padding: 13px;
+  }
+
+  .propertyAction {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    min-height: 42px;
+  }
+
+  .propertyPrice {
+    font-size: 20px;
+  }
+
+  .propertyTitle {
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .propertyCard,
+  .propertyCard::after,
+  .propertyImage,
+  .propertyAction {
+    animation: none;
+    transition: none;
+  }
+}

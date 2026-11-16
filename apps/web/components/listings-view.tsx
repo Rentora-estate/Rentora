@@ -10,6 +10,7 @@ import {
 } from "react";
 import {
   ArrowRight,
+  Heart,
   Map,
   RotateCcw,
   Search,
@@ -25,6 +26,7 @@ import {
 } from "@/lib/api";
 import type {
   Property,
+  PropertyFeature,
   SearchParams,
 } from "@/types/models";
 import { useAuth } from "@/context/auth-context";
@@ -33,7 +35,9 @@ import { useI18n } from "@/context/i18n-context";
 import {
   categoryLabels,
   cityOf,
+  getFeatureLabel,
   getListingLabel,
+  getSortOptions,
   isPublicProperty,
 } from "./property-presentation";
 
@@ -43,8 +47,10 @@ import {
 } from "./property-card";
 
 import { SearchForm } from "./search-form";
+import { CustomSelect } from "./custom-select";
 import { OwnerListingsPage } from "./owner-listings-page";
 import styles from "./properties-catalog.module.css";
+import favoritesStyles from "./favorites-page.module.css";
 
 type ListingsViewProps = {
   kind: string;
@@ -216,8 +222,7 @@ function PropertiesCatalog({
       .map(({ property }) => property);
   }, [items, isFavorites]);
 
-  const canShowFeatured =
-    !isFavorites && query.length === 0;
+  const canShowFeatured = !isFavorites;
 
   const allBoostedItems = useMemo(
     () =>
@@ -230,7 +235,7 @@ function PropertiesCatalog({
   const featuredItems = useMemo(
     () =>
       canShowFeatured
-        ? allBoostedItems.slice(0, 3)
+        ? allBoostedItems
         : [],
     [allBoostedItems, canShowFeatured],
   );
@@ -296,9 +301,9 @@ function PropertiesCatalog({
       .map(([key, value]) => ({
         key,
         value,
-        label: getFilterLabel(key, value),
+        label: getFilterLabel(key, value, t),
       }));
-  }, [isFavorites, query]);
+  }, [isFavorites, query, t]);
 
   const removeFilter = (key: string) => {
     const next = new URLSearchParams(query);
@@ -313,9 +318,44 @@ function PropertiesCatalog({
     router.replace("/properties");
   };
 
+  const updateSort = (value: string) => {
+    const next = new URLSearchParams(query);
+
+    if (value) {
+      next.set("sort", value);
+    } else {
+      next.delete("sort");
+    }
+
+    router.replace(
+      `/properties${next.size ? `?${next.toString()}` : ""}`,
+      { scroll: false },
+    );
+  };
+
+  const sortValue = params.get("sort") ?? "";
+  const mapHref = `/map${query ? `?${query}` : ""}`;
   const displayedCount = showFeatured
     ? catalogItems.length
-    : items.length;
+    : sortedItems.length;
+
+  if (isFavorites) {
+    return (
+      <FavoritesCollection
+        items={sortedItems}
+        loading={loading}
+        error={error}
+        retry={load}
+        onRemoved={(propertyId) => {
+          setItems((current) =>
+            current.filter(
+              (property) => property.id !== propertyId,
+            ),
+          );
+        }}
+      />
+    );
+  }
 
   return (
     <main className={styles.catalogPage}>
@@ -328,18 +368,30 @@ function PropertiesCatalog({
 
           <div className={styles.catalogHeroCopy}>
             <p className={styles.catalogEyebrow}>
-              {isFavorites ? "Favorites" : "Rentora"}
+              {isFavorites
+                ? t("favorites.title")
+                : t("search.properties")}
             </p>
 
             <h1>
-              {isFavorites ? "Saved homes" : "Explore homes"}
+              {isFavorites
+                ? t("favorites.title")
+                : t("search.title")}
             </h1>
 
             <p className={styles.catalogHeroSubtitle}>
               {isFavorites
-                ? "Your saved properties."
-                : "Find your next home in Armenia."}
+                ? t("favorites.copy")
+                : t("search.subtitle")}
             </p>
+
+            {!loading && !error && (
+              <p className={styles.catalogHeroResult}>
+                {t("search.listingsFound", {
+                  count: sortedItems.length,
+                })}
+              </p>
+            )}
           </div>
 
           {!isFavorites && (
@@ -359,14 +411,14 @@ function PropertiesCatalog({
         {!isFavorites && (
           <section className={styles.catalogSearchWrapper}>
             <div className={styles.catalogSearchIntro}>
-              <h2>Search properties</h2>
+              <h2>{t("search.searchHomes")}</h2>
 
               <Link
-                href="/map"
+                href={mapHref}
                 className={styles.catalogInlineMapLink}
               >
                 <Map size={16} />
-                Map
+                {t("navigation.map")}
               </Link>
             </div>
 
@@ -377,7 +429,7 @@ function PropertiesCatalog({
 
             <nav
               className={styles.catalogQuickLinks}
-              aria-label="Popular cities"
+              aria-label={t("search.popularCities")}
             >
               <Link href="/properties?city=YEREVAN">
                 {cityOf("YEREVAN")}
@@ -407,14 +459,14 @@ function PropertiesCatalog({
               <div className={styles.featuredHeadingCopy}>
                 <p className={styles.featuredEyebrow}>
                   <Sparkles size={14} />
-                  Promoted
+                  {t("search.promoted")}
                 </p>
 
                 <h2
                   id="featured-homes-title"
                   className={styles.featuredTitle}
                 >
-                  Featured homes
+                  {t("search.featuredHomes")}
                 </h2>
               </div>
 
@@ -442,10 +494,10 @@ function PropertiesCatalog({
             <div className={styles.resultsTitleRow}>
               <h2>
                 {isFavorites
-                  ? "Saved homes"
+                  ? t("favorites.title")
                   : showFeatured
-                    ? "More homes"
-                    : "Available homes"}
+                    ? t("search.moreHomes")
+                    : t("search.availableHomes")}
               </h2>
 
               {!loading && (
@@ -456,20 +508,37 @@ function PropertiesCatalog({
             </div>
 
             <div className={styles.resultsActions}>
+              {!isFavorites && (
+                <div className={styles.sortControl}>
+                  <CustomSelect
+                    value={sortValue}
+                    onChange={updateSort}
+                    placeholder={t("search.sortBy")}
+                    ariaLabel={t("search.sortListings")}
+                    options={getSortOptions()}
+                  />
+                </div>
+              )}
+
               {!isFavorites && query && (
                 <button
                   type="button"
                   onClick={clearFilters}
                   className={styles.resetButton}
+                  aria-label={t("search.clearFilters")}
                 >
                   <RotateCcw size={15} />
-                  Reset
+                  <span>{t("search.clearFilters")}</span>
                 </button>
               )}
 
-              <Link href="/map" className={styles.mapButton}>
+              <Link
+                href={mapHref}
+                className={styles.mapButton}
+                aria-label={t("navigation.map")}
+              >
                 <Map size={16} />
-                Map
+                <span>{t("navigation.map")}</span>
               </Link>
             </div>
           </header>
@@ -481,7 +550,7 @@ function PropertiesCatalog({
                   type="button"
                   key={`${chip.key}-${chip.value}`}
                   onClick={() => removeFilter(chip.key)}
-                  aria-label={`Remove filter: ${chip.label}`}
+                  aria-label={`${t("search.removeFilter")}: ${chip.label}`}
                 >
                   <span>{chip.label}</span>
                   <X size={13} />
@@ -533,14 +602,14 @@ function PropertiesCatalog({
 
               <h3>
                 {isFavorites
-                  ? "No saved homes yet"
-                  : "No homes found"}
+                  ? t("favorites.empty")
+                  : t("search.noListings")}
               </h3>
 
               <p>
                 {isFavorites
-                  ? "Save properties you like to find them here."
-                  : "Try another city or remove some filters."}
+                  ? t("favorites.copy")
+                  : t("search.emptyHint")}
               </p>
 
               {!isFavorites && query && (
@@ -548,7 +617,7 @@ function PropertiesCatalog({
                   type="button"
                   onClick={clearFilters}
                 >
-                  Reset filters
+                  {t("search.clearFilters")}
                   <ArrowRight size={15} />
                 </button>
               )}
@@ -562,9 +631,118 @@ function PropertiesCatalog({
             showFeatured && (
               <div className={styles.featuredOnlyNote}>
                 <Sparkles size={17} />
-                All available homes are shown above.
+                {t("search.allHomesFeatured")}
               </div>
             )}
+        </section>
+      </div>
+    </main>
+  );
+}
+
+function FavoritesCollection({
+  items,
+  loading,
+  error,
+  retry,
+  onRemoved,
+}: {
+  items: Property[];
+  loading: boolean;
+  error: string;
+  retry: () => void;
+  onRemoved: (propertyId: number) => void;
+}) {
+  const { t } = useI18n();
+
+  return (
+    <main className={favoritesStyles.page}>
+      <div className={`shell ${favoritesStyles.shell}`}>
+        <header className={favoritesStyles.header}>
+          <div className={favoritesStyles.headerMain}>
+            <span className={favoritesStyles.headerIcon} aria-hidden="true">
+              <Heart size={20} />
+            </span>
+
+            <div className={favoritesStyles.headerCopy}>
+              <p>{t("favorites.eyebrow")}</p>
+              <h1>{t("favorites.title")}</h1>
+              <span>{t("favorites.copy")}</span>
+            </div>
+
+            {!loading && !error && (
+              <strong className={favoritesStyles.count} aria-live="polite">
+                {t("favorites.count", { count: items.length })}
+              </strong>
+            )}
+          </div>
+
+          <div className={favoritesStyles.headerFooter}>
+            <p>{t("favorites.removeHint")}</p>
+
+            <Link href="/properties" className={favoritesStyles.exploreLink}>
+              {t("favorites.browse")}
+              <ArrowRight size={16} />
+            </Link>
+          </div>
+        </header>
+
+        <section
+          className={favoritesStyles.content}
+          aria-label={t("favorites.title")}
+          aria-busy={loading}
+        >
+          {error && (
+            <div className={favoritesStyles.error} role="alert">
+              <Search size={22} aria-hidden="true" />
+              <div>
+                <strong>{error}</strong>
+                <button type="button" onClick={retry}>
+                  <RotateCcw size={14} />
+                  {t("common.tryAgain")}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {!error && loading && (
+            <div className={favoritesStyles.grid}>
+              {[1, 2, 3, 4, 5, 6].map((item) => (
+                <PropertySkeleton key={item} />
+              ))}
+            </div>
+          )}
+
+          {!error && !loading && items.length > 0 && (
+            <div className={favoritesStyles.grid}>
+              {items.map((property) => (
+                <PropertyCard
+                  key={property.id}
+                  property={property}
+                  initiallySaved
+                  onFavorite={(saved) => {
+                    if (!saved) {
+                      onRemoved(property.id);
+                    }
+                  }}
+                />
+              ))}
+            </div>
+          )}
+
+          {!error && !loading && items.length === 0 && (
+            <div className={favoritesStyles.empty}>
+              <span aria-hidden="true">
+                <Heart size={25} />
+              </span>
+              <h2>{t("favorites.empty")}</h2>
+              <p>{t("favorites.emptyCopy")}</p>
+              <Link href="/properties">
+                {t("favorites.browse")}
+                <ArrowRight size={16} />
+              </Link>
+            </div>
+          )}
         </section>
       </div>
     </main>
@@ -574,6 +752,10 @@ function PropertiesCatalog({
 function getFilterLabel(
   key: string,
   value: string,
+  t: (
+    key: string,
+    values?: Record<string, string | number>,
+  ) => string,
 ): string {
   switch (key) {
     case "city":
@@ -590,34 +772,34 @@ function getFilterLabel(
       return getListingLabel(value as never);
 
     case "rooms":
-      return `${value} rooms`;
+      return `${value} ${t("common.rooms")}`;
 
     case "bedrooms":
-      return `${value} bedrooms`;
+      return `${value} ${t("common.bedrooms")}`;
 
     case "minPrice":
-      return `From ${value}`;
+      return `${t("common.from")} ${value}`;
 
     case "maxPrice":
-      return `To ${value}`;
+      return `${t("common.to")} ${value}`;
 
     case "area":
       return `${value} m²`;
 
     case "minArea":
-      return `Area from ${value} m²`;
+      return `${t("common.area")} ${t("common.from").toLowerCase()} ${value} m²`;
 
     case "maxArea":
-      return `Area up to ${value} m²`;
+      return `${t("common.area")} ${t("common.to").toLowerCase()} ${value} m²`;
 
     case "floor":
-      return `Floor ${value}`;
+      return `${t("common.floor")} ${value}`;
 
     case "minFloor":
-      return `Floor from ${value}`;
+      return `${t("common.floor")} ${t("common.from").toLowerCase()} ${value}`;
 
     case "maxFloor":
-      return `Floor up to ${value}`;
+      return `${t("common.floor")} ${t("common.to").toLowerCase()} ${value}`;
 
     case "constructionYear":
       return value;
@@ -632,7 +814,7 @@ function getFilterLabel(
       return value.toUpperCase();
 
     case "features":
-      return value.replaceAll("_", " ").toLowerCase();
+      return getFeatureLabel(value as PropertyFeature);
 
     default:
       return value;

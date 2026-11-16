@@ -27,7 +27,7 @@
   --rt-label: 0.6875rem;
 }
 
-html { background: var(--rt-canvas); }
+html { background: var(--rt-canvas); text-size-adjust: 100%; -webkit-text-size-adjust: 100%; }
 body {
   background: var(--rt-canvas);
   color: var(--rt-ink);
@@ -68,6 +68,7 @@ html[lang="am"] .eyebrow { letter-spacing: 0.03em; text-transform: none; }
 
 .btn-primary,
 .btn-secondary {
+  min-width: 0;
   min-height: 2.75rem;
   gap: 0.5rem;
   border-radius: var(--rt-radius-sm);
@@ -75,6 +76,9 @@ html[lang="am"] .eyebrow { letter-spacing: 0.03em; text-transform: none; }
   font-size: var(--rt-small);
   font-weight: 650;
   line-height: 1.2;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
   transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
 }
 .btn-primary {
@@ -118,11 +122,13 @@ html[lang="am"] .eyebrow { letter-spacing: 0.03em; text-transform: none; }
 .custom-select-trigger:hover { border-color: #cdb79f; background: #fffdf9; }
 .custom-select-trigger.is-open { border-color: #b4875e; box-shadow: 0 0 0 4px rgba(180, 135, 94, 0.12); }
 .custom-select-trigger > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.custom-select-trigger > svg { flex: 0 0 auto; }
 .custom-select-menu { border-color: var(--rt-line); border-radius: var(--rt-radius-md); box-shadow: var(--rt-shadow-float); }
 .custom-select-option { min-height: 2.5rem; border-radius: 0.625rem; font-size: var(--rt-small); font-weight: 600; }
 
 /* Header: content-sized navigation with locale-safe compression before mobile. */
 header > .shell { gap: clamp(0.75rem, 1.8vw, 1.5rem); }
+.site-brand-link { min-width: max-content; flex: 0 0 auto; overflow: visible; }
 .nav-link {
   min-height: 2.5rem;
   gap: 0.45rem;
@@ -231,6 +237,45 @@ html[lang="am"] .page-heading h1 { line-height: 1.16; letter-spacing: -0.025em; 
 html[lang="am"] .property-card .property-card-title { line-height: 1.42; letter-spacing: -0.012em; }
 html[lang="am"] .chat-room-title strong,
 html[lang="am"] .chat-main-header h2 { letter-spacing: 0; }
+html[lang="am"] .custom-select-trigger,
+html[lang="ru"] .custom-select-trigger { height: auto; line-height: 1.35; }
+html[lang="am"] .custom-select-trigger > span,
+html[lang="ru"] .custom-select-trigger > span {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+html[lang="am"] .status-badge,
+html[lang="ru"] .status-badge {
+  width: auto;
+  max-width: 100%;
+  min-height: 1.75rem;
+  line-height: 1.25;
+  text-align: center;
+  white-space: normal;
+}
+
+html[lang="am"] .rentora-home--redesign h1,
+html[lang="am"] .home-mobile-featured-heading h2,
+html[lang="am"] .home-mobile-city-heading h2,
+html[lang="am"] .home-mobile-map-copy > h2,
+html[lang="am"] .home-mobile-why-layout h2,
+html[lang="am"] .home-mobile-decision-layout h2,
+html[lang="am"] .home-mobile-owner-copy h2,
+html[lang="am"] .home-mobile-space-copy h2,
+html[lang="ru"] .home-mobile-decision-layout h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+footer .shell > div a {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 
 @media (max-width: 1350px) and (min-width: 1280px) {
   header > .shell { gap: 0.7rem; }
@@ -275,6 +320,12 @@ html[lang="am"] .chat-main-header h2 { letter-spacing: 0; }
   .profile-account-card dl div { border-left:0; border-top:1px solid #eadfd4; padding:0.75rem 0 0; }
   .profile-save-area { align-items:stretch; flex-direction:column; }
   .profile-save-area > div:last-child { display:grid; grid-template-columns:1fr 1fr; }
+  .dialog-actions,
+  .map-filter-panel-actions,
+  .compare-header-actions,
+  .owner-intro-actions { flex-wrap:wrap; }
+  .dialog-actions > *,
+  .map-filter-panel-actions > * { min-width:0; flex:1 1 10rem; }
   .create-grid.two,
   .create-grid.three,
   .create-grid.four,

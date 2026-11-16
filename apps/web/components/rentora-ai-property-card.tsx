@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowUpRight,
   BedDouble,
@@ -19,6 +20,7 @@ import {
 
 import { useI18n } from "@/context/i18n-context";
 import { getRentoraAiCopy } from "@/lib/rentora-ai-copy";
+import styles from "./rentora-ai.module.css";
 
 export function RentoraAiPropertyCard({
   property,
@@ -44,45 +46,52 @@ export function RentoraAiPropertyCard({
   return (
     <Link
       href={`/properties/${property.id}`}
-      className="group flex overflow-hidden rounded-[18px] border border-[#eadfd2] bg-[#fffdfa] shadow-[0_6px_20px_rgba(61,43,29,.07)] transition duration-200 hover:-translate-y-0.5 hover:border-[#d5b48c] hover:shadow-[0_12px_30px_rgba(61,43,29,.12)]"
+      aria-label={`${copy.viewProperty}: ${property.title}`}
+      className={styles.propertyCard}
     >
-      <div className="h-[112px] w-[112px] flex-none overflow-hidden bg-[#49382b]">
+      <div className={styles.propertyImage}>
         {property.image ? (
-          <img
+          <Image
             src={property.image}
             alt={property.title}
-            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+            fill
+            sizes="(max-width: 350px) 84px, 100px"
+            unoptimized
           />
         ) : (
-          <div className="h-full w-full bg-[radial-gradient(circle_at_70%_20%,#d7b483,transparent_30%),linear-gradient(145deg,#74563e,#2b211b)]" />
+          <div
+            className={styles.propertyPlaceholder}
+            role="img"
+            aria-label={property.title}
+          />
         )}
       </div>
 
-      <div className="min-w-0 flex-1 p-3.5">
-        <h4 className="line-clamp-2 text-[13px] font-extrabold leading-[1.35] tracking-[-.025em] text-[#30251e]">
+      <div className={styles.propertyBody}>
+        <h4>
           {property.title}
         </h4>
 
-        <p className="mt-1.5 text-[16px] font-black tracking-[-.04em] text-[#765235]">
+        <p className={styles.propertyPrice}>
           {formattedPrice}
         </p>
 
-        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-bold text-stone-500">
-          <span className="flex items-center gap-1">
+        <div className={styles.propertyFacts}>
+          <span>
             <BedDouble
               size={12}
             />
             {property.rooms}
           </span>
 
-          <span className="flex items-center gap-1">
+          <span>
             <Maximize2
               size={12}
             />
             {property.area} m²
           </span>
 
-          <span className="flex min-w-0 items-center gap-1">
+          <span className={styles.propertyCity}>
             <MapPin
               size={12}
             />
@@ -95,7 +104,7 @@ export function RentoraAiPropertyCard({
           </span>
         </div>
 
-        <span className="mt-2 flex items-center gap-1 text-[10px] font-extrabold text-[#9a704a]">
+        <span className={styles.propertyAction}>
           {copy.viewProperty}
 
           <ArrowUpRight

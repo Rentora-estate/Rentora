@@ -1,11 +1,61 @@
 .page {
   min-height: 100vh;
-  padding: 2.4rem 0 5.5rem;
+  overflow-x: clip;
+  padding: 2.4rem 0 calc(5.5rem + env(safe-area-inset-bottom));
   background:
     radial-gradient(circle at 8% 0%, rgba(190, 151, 104, 0.09), transparent 28%),
     radial-gradient(circle at 92% 12%, rgba(130, 95, 65, 0.055), transparent 24%),
     linear-gradient(180deg, #faf8f4 0%, #f5f0e9 100%);
   color: #34251d;
+}
+
+.errorState {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.9rem;
+  border: 1px solid #ecd5cc;
+  border-radius: 1.25rem;
+  background: rgba(255, 248, 244, 0.94);
+  padding: 1rem;
+  color: #8c4336;
+  box-shadow: 0 1rem 2.5rem rgba(91, 53, 37, 0.07);
+}
+
+.errorState > span,
+.verificationNote > span,
+.verificationStatus > span {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 0.8rem;
+}
+
+.errorState > span {
+  background: #f8ded6;
+}
+
+.errorState h2,
+.errorState p {
+  margin: 0;
+}
+
+.errorState h2 {
+  color: #633027;
+  font-size: 0.94rem;
+}
+
+.errorState p {
+  margin-top: 0.2rem;
+  color: #986255;
+  font-size: 0.74rem;
+  line-height: 1.5;
+}
+
+.errorState button {
+  min-height: 2.75rem;
 }
 
 .narrow {
@@ -320,6 +370,70 @@
   margin-top: 1rem;
 }
 
+.formSection {
+  min-width: 0;
+  margin: 1rem 0 0;
+  border: 0;
+  padding: 0;
+}
+
+.formSection legend {
+  padding: 0 0.15rem;
+  color: #4f3b2e;
+  font-size: 0.75rem;
+  font-weight: 850;
+  letter-spacing: 0.02em;
+}
+
+.verificationNote,
+.verificationStatus {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  border: 1px solid #e6d8c7;
+  border-radius: 1rem;
+  background: #faf3e9;
+  padding: 0.8rem;
+  color: #745539;
+}
+
+.verificationNote {
+  margin-top: 0.85rem;
+}
+
+.verificationStatus {
+  margin-top: 0.75rem;
+}
+
+.verificationNote > span,
+.verificationStatus > span {
+  width: 2.25rem;
+  height: 2.25rem;
+  background: #efe0ca;
+}
+
+.verificationNote strong,
+.verificationStatus strong,
+.verificationNote p,
+.verificationStatus p {
+  display: block;
+  margin: 0;
+}
+
+.verificationNote strong,
+.verificationStatus strong {
+  color: #503b2d;
+  font-size: 0.76rem;
+}
+
+.verificationNote p,
+.verificationStatus p {
+  margin-top: 0.2rem;
+  color: #806b59;
+  font-size: 0.7rem;
+  line-height: 1.5;
+}
+
 .formGrid label {
   display: grid;
   gap: 0.45rem;
@@ -485,6 +599,96 @@
   border-color: #d9aa9f;
   background: #fff1ed;
   transform: translateY(-1px);
+}
+
+.confirmBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  background: rgba(35, 24, 18, 0.56);
+  padding: 1rem;
+  backdrop-filter: blur(8px);
+  animation: agency-fade-in 160ms ease-out;
+}
+
+.confirmDialog {
+  position: relative;
+  width: min(100%, 28rem);
+  border: 1px solid rgba(231, 216, 202, 0.95);
+  border-radius: 1.4rem;
+  background: #fffaf4;
+  padding: 1.35rem;
+  box-shadow: 0 2rem 5rem rgba(31, 20, 14, 0.28);
+}
+
+.confirmClose {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #f3e9dd;
+  color: #624b3a;
+}
+
+.confirmIcon {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border-radius: 0.95rem;
+  background: #f8dfd7;
+  color: #9b4939;
+}
+
+.confirmDialog h2 {
+  margin: 0.9rem 3rem 0.35rem 0;
+  color: #3c2c23;
+  font-size: 1.25rem;
+  letter-spacing: -0.035em;
+}
+
+.confirmDialog p {
+  margin: 0;
+  color: #7e6959;
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+
+.confirmActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-top: 1.15rem;
+}
+
+.confirmActions > * {
+  min-height: 2.9rem;
+  justify-content: center;
+}
+
+.confirmDelete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border: 1px solid #883e32;
+  border-radius: 0.78rem;
+  background: #8f493d;
+  padding: 0 0.9rem;
+  color: #fff;
+  font-size: 0.77rem;
+  font-weight: 850;
+}
+
+.confirmDelete:hover:not(:disabled) {
+  background: #75372e;
 }
 
 .statGrid {
@@ -788,6 +992,54 @@
   letter-spacing: 0.08em;
 }
 
+.publicActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+}
+
+.publicPrimaryAction,
+.publicSecondaryAction {
+  display: inline-flex;
+  min-height: 2.85rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 0.85rem;
+  padding: 0 0.9rem;
+  font-size: 0.75rem;
+  font-weight: 850;
+  text-decoration: none;
+  transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+
+.publicPrimaryAction {
+  border: 1px solid #4b3528;
+  background: #4b3528;
+  color: #fffaf4;
+  box-shadow: 0 0.75rem 1.7rem rgba(66, 43, 29, 0.15);
+}
+
+.publicSecondaryAction {
+  border: 1px solid #e1d1bf;
+  background: rgba(255, 253, 249, 0.9);
+  color: #674a35;
+}
+
+.publicPrimaryAction:hover,
+.publicSecondaryAction:hover {
+  transform: translateY(-1px);
+}
+
+.publicPrimaryAction:hover {
+  background: #3b291f;
+}
+
+.publicSecondaryAction:hover {
+  background: #f8eee2;
+}
+
 .agencyGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
@@ -1022,6 +1274,11 @@
   }
 }
 
+@keyframes agency-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 @media (max-width: 900px) {
   .agencyGrid,
   .propertyGrid {
@@ -1056,7 +1313,19 @@
 
 @media (max-width: 700px) {
   .page {
-    padding: 1.65rem 0 4rem;
+    padding: 1.1rem 0 calc(4rem + env(safe-area-inset-bottom));
+  }
+
+  .intro {
+    margin-bottom: 1.15rem;
+  }
+
+  .intro::after {
+    margin-top: 0.75rem;
+  }
+
+  .intro > p:last-child {
+    line-height: 1.58;
   }
 
   .form,
@@ -1071,6 +1340,11 @@
     grid-template-columns: 1fr;
   }
 
+  .formGrid input,
+  .formGrid textarea {
+    font-size: 1rem;
+  }
+
   .uploadCard {
     grid-template-columns: auto minmax(0, 1fr);
   }
@@ -1081,9 +1355,13 @@
     flex-wrap: wrap;
   }
 
-  .agencyGrid,
-  .propertyGrid {
+  .agencyGrid {
     grid-template-columns: 1fr;
+  }
+
+  .propertyGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
   }
 
   .propertyGrid > * {
@@ -1095,6 +1373,16 @@
   }
 
   .publicStats {
+    grid-column: 1 / -1;
+  }
+
+  .publicActions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .publicActions > :first-child:last-child,
+  .publicActions > :nth-child(3) {
     grid-column: 1 / -1;
   }
 
@@ -1118,13 +1406,97 @@
     margin-left: 0;
     justify-content: center;
   }
+
+  .agencyCard,
+  .agencySkeleton {
+    min-height: 0;
+  }
+
+  .agencyCard {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.8rem;
+    border-radius: 1.1rem;
+    padding: 0.9rem;
+  }
+
+  .agencyCardTop {
+    display: grid;
+    align-content: space-between;
+    grid-row: 1 / span 2;
+    min-height: 100%;
+  }
+
+  .agencyCardTop > svg {
+    display: none;
+  }
+
+  .agencyCardBody p {
+    margin: 0.35rem 0 0.55rem;
+    line-height: 1.5;
+    -webkit-line-clamp: 2;
+  }
+
+  .agencyCardFooter {
+    grid-column: 2;
+    padding-top: 0.6rem;
+  }
+
+  .agencySkeleton {
+    min-height: 9rem;
+    padding: 0.95rem;
+  }
+
+  .loadingHero,
+  .loadingPublicHero {
+    height: 190px;
+  }
+
+  .loadingStats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .loadingStats span {
+    height: 105px;
+  }
+
+  .loadingContent {
+    height: 230px;
+  }
+
+  .errorState {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .errorState button {
+    grid-column: 1 / -1;
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 @media (max-width: 520px) {
   .intro h1 {
     max-width: 100%;
-    font-size: clamp(2.15rem, 10vw, 3rem);
-    line-height: 1.04;
+    font-size: clamp(1.85rem, 8.8vw, 2.55rem);
+    letter-spacing: -0.05em;
+    line-height: 1.07;
+  }
+
+  :global(html[lang="hy"]) .intro h1,
+  :global(html[lang="am"]) .intro h1 {
+    letter-spacing: -0.025em;
+    line-height: 1.16;
+  }
+
+  :global(html[lang="hy"]) .dashboardEyebrow,
+  :global(html[lang="am"]) .dashboardEyebrow,
+  :global(html[lang="hy"]) .formKicker,
+  :global(html[lang="am"]) .formKicker,
+  :global(html[lang="hy"]) .publicStats span,
+  :global(html[lang="am"]) .publicStats span,
+  :global(html[lang="hy"]) .intro :global(.eyebrow),
+  :global(html[lang="am"]) .intro :global(.eyebrow) {
+    letter-spacing: 0.035em;
   }
 
   .formTop {
@@ -1149,8 +1521,8 @@
   }
 
   .uploadCard {
-    grid-template-columns: 1fr;
-    justify-items: start;
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: stretch;
   }
 
   .uploadVisual {
@@ -1159,6 +1531,7 @@
 
   .formFooter {
     flex-direction: column-reverse;
+    padding-bottom: env(safe-area-inset-bottom);
   }
 
   .formFooter > * {
@@ -1166,22 +1539,119 @@
   }
 
   .dashboardIdentity {
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .dashboardIdentity .logoLarge {
+    width: 4rem;
+    height: 4rem;
+    border-radius: 1rem;
   }
 
   .dashboardActions {
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .publicHero {
     grid-template-columns: 1fr;
+    gap: 0.85rem;
   }
 
   .publicHeroCopy h1 {
-    font-size: 2.45rem;
+    font-size: clamp(1.85rem, 9vw, 2.5rem);
+    line-height: 1.05;
   }
 
   .publicStats {
     grid-column: auto;
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    justify-items: start;
+    gap: 0.45rem;
+    padding-top: 0.75rem;
+  }
+
+  .publicStats strong {
+    font-size: 2rem;
+  }
+
+  .publicMeta span,
+  .publicMeta a {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .publicActions {
+    grid-template-columns: 1fr;
+  }
+
+  .publicActions > :nth-child(n) {
+    grid-column: auto;
+  }
+
+  .contactCard {
+    padding: 0.45rem;
+  }
+
+  .contactItem {
+    padding: 0.65rem;
+  }
+
+  .contactItem div > span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .statCard {
+    min-height: 5.75rem;
+  }
+
+  .statCard strong {
+    font-size: 1.55rem;
+  }
+
+  .confirmBackdrop {
+    align-items: end;
+    padding: 0;
+  }
+
+  .confirmDialog {
+    width: 100%;
+    border-radius: 1.4rem 1.4rem 0 0;
+    padding: 1.25rem 1rem calc(1rem + env(safe-area-inset-bottom));
+  }
+
+  .confirmActions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 359px) {
+  .propertyGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboardActions,
+  .statGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .uploadCard {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agencyCard,
+  .agencyCard::before,
+  .agencyCardFooter svg,
+  .uploadCard,
+  .statCard,
+  .publicPrimaryAction,
+  .publicSecondaryAction {
+    transition: none;
   }
 }

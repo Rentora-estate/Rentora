@@ -10,6 +10,7 @@ import "./system-polish.css";
 import "./subscription.css";
 import "./explore-home-polish.css";
 import "./home-redesign.css";
+import "./home-mobile.css";
 
 export const metadata: Metadata = {
   title: "Rentora — discover places to live across Armenia",
@@ -18,13 +19,13 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       {
-        url: "/logo.png",
+        url: "/brand/rentora-symbol.png",
         type: "image/png",
       },
     ],
     apple: [
       {
-        url: "/logo.png",
+        url: "/brand/rentora-symbol.png",
         type: "image/png",
       },
     ],

@@ -18,3 +18,4 @@ export * from './analytik';
 export * from './agency';
 export * from './agency-image';
 export * from './deleted-property';
+export * from './oauth-accaunt'

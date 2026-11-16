@@ -22,6 +22,7 @@ import {
   ChatRoom,
   Favorites,
   Message,
+  OAuthAccount,
   Property,
   PropertyAnalytic,
   PropertyImage,
@@ -76,7 +77,7 @@ import { APP_GUARD } from '@nestjs/core';
     ThrottlerModule.forRoot([
       {
         ttl: 60000,
-        limit: process.env.DISABLE_THROTTLER === 'true' ? 999999 : 300,
+        limit: 100,
       },
     ]),
 
@@ -166,6 +167,7 @@ import { APP_GUARD } from '@nestjs/core';
             AgencyImage,
             ChatRoom,
             Message,
+            OAuthAccount
           ],
           synchronize: true,
           // dropSchema: true,

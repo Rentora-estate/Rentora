@@ -302,6 +302,7 @@ export interface Property {
 
   // True when this property has an active boost.
   boops: boolean;
+  boopsExpiredAt?: string | null;
 
   listing?: PropertyListing | null;
   price: number | string;

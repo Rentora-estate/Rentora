@@ -547,7 +547,7 @@ export function SearchForm({
                   onClick={resetFilters}
                 >
                   <RotateCcw size={16} />
-                  Reset
+                  {t("search.clearFilters")}
                 </button>
 
                 <button
@@ -750,11 +750,12 @@ export function SearchForm({
             onClick={() => setMobileFiltersOpen(true)}
             aria-expanded={mobileFiltersOpen}
             aria-controls={mobileFilterDialogId}
+            aria-label={t("search.filters")}
           >
             <SlidersHorizontal size={18} />
 
             <span>
-              {t("search.advancedFilters")}
+              {t("search.filters")}
             </span>
 
             {activeFiltersCount > 0 && (

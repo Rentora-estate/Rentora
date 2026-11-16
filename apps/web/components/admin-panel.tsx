@@ -291,7 +291,7 @@ function AdminLogin() {
     <main className="admin-login-page">
       <div className="admin-login-card">
         <section className="admin-login-brand">
-          <RentoraLogo variant="light" size="admin" />
+          <RentoraLogo variant="light" size="admin" accessibleLabel="Rentora" />
 
           <p>Admin workspace</p>
 

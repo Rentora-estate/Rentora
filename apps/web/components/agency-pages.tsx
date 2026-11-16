@@ -6,6 +6,7 @@ import {
   ArrowUpRight,
   Building2,
   ChevronRight,
+  CircleAlert,
   Eye,
   Globe2,
   ImagePlus,
@@ -15,8 +16,11 @@ import {
   Pencil,
   Phone,
   Plus,
+  RefreshCw,
+  ShieldCheck,
   Trash2,
   UploadCloud,
+  X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -63,6 +67,32 @@ function ErrorNotice({ children }: { children: string }) {
       {children}
     </p>
   ) : null;
+}
+
+function AgencyErrorState({
+  message,
+  onRetry,
+}: {
+  message: string;
+  onRetry?: () => void;
+}) {
+  const { t } = useI18n();
+
+  return (
+    <section className={styles.errorState} role="alert">
+      <span><CircleAlert size={22} /></span>
+      <div>
+        <h2>{t("agency.loadErrorTitle")}</h2>
+        <p>{message}</p>
+      </div>
+      {onRetry && (
+        <button type="button" className="btn-secondary" onClick={onRetry}>
+          <RefreshCw size={15} />
+          {t("common.tryAgain")}
+        </button>
+      )}
+    </section>
+  );
 }
 
 function AgencyForm({
@@ -260,13 +290,24 @@ function AgencyForm({
         )}
       </section>
 
-      <div className={styles.formGrid}>
+      <aside className={styles.verificationNote}>
+        <span><ShieldCheck size={18} /></span>
+        <div>
+          <strong>{t("agency.verificationNoteTitle")}</strong>
+          <p>{t("agency.verificationNoteCopy")}</p>
+        </div>
+      </aside>
+
+      <fieldset className={styles.formSection}>
+        <legend>{t("agency.profileDetails")}</legend>
+        <div className={styles.formGrid}>
         <label>
           <span>{t("agency.name")}</span>
           <input
             className="field"
             value={draft.name}
             onChange={(event) => update("name", event.target.value)}
+            autoComplete="organization"
             required
           />
         </label>
@@ -278,6 +319,7 @@ function AgencyForm({
             type="email"
             value={draft.email}
             onChange={(event) => update("email", event.target.value)}
+            autoComplete="email"
             required
           />
         </label>
@@ -286,8 +328,11 @@ function AgencyForm({
           <span>{t("agency.phone")}</span>
           <input
             className="field"
+            type="tel"
+            inputMode="tel"
             value={draft.phone}
             onChange={(event) => update("phone", event.target.value)}
+            autoComplete="tel"
             required
           />
         </label>
@@ -300,6 +345,7 @@ function AgencyForm({
             value={draft.website}
             onChange={(event) => update("website", event.target.value)}
             placeholder="https://"
+            autoComplete="url"
           />
         </label>
 
@@ -309,6 +355,7 @@ function AgencyForm({
             className="field"
             value={draft.address}
             onChange={(event) => update("address", event.target.value)}
+            autoComplete="street-address"
             required
           />
         </label>
@@ -323,7 +370,8 @@ function AgencyForm({
             required
           />
         </label>
-      </div>
+        </div>
+      </fieldset>
 
       <ErrorNotice>{error}</ErrorNotice>
 
@@ -379,6 +427,8 @@ export function MyAgencyPage() {
   const [removing, setRemoving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [loadVersion, setLoadVersion] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -409,10 +459,27 @@ export function MyAgencyPage() {
     return () => {
       active = false;
     };
-  }, [router]);
+  }, [router, loadVersion]);
+
+  useEffect(() => {
+    if (!confirmDelete) return;
+
+    const previousOverflow = document.body.style.overflow;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !removing) setConfirmDelete(false);
+    };
+
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", closeOnEscape);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [confirmDelete, removing]);
 
   const deleteAgency = async () => {
-    if (!agency || !window.confirm(t("agency.deleteConfirm"))) return;
+    if (!agency || removing) return;
 
     setRemoving(true);
     setError("");
@@ -422,6 +489,7 @@ export function MyAgencyPage() {
       router.replace("/profile?agencyDeleted=1");
     } catch (reason) {
       setError(apiMessage(reason));
+      setConfirmDelete(false);
     } finally {
       setRemoving(false);
     }
@@ -445,7 +513,22 @@ export function MyAgencyPage() {
     );
   }
 
-  if (!agency) return null;
+  if (!agency) {
+    return (
+      <main className={styles.page}>
+        <div className={`shell ${styles.narrow}`}>
+          <AgencyErrorState
+            message={error || t("agency.loadErrorTitle")}
+            onRetry={() => {
+              setError("");
+              setLoading(true);
+              setLoadVersion((version) => version + 1);
+            }}
+          />
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className={styles.page}>
@@ -481,7 +564,6 @@ export function MyAgencyPage() {
                   </div>
                   <div className={styles.titleRow}>
                     <h2>{agency.name}</h2>
-                    <ArrowUpRight size={18} aria-hidden="true" />
                   </div>
                   <p>{agency.description}</p>
                 </div>
@@ -501,13 +583,23 @@ export function MyAgencyPage() {
                 <button
                   className={styles.dangerButton}
                   disabled={removing}
-                  onClick={() => void deleteAgency()}
+                  onClick={() => setConfirmDelete(true)}
                 >
                   <Trash2 size={16} />
                   {removing ? t("agency.deleting") : t("agency.delete")}
                 </button>
               </div>
             </section>
+
+            {!agency.verified && (
+              <aside className={styles.verificationStatus}>
+                <span><ShieldCheck size={19} /></span>
+                <div>
+                  <strong>{t("agency.verificationUnconfirmed")}</strong>
+                  <p>{t("agency.verificationUnconfirmedCopy")}</p>
+                </div>
+              </aside>
+            )}
 
             <section className={styles.statGrid} aria-label={t("agency.properties")}>
               <div className={styles.statCard}>
@@ -622,6 +714,57 @@ export function MyAgencyPage() {
           </>
         )}
       </div>
+
+      {confirmDelete && (
+        <div
+          className={styles.confirmBackdrop}
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !removing) {
+              setConfirmDelete(false);
+            }
+          }}
+        >
+          <section
+            className={styles.confirmDialog}
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="delete-agency-title"
+            aria-describedby="delete-agency-copy"
+          >
+            <button
+              type="button"
+              className={styles.confirmClose}
+              aria-label={t("common.close")}
+              disabled={removing}
+              onClick={() => setConfirmDelete(false)}
+            >
+              <X size={18} />
+            </button>
+            <span className={styles.confirmIcon}><Trash2 size={22} /></span>
+            <h2 id="delete-agency-title">{t("agency.confirmDeleteTitle")}</h2>
+            <p id="delete-agency-copy">{t("agency.confirmDeleteCopy")}</p>
+            <div className={styles.confirmActions}>
+              <button
+                type="button"
+                className="btn-secondary"
+                disabled={removing}
+                onClick={() => setConfirmDelete(false)}
+              >
+                {t("common.cancel")}
+              </button>
+              <button
+                type="button"
+                className={styles.confirmDelete}
+                disabled={removing}
+                onClick={() => void deleteAgency()}
+              >
+                {removing ? <LoaderCircle size={17} className="animate-spin" /> : <Trash2 size={17} />}
+                {removing ? t("agency.deleting") : t("agency.confirmDeleteAction")}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </main>
   );
 }
@@ -632,6 +775,7 @@ export function AgencyPublicPage({ id }: { id: string }) {
   const [properties, setProperties] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [loadVersion, setLoadVersion] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -652,7 +796,7 @@ export function AgencyPublicPage({ id }: { id: string }) {
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [id, loadVersion]);
 
   if (loading) {
     return (
@@ -671,7 +815,14 @@ export function AgencyPublicPage({ id }: { id: string }) {
     return (
       <main className={styles.page}>
         <div className="shell">
-          <ErrorNotice>{error || t("property.notFound")}</ErrorNotice>
+          <AgencyErrorState
+            message={error || t("property.notFound")}
+            onRetry={() => {
+              setError("");
+              setLoading(true);
+              setLoadVersion((version) => version + 1);
+            }}
+          />
         </div>
       </main>
     );
@@ -717,16 +868,34 @@ export function AgencyPublicPage({ id }: { id: string }) {
           </div>
         </section>
 
+        <nav className={styles.publicActions} aria-label={t("agency.contactAgency")}>
+          <a className={styles.publicPrimaryAction} href={`tel:${agency.phone}`}>
+            <Phone size={17} />
+            {t("agency.call")}
+          </a>
+          <a className={styles.publicSecondaryAction} href={`mailto:${agency.email}`}>
+            <Mail size={17} />
+            {t("agency.emailAgency")}
+          </a>
+          {agency.website && (
+            <a
+              className={styles.publicSecondaryAction}
+              href={agency.website}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <Globe2 size={17} />
+              {t("agency.website")}
+            </a>
+          )}
+        </nav>
+
         <section className={styles.propertiesHead}>
           <div>
             <p className="eyebrow">{t("agency.eyebrow")}</p>
             <h2>{t("agency.properties")}</h2>
           </div>
 
-          <a className="btn-secondary" href={`tel:${agency.phone}`}>
-            <Phone size={16} />
-            {t("agency.call")}
-          </a>
         </section>
 
         {properties.length ? (
@@ -756,6 +925,7 @@ export function AgenciesPage() {
   const [agencies, setAgencies] = useState<Agency[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [loadVersion, setLoadVersion] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -775,7 +945,7 @@ export function AgenciesPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [loadVersion]);
 
   return (
     <main className={styles.page}>
@@ -804,7 +974,14 @@ export function AgenciesPage() {
             ))}
           </div>
         ) : error ? (
-          <ErrorNotice>{error}</ErrorNotice>
+          <AgencyErrorState
+            message={error}
+            onRetry={() => {
+              setError("");
+              setLoading(true);
+              setLoadVersion((version) => version + 1);
+            }}
+          />
         ) : agencies.length ? (
           <div className={styles.agencyGrid}>
             {agencies.map((agency) => (

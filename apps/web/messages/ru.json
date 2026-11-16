@@ -65,7 +65,18 @@
     "logIn": "Войти",
     "createAccount": "Создать аккаунт",
     "homes": "Объекты",
-    "rentoraTagline": "Продуманная аренда для реальных мест и людей."
+    "rentoraTagline": "Продуманная аренда для реальных мест и людей.",
+    "menu": "Навигация",
+    "menuCopy": "Всё необходимое всегда под рукой.",
+    "discover": "Поиск",
+    "activity": "Активность",
+    "manage": "Управление",
+    "account": "Аккаунт",
+    "viewProfile": "Открыть профиль",
+    "guestTitle": "Добро пожаловать в Rentora",
+    "guestCopy": "Войдите, чтобы сохранять дома и управлять объявлениями.",
+    "homeLabel": "Главная страница Rentora",
+    "loadingAccount": "Загрузка аккаунта"
   },
   "home": {
     "eyebrow": "Новый способ арендовать",
@@ -255,6 +266,13 @@
     "properties": "Объекты",
     "availableHomes": "Доступные объекты",
     "listingsFound": "Найдено объявлений: {count}",
+    "popularCities": "Популярные города",
+    "promoted": "Продвигаемые",
+    "featuredHomes": "Рекомендуемые объекты",
+    "moreHomes": "Другие объекты",
+    "allHomesFeatured": "Все доступные объекты показаны выше.",
+    "removeFilter": "Удалить фильтр",
+    "filters": "Фильтры",
     "advancedFilters": "Расширенные фильтры",
     "hideAdvancedFilters": "Скрыть расширенные фильтры",
     "clearFilters": "Сбросить фильтры",
@@ -303,6 +321,16 @@
     "listingId": "ID объявления",
     "listed": "Размещено",
     "viewAllPhotos": "Все фото",
+    "photosSoon": "Фотографии скоро появятся здесь.",
+    "photosLabel": "Фотографии: {title}",
+    "photoAlt": "{title}, фото {current}",
+    "photoThumbnails": "Миниатюры фотографий",
+    "openPhoto": "Открыть фото {current} из {total}",
+    "selectPhoto": "Выбрать фото {current}",
+    "previousPhoto": "Предыдущее фото",
+    "nextPhoto": "Следующее фото",
+    "closePhotos": "Закрыть фотографии",
+    "allPhotosFor": "Все фотографии: {title}",
     "viewOnMap": "Посмотреть на карте",
     "pricePerSquareMeter": "{price} / м²",
     "category": "Тип",
@@ -383,7 +411,24 @@
     "backToListings": "К моим объявлениям",
     "expired": "Срок истёк",
     "noExpiredListings": "Нет объявлений с истёкшим сроком",
-    "expiredCopy": "Объявления, срок размещения которых закончился, будут отображаться здесь."
+    "expiredCopy": "Объявления, срок размещения которых закончился, будут отображаться здесь.",
+    "analytics": "Аналитика",
+    "boostActive": "BOOST активен",
+    "getBoosts": "Получить Boosts",
+    "boostListing": "Продвинуть",
+    "activatingBoost": "Активация…",
+    "loadingBalance": "Загрузка баланса…",
+    "boostActivated": "BOOST активирован для «{title}».",
+    "listingBoosts": "Продвижение объявлений",
+    "boostsCopy": "Повысьте видимость активного объявления, не меняя его содержимое.",
+    "available": "Доступно",
+    "getMore": "Получить ещё",
+    "promotion": "Продвижение",
+    "boostConfirmTitle": "Активировать BOOST?",
+    "boostConfirmCopy": "Использовать один BOOST для «{title}». Продвижение начнётся сразу.",
+    "boostsAvailable": "Доступно Boosts: {count}",
+    "balanceAfter": "Баланс после активации: {count}",
+    "confirmBoost": "Активировать BOOST"
   },
   "profile": {
     "eyebrow": "Мой аккаунт",
@@ -400,7 +445,10 @@
     "verifiedEmail": "Почта подтверждена",
     "myListings": "Мои объявления",
     "logOut": "Выйти",
-    "updated": "Профиль обновлён."
+    "updated": "Профиль обновлён.",
+    "phoneFormat": "Формат: +374 91 123 456",
+    "photoHint": "PNG, JPG или WebP · до 5 МБ",
+    "uploadPhoto": "Загрузить новое фото"
   },
   "auth": {
     "welcomeBack": "С возвращением",
@@ -429,15 +477,30 @@
     "resetPassword": "Сбросить пароль",
     "alreadyAccount": "Уже есть аккаунт?",
     "noAccount": "Нет аккаунта?",
-    "backToLogin": "Вернуться ко входу"
+    "backToLogin": "Вернуться ко входу",
+    "showPassword": "Показать пароль",
+    "hidePassword": "Скрыть пароль",
+    "passwordHint": "Используйте не менее 8 символов.",
+    "verifying": "Проверка…",
+    "sending": "Отправка…",
+    "resetting": "Обновление…",
+    "haveCode": "У меня уже есть код",
+    "useDifferentEmail": "Использовать другой email",
+    "codeSentCopy": "Если аккаунт с таким email существует, код подтверждения уже отправлен.",
+    "resetCompleteTitle": "Пароль обновлён",
+    "resetCompleteCopy": "Новый пароль готов. Теперь вы можете войти в Rentora."
   },
   "map": {
     "eyebrow": "Поиск по локации",
     "title": "Найдите дом на карте",
     "copy": "Перемещайтесь по Армении и ищите жильё в нужной области.",
     "advancedFilters": "Расширенные фильтры",
+    "filters": "Фильтры",
     "filterTitle": "Фильтры карты",
     "filterCopy": "Фильтры сохраняются в URL карты и применяются к этой области.",
+    "locationAndType": "Локация и жильё",
+    "budget": "Бюджет",
+    "details": "Характеристики",
     "applyToMap": "Применить к карте",
     "searchThisArea": "Искать в этой области",
     "searching": "Поиск…",
@@ -458,7 +521,14 @@
     "fullscreen": "Развернуть карту",
     "exitFullscreen": "Выйти из полноэкранного режима",
     "filtersActive": "Фильтров: {count}",
-    "resultsUnavailable": "Не удалось загрузить объекты для этой области. Попробуйте ещё раз."
+    "resultsUnavailable": "Не удалось загрузить объекты для этой области. Попробуйте ещё раз.",
+    "configurationTitle": "Mapbox не настроен",
+    "configurationCopy": "Добавьте публичный NEXT_PUBLIC_MAPBOX_TOKEN в apps/web/.env.local и перезапустите frontend.",
+    "mapLoadError": "Не удалось загрузить карту Mapbox. Проверьте публичный токен и подключение к сети.",
+    "libraryError": "Не удалось загрузить библиотеку Mapbox.",
+    "locationUnavailable": "Ваше местоположение недоступно. Можно продолжить работу с картой вручную.",
+    "canvasLabel": "Карта недвижимости",
+    "loadingResults": "Загрузка результатов на карте"
   },
   "messages": {
     "title": "Сообщения",
@@ -478,12 +548,21 @@
     "chooseConversationFirst": "Сначала выберите диалог",
     "backToConversations": "Вернуться к диалогам",
     "today": "Сегодня",
-    "yesterday": "Вчера"
+    "yesterday": "Вчера",
+    "participant": "Пользователь Rentora",
+    "connected": "Подключено",
+    "reconnecting": "Переподключение…"
   },
   "favorites": {
     "title": "Сохранённые объекты",
     "empty": "Пока нет сохранённых объектов",
-    "copy": "Сохраните объект, чтобы вернуться к нему позже."
+    "copy": "Сохраните объект, чтобы вернуться к нему позже.",
+    "eyebrow": "Ваш выбор",
+    "count": "Сохранено: {count}",
+    "browse": "Смотреть объявления",
+    "remove": "Удалить из сохранённых",
+    "removeHint": "Нажмите на заполненное сердце в карточке, чтобы удалить объект из сохранённых.",
+    "emptyCopy": "Откройте каталог и нажимайте на сердце, чтобы собрать список подходящих объектов."
   },
   "compare": {
     "title": "Сравнить объекты",
@@ -514,7 +593,8 @@
     "lowerPrice": "Ниже цена",
     "lowerPricePerSquareMeter": "Ниже цена за м²",
     "largerArea": "Больше площадь",
-    "moreRooms": "Больше комнат"
+    "moreRooms": "Больше комнат",
+    "limitReached": "Одновременно можно сравнить не более двух объектов."
   },
   "create": {
     "title": "Создать объявление",
@@ -564,6 +644,32 @@
     "locationRequired": "Выберите точный адрес на карте.",
     "imagesOnly": "Можно добавить только изображения.",
     "maxPhotos": "Можно добавить максимум 10 фотографий."
+    ,"continue": "Продолжить"
+    ,"stepsLabel": "Шаги создания объявления"
+    ,"reviewCopy": "Проверьте данные перед публикацией объявления."
+    ,"publishNotice": "При публикации Rentora получит указанные выше данные. Если что-то неверно, вернитесь к нужному шагу."
+    ,"coverHint": "Первое изображение будет обложкой."
+    ,"photoLimitHint": "Можно добавить до 10 изображений."
+    ,"dailyPriceCopy": "Укажите стоимость аренды за один день."
+    ,"monthlyPriceCopy": "Укажите стоимость аренды за один месяц."
+    ,"salePriceCopy": "Укажите полную стоимость недвижимости."
+    ,"dailyPriceHint": "Сумма за один день."
+    ,"monthlyPriceHint": "Сумма за один месяц."
+    ,"salePriceHint": "Полная стоимость объекта."
+    ,"landDetailsCopy": "Укажите площадь участка и только применимые к земле параметры."
+    ,"houseDetailsCopy": "Опишите дом. Количество этажей означает этажи самого дома, а не этаж квартиры."
+    ,"commercialDetailsCopy": "Добавьте площадь и важные данные коммерческого объекта."
+    ,"houseBuildingCopy": "Для дома укажите количество этажей самого дома."
+    ,"knownBuildingCopy": "Добавьте сведения о здании, если они известны."
+    ,"houseFloorsHint": "Этажей в доме"
+    ,"locationMismatch": "Выбранный адрес и город объявления не совпадают. Выберите правильный город или другой адрес."
+    ,"editTitle": "Редактировать объявление"
+    ,"editCopy": "Поддерживайте важные данные точными и понятными."
+    ,"detailsSection": "Параметры недвижимости"
+    ,"existingPhotos": "Текущие фотографии"
+    ,"existingPhotosCopy": "Фотографии, уже опубликованные в объявлении. Замена фото недоступна в текущем сценарии редактирования."
+    ,"saveChanges": "Сохранить изменения"
+    ,"savingChanges": "Сохраняем…"
   },
   "subscription": {
     "eyebrow": "Тарифы Rentora",
@@ -584,6 +690,7 @@
     "prioritySearch": "Приоритетное размещение в поиске",
     "notIncluded": "{feature} — не включено",
     "currentPlan": "Текущий тариф",
+    "active": "Активен",
     "choosePlan": "Выбрать тариф",
     "activateTestPlan": "Активировать тестовый тариф",
     "freePlan": "Бесплатный тариф",
@@ -606,7 +713,27 @@
     "signInToChoose": "Войдите, чтобы выбрать тариф",
     "listingLimitTitle": "Достигнут лимит активных объявлений",
     "listingLimitCopy": "Вы достигли лимита активных объявлений для текущего тарифа.",
-    "listingsUsed": "Использовано активных объявлений: {used} из {max}"
+    "listingsUsed": "Использовано активных объявлений: {used} из {max}",
+    "canceled": "Отменена",
+    "boopsAvailable": "Boops доступно",
+    "advancedAnalyticsShort": "Аналитика",
+    "prioritySearchShort": "Приоритет в поиске",
+    "manageBoosts": "Управлять объявлениями и BOOST",
+    "currentUnavailable": "Данные подписки недоступны",
+    "currentUnavailableCopy": "Тарифы по-прежнему доступны. Попробуйте повторно загрузить подписку аккаунта.",
+    "guestPlanCopy": "Войдите, чтобы увидеть текущий тариф, лимит объявлений и баланс Boops.",
+    "boostEyebrow": "Продвижение объявлений",
+    "boostTitle": "BOOST и Boops",
+    "boostCopy": "Используйте один доступный Boop для продвижения подходящего опубликованного объявления в разделе «Мои объявления».",
+    "boostActive": "BOOST активен",
+    "boostValidUntil": "Активен до {date}",
+    "noActiveBoosts": "Сейчас нет продвигаемых объявлений",
+    "noActiveBoostsCopy": "Подходящие опубликованные объявления можно продвигать в разделе «Мои объявления», если доступны Boops.",
+    "compareEyebrow": "Сравнение тарифов",
+    "compareTitle": "Выберите подходящий лимит",
+    "compareCopy": "Цены и ограничения ниже получены из текущей конфигурации тарифов Rentora.",
+    "noPlans": "Нет доступных тарифов",
+    "noPlansCopy": "Rentora пока не вернула доступные тарифы."
   },
   "support": {
     "eyebrow": "Помощь Rentora",
@@ -619,6 +746,9 @@
     "myTickets": "Мои обращения",
     "ticketHistory": "История обращений",
     "ticketsCount": "Обращений: {count}",
+    "refresh": "Обновить обращения",
+    "loadingCopy": "Загружаем ваши обращения…",
+    "loadFailed": "Не удалось загрузить обращения",
     "category": "Категория",
     "chooseCategory": "Выберите категорию",
     "subject": "Тема",
@@ -807,6 +937,15 @@
     "delete": "Удалить агентство",
     "deleting": "Удаление…",
     "deleteConfirm": "Удалить профиль агентства? Ваши объявления останутся на Rentora.",
+    "confirmDeleteTitle": "Удалить профиль агентства?",
+    "confirmDeleteCopy": "Профиль агентства будет удалён безвозвратно. Существующие объявления останутся на Rentora.",
+    "confirmDeleteAction": "Удалить профиль",
+    "loadErrorTitle": "Не удалось загрузить агентство",
+    "profileDetails": "Данные агентства",
+    "verificationNoteTitle": "Верификация после отправки",
+    "verificationNoteCopy": "Указывайте точные публичные данные. Значок верификации появляется только после подтверждения агентства Rentora.",
+    "verificationUnconfirmed": "Верификация не подтверждена",
+    "verificationUnconfirmedCopy": "Профилем можно управлять, но значок верификации появится только после подтверждения.",
     "verified": "Проверено",
     "properties": "Объекты",
     "yourProperties": "Объекты агентства",
@@ -824,10 +963,96 @@
     "listedBy": "Размещено",
     "view": "Открыть агентство",
     "call": "Позвонить в агентство",
+    "emailAgency": "Написать на почту",
+    "contactAgency": "Связаться с агентством",
     "noProperties": "Пока нет объектов агентства",
     "noPublicProperties": "У этого агентства пока нет публичных объектов.",
     "discoverTitle": "Проверенные агентства",
     "discoverCopy": "Найдите профессионалов в сфере недвижимости по всей Армении.",
     "noAgencies": "Проверенных агентств пока нет"
+  },
+  "analytics": {
+    "dynamics": "Просмотры и активность",
+    "dynamicsCopy": "Просмотры, сохранения и обращения по дням.",
+    "area": "График",
+    "viewsAreaChart": "График просмотров по дням",
+    "bars": "Столбцы",
+    "periodViews": "Просмотры за период",
+    "views": "Просмотры",
+    "saved": "Сохранения",
+    "chats": "Чаты",
+    "viewsInPeriod": "Просмотры за период",
+    "favoritesAdded": "Добавили в избранное",
+    "chatsStarted": "Начали чат",
+    "funnel": "Воронка конверсии",
+    "funnelTitle": "От просмотра к диалогу",
+    "funnelCopy": "Путь от просмотра объявления до сохранения и начала чата.",
+    "propertyViews": "Просмотры объекта",
+    "fullReach": "100% охвата",
+    "baseAudience": "Базовая аудитория",
+    "savedFavorites": "Сохранили в избранное",
+    "conversionFromViews": "Конверсия из просмотров",
+    "dropoff": "Отток",
+    "directChats": "Начатые чаты",
+    "saveToChat": "Из сохранения в чат",
+    "overallDropoff": "Общий отток",
+    "marketBenchmark": "Аудитория и рынок",
+    "cityComparison": "Сравнение: {city} и Армения",
+    "outperforming": "★ Выше рынка",
+    "benchmark": "Рыночный ориентир",
+    "marketCopy": "Сравнение объявления со средними показателями в городе {city} и Армении.",
+    "favoriteConversion": "Конверсия в избранное",
+    "thisListing": "Это объявление",
+    "cityAverage": "Среднее: {city}",
+    "armeniaAverage": "Среднее по Армении",
+    "chatConversion": "Конверсия в чат",
+    "yourListing": "Ваше объявление",
+    "cityAverageShort": "{city}, среднее",
+    "armeniaAverageShort": "Армения, среднее",
+    "timingInsights": "Время активности",
+    "peakDays": "Дни максимальной активности",
+    "peakDaysCopy": "Самые активные дни по обращениям к этому объявлению.",
+    "engagementWindow": "Пик вовлечённости",
+    "peakActivity": "Пик активности: {days}",
+    "peakActivityCopy": "Пользователи в городе {city} наиболее активны: {days}.",
+    "weeklyRhythm": "Активность по дням недели",
+    "listingStatus": "Статус объявления",
+    "boosted": "BOOST активен",
+    "standard": "Обычное размещение",
+    "manageBoost": "Управление BOOST",
+    "today": "Сегодня",
+    "sevenDays": "7 дней",
+    "thirtyDays": "30 дней",
+    "allTime": "Всё время",
+    "matrix": "Матрица показателей",
+    "matrixTitle": "Подробная статистика по периодам",
+    "matrixCopy": "Сравните реальные показатели объявления за доступные периоды.",
+    "metric": "Показатель",
+    "last7": "Последние 7 дней",
+    "last30": "Последние 30 дней",
+    "allTimeOverview": "Активность за 30 дней · итог за всё время",
+    "unavailable": "Аналитика недоступна",
+    "loadError": "Не удалось загрузить аналитику этого объявления.",
+    "exportCsv": "Экспорт CSV",
+    "printPdf": "Печать / PDF",
+    "viewListing": "Открыть объявление",
+    "premium": "Аналитика объявления",
+    "views7": "Просмотры · 7 дней",
+    "views30": "Просмотры · 30 дней",
+    "totalViews": "Всего просмотров",
+    "viewsToday": "Сегодня: {count}",
+    "allTimeValue": "За всё время: {value}",
+    "favorites7": "Избранное · 7 дней",
+    "favorites30": "Избранное · 30 дней",
+    "totalFavorites": "Всего сохранений",
+    "savedToday": "Сегодня сохранено: {count}",
+    "rateValue": "Конверсия {value}",
+    "chats7": "Чаты · 7 дней",
+    "chats30": "Чаты · 30 дней",
+    "startedToday": "Сегодня начато: {count}",
+    "totalValue": "Всего: {value}",
+    "favoriteConversionValue": "Конверсия в избранное: {value}",
+    "leadEfficiency": "Эффективность обращений",
+    "days": { "Mon": "Понедельник", "Tue": "Вторник", "Wed": "Среда", "Thu": "Четверг", "Fri": "Пятница", "Sat": "Суббота", "Sun": "Воскресенье" }
   }
 }

@@ -51,7 +51,7 @@ import {
   useI18n,
 } from "@/context/i18n-context";
 
-import styles from "./property-detail.module.css";
+import styles from "./property-experience.module.css";
 
 const featureIcons:
   Partial<
@@ -651,23 +651,25 @@ export function PropertyHighlights({
       ? Number.POSITIVE_INFINITY
       : 10;
 
-  let remaining =
-    limit;
-
   const visibleGroups =
     groups
       .map(
         (
           group,
+          groupIndex,
         ) => {
+          const usedBefore = groups
+            .slice(0, groupIndex)
+            .reduce(
+              (total, item) => total + item.options.length,
+              0,
+            );
+
           const options =
             group.options.slice(
               0,
-              remaining,
+              Math.max(0, limit - usedBefore),
             );
-
-          remaining -=
-            options.length;
 
           return {
             ...group,

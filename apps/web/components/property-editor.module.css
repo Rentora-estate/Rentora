@@ -1,0 +1,405 @@
+.pageHeader {
+  max-width: 46rem;
+}
+
+.pageTitle {
+  margin: .45rem 0 0;
+  color: #2f2118;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  font-weight: 760;
+  letter-spacing: -.045em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.pageCopy {
+  max-width: 38rem;
+  margin: .8rem 0 0;
+  color: #75685e;
+  font-size: .98rem;
+  line-height: 1.65;
+}
+
+.layout {
+  --editor-espresso: #4b3628;
+  --editor-gold: #b58a5d;
+  --editor-cream: #fbf6ef;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.stepNav {
+  scrollbar-width: none;
+}
+
+.stepNav::-webkit-scrollbar {
+  display: none;
+}
+
+.actions {
+  background: rgba(255, 253, 249, .96);
+}
+
+.editShell {
+  max-width: 66rem;
+}
+
+.editForm {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.editSection {
+  min-width: 0;
+  border: 1px solid rgba(225, 212, 196, .82);
+  border-radius: 1.5rem;
+  background: rgba(255, 253, 249, .88);
+  padding: 1.35rem;
+  box-shadow: 0 14px 38px rgba(62, 43, 29, .055);
+}
+
+.editSectionHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.15rem;
+}
+
+.editSectionHeader h2 {
+  margin: 0;
+  color: #38271c;
+  font-size: 1.08rem;
+  font-weight: 760;
+  letter-spacing: -.025em;
+}
+
+.editSectionHeader p {
+  margin: .3rem 0 0;
+  color: #84766b;
+  font-size: .82rem;
+  line-height: 1.5;
+}
+
+.editGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.editGridThree {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.fullWidth {
+  grid-column: 1 / -1;
+}
+
+.existingPhotos {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: .65rem;
+}
+
+.existingPhoto {
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: .9rem;
+  background: #eee6dc;
+}
+
+.existingPhoto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.editActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .75rem;
+  border-top: 1px solid #e9ded2;
+  padding-top: 1rem;
+}
+
+@media (max-width: 767px) {
+  .pageHeader {
+    padding-inline: .15rem;
+  }
+
+  .pageTitle {
+    font-size: clamp(1.85rem, 9vw, 2.45rem);
+    line-height: 1.08;
+  }
+
+  .pageCopy {
+    margin-top: .65rem;
+    font-size: .9rem;
+    line-height: 1.55;
+  }
+
+  .layout {
+    gap: .85rem !important;
+    margin-top: 1.1rem !important;
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+    overflow-x: clip;
+  }
+
+  .layout :global(.create-property-sections) {
+    gap: .8rem;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .layout :global(.create-section),
+  .layout :global(#create-step-content),
+  .layout :global(.create-step-panel),
+  .layout :global(.create-grid),
+  .layout :global(.create-field),
+  .layout :global(.custom-select),
+  .layout :global(.field) {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .layout :global(.create-subscription-limit),
+  .layout :global(.agency-publishing-section),
+  .layout :global(.create-section) {
+    border-radius: 1.25rem;
+    padding: 1rem !important;
+  }
+
+  .layout :global(.agency-publishing-section .section-heading) {
+    margin-bottom: .8rem;
+  }
+
+  .layout :global(.agency-publishing-section .section-heading h2) {
+    font-size: 1.05rem;
+  }
+
+  .layout :global(.agency-publishing-options) {
+    grid-template-columns: 1fr;
+    gap: .55rem;
+  }
+
+  .layout :global(.agency-publishing-options button) {
+    min-height: 3.35rem;
+    padding: .75rem;
+  }
+
+  .stepNav {
+    display: flex !important;
+    grid-template-columns: none !important;
+    gap: .45rem !important;
+    margin-inline: -.15rem;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x proximity;
+    padding: .15rem .15rem .35rem;
+  }
+
+  .stepNav > button {
+    flex: 0 0 3.15rem;
+    min-height: 3rem !important;
+    align-items: center !important;
+    justify-content: center;
+    scroll-snap-align: start;
+    padding: .55rem !important;
+  }
+
+  .stepNav > button[aria-current="step"] {
+    flex-basis: min(11.5rem, 58vw);
+    justify-content: flex-start;
+  }
+
+  .stepNav > button:not([aria-current="step"]) > span:last-child {
+    display: none;
+  }
+
+  .layout :global(.section-heading) {
+    margin-bottom: 1rem;
+  }
+
+  .layout :global(.section-heading h2) {
+    margin-top: .35rem;
+    font-size: 1.22rem;
+    letter-spacing: -.025em;
+  }
+
+  .layout :global(.section-heading p:not(.eyebrow)) {
+    margin-top: .4rem;
+    font-size: .84rem;
+    line-height: 1.5;
+  }
+
+  .layout :global(.create-grid),
+  .layout :global(.create-grid.two),
+  .layout :global(.create-grid.three),
+  .layout :global(.create-grid.four),
+  .layout :global(.price-grid) {
+    grid-template-columns: 1fr;
+    gap: .9rem;
+  }
+
+  .layout :global(.create-grid.two > :last-child) {
+    grid-column: auto;
+  }
+
+  .layout :global(.field),
+  .editForm :global(.field),
+  .layout :global(.custom-select-trigger),
+  .editForm :global(.custom-select-trigger) {
+    min-height: 3rem;
+    font-size: 1rem;
+  }
+
+  .layout :global(textarea.field),
+  .editForm :global(textarea.field) {
+    min-height: 8.5rem;
+    resize: vertical;
+  }
+
+  .layout :global(.condition-cards) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .5rem;
+  }
+
+  .layout :global(.condition-card) {
+    width: 100%;
+    min-height: 2.85rem;
+    justify-content: flex-start;
+  }
+
+  .layout :global(.features-groups) {
+    gap: .8rem;
+  }
+
+  .layout :global(.feature-group) {
+    padding-top: .85rem;
+  }
+
+  .layout :global(.feature-options) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .45rem;
+  }
+
+  .layout :global(.feature-option) {
+    min-height: 2.9rem;
+    padding: .65rem;
+    overflow-wrap: anywhere;
+  }
+
+  .layout :global(.photo-dropzone) {
+    min-height: 9.25rem;
+    padding: 1.25rem 1rem;
+  }
+
+  .layout :global(.photo-preview-grid) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .55rem;
+  }
+
+  .layout :global(.photo-preview button) {
+    width: 2rem;
+    height: 2rem;
+    opacity: 1;
+  }
+
+  .layout :global(.create-summary) {
+    display: none;
+  }
+
+  .actions {
+    position: sticky;
+    z-index: 35;
+    bottom: 0;
+    min-height: 4.65rem;
+    margin: 0 !important;
+    border-top: 1px solid rgba(207, 188, 168, .82) !important;
+    padding: .7rem max(1rem, env(safe-area-inset-right)) calc(.7rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)) !important;
+    box-shadow: 0 -12px 30px rgba(49, 34, 23, .1);
+    backdrop-filter: blur(16px);
+  }
+
+  .actions > button {
+    min-height: 3rem;
+  }
+
+  .actions > button:last-child {
+    min-width: min(12rem, 58vw);
+    justify-content: center;
+  }
+
+  .editShell {
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+  }
+
+  .editForm {
+    margin-top: 1rem;
+    gap: .75rem;
+  }
+
+  .editSection {
+    border-radius: 1.2rem;
+    padding: 1rem;
+  }
+
+  .editSectionHeader {
+    margin-bottom: .9rem;
+  }
+
+  .editGrid,
+  .editGridThree {
+    grid-template-columns: 1fr;
+    gap: .9rem;
+  }
+
+  .existingPhotos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .5rem;
+  }
+
+  .editActions {
+    position: sticky;
+    z-index: 35;
+    bottom: 0;
+    justify-content: stretch;
+    border-top: 1px solid rgba(207, 188, 168, .82);
+    background: rgba(255, 253, 249, .96);
+    padding: .7rem max(1rem, env(safe-area-inset-right)) calc(.7rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+    box-shadow: 0 -12px 30px rgba(49, 34, 23, .1);
+    backdrop-filter: blur(16px);
+  }
+
+  .editActions > * {
+    min-height: 3rem;
+    flex: 1;
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+@media (max-width: 350px) {
+  .layout :global(.feature-options),
+  .layout :global(.condition-cards),
+  .layout :global(.photo-preview-grid),
+  .existingPhotos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .actions > button:last-child {
+    min-width: 0;
+  }
+}
+
+@media (min-width: 768px) {
+  .editSection {
+    padding: 1.65rem;
+  }
+}

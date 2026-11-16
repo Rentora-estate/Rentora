@@ -15,6 +15,8 @@ type RentoraAiCopy = {
   close: string;
   reset: string;
   retry: string;
+  dismiss: string;
+  noResults: string;
   guestHint: string;
   signIn: string;
   disclaimer: string;
@@ -38,6 +40,9 @@ const COPY: Record<Locale, RentoraAiCopy> = {
     close: 'Close',
     reset: 'New conversation',
     retry: 'Retry',
+    dismiss: 'Dismiss message',
+    noResults:
+      'No matching listing cards were returned. Try changing the city, budget or property details.',
     guestHint: 'Sign in to use AI property search.',
     signIn: 'Sign in',
     disclaimer: 'Rentora AI searches real listings available on Rentora.',
@@ -60,6 +65,9 @@ const COPY: Record<Locale, RentoraAiCopy> = {
     close: 'Закрыть',
     reset: 'Новый разговор',
     retry: 'Повторить',
+    dismiss: 'Закрыть сообщение',
+    noResults:
+      'Подходящие объявления не найдены. Попробуйте изменить город, бюджет или параметры недвижимости.',
     guestHint: 'Войдите, чтобы использовать AI-поиск.',
     signIn: 'Войти',
     disclaimer: 'Rentora AI ищет только реальные объявления на Rentora.',
@@ -83,6 +91,9 @@ const COPY: Record<Locale, RentoraAiCopy> = {
     close: 'Փակել',
     reset: 'Նոր զրույց',
     retry: 'Կրկին փորձել',
+    dismiss: 'Փակել հաղորդագրությունը',
+    noResults:
+      'Համապատասխան հայտարարություններ չեն գտնվել։ Փորձեք փոխել քաղաքը, բյուջեն կամ գույքի պայմանները։',
     guestHint: 'Մուտք գործեք AI որոնումն օգտագործելու համար։',
     signIn: 'Մուտք',
     disclaimer:

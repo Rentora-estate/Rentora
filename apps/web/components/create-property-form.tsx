@@ -38,6 +38,7 @@ import {
 import { LocationPicker } from "./location-picker";
 import { useI18n } from "@/context/i18n-context";
 import { useSubscription } from "@/context/subscription-context";
+import styles from "./property-editor.module.css";
 
 type CreatePropertyFormState = {
   title: string;
@@ -447,7 +448,7 @@ export function CreatePropertyForm() {
         const selectedCity = citySelectOptions.find(
           (option) => option.value === form.city,
         )?.label ?? form.city;
-        next.address = `The selected address is in ${detectedCity}, but the listing city is ${selectedCity}. Select the matching city or choose another address.`;
+        next.address = `${t("create.locationMismatch")} (${detectedCity} / ${selectedCity})`;
       }
     }
 
@@ -623,7 +624,7 @@ export function CreatePropertyForm() {
   const formattedPrice = formatPriceWithUnit(form.price, selectedCurrency, form.listing);
 
   return (
-    <form onSubmit={submit} className="create-property-layout">
+    <form onSubmit={submit} className={`${styles.layout} create-property-layout`}>
       <main className="create-property-sections min-w-0">
         {subscription && (
           <section className="create-subscription-limit" aria-live="polite">
@@ -720,8 +721,8 @@ export function CreatePropertyForm() {
             </div>
 
             <nav
-              aria-label="Listing creation steps"
-              className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6"
+              aria-label={t("create.stepsLabel")}
+              className={`${styles.stepNav} grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6`}
             >
               {steps.map((item, index) => {
                 const reached = index <= step;
@@ -802,16 +803,6 @@ export function CreatePropertyForm() {
                     />
                   </Field>
 
-                  <Field label={t("property.city")}>
-                    <CustomSelect
-                      value={form.city}
-                      onChange={(value) => update("city", value)}
-                      options={citySelectOptions}
-                      placeholder={t("create.chooseCity")}
-                      allowEmpty={false}
-                    />
-                  </Field>
-
                   <div className="sm:col-span-2">
                     <Field
                       label={t("create.description")}
@@ -840,13 +831,27 @@ export function CreatePropertyForm() {
                   title={t("create.location")}
                   description={t("create.locationCopy")}
                 />
+                <div className="mb-4 max-w-md">
+                  <Field label={t("property.city")}>
+                    <CustomSelect
+                      value={form.city}
+                      onChange={(value) => {
+                        update("city", value);
+                        setVerifiedLocationCity(null);
+                      }}
+                      options={citySelectOptions}
+                      placeholder={t("create.chooseCity")}
+                      allowEmpty={false}
+                    />
+                  </Field>
+                </div>
                 <div data-field="address">
                   {verifiedLocationCity && form.city !== verifiedLocationCity && (
                     <p
                       className="mb-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"
                       role="alert"
                     >
-                      The selected address and listing city do not match. Choose the matching city or select an address from the selected city.
+                      {t("create.locationMismatch")}
                     </p>
                   )}
                   <LocationPicker
@@ -879,11 +884,11 @@ export function CreatePropertyForm() {
                   title={t("create.price")}
                   description={
                     form.listing === "RENT_SHORT_TERM"
-                      ? "Enter the rental price for one day."
+                      ? t("create.dailyPriceCopy")
                       : form.listing === "RENT_LONG_TERM"
-                        ? "Enter the rental price for one month."
+                        ? t("create.monthlyPriceCopy")
                         : form.listing === "SALE"
-                          ? "Enter the total asking price for the property."
+                          ? t("create.salePriceCopy")
                           : t("create.priceCopy")
                   }
                 />
@@ -892,7 +897,7 @@ export function CreatePropertyForm() {
                     label={priceFieldLabel}
                     field="price"
                     error={errors.price}
-                    hint={form.listing === "RENT_SHORT_TERM" ? "The amount charged per day." : form.listing === "RENT_LONG_TERM" ? "The amount charged per month." : form.listing === "SALE" ? "The total price of the property." : undefined}
+                    hint={form.listing === "RENT_SHORT_TERM" ? t("create.dailyPriceHint") : form.listing === "RENT_LONG_TERM" ? t("create.monthlyPriceHint") : form.listing === "SALE" ? t("create.salePriceHint") : undefined}
                   >
                     <input
                       id="price"
@@ -928,11 +933,11 @@ export function CreatePropertyForm() {
                   title={t("create.mainDetails")}
                   description={
                     isLand
-                      ? "Add the plot area and only the details that apply to land."
+                      ? t("create.landDetailsCopy")
                       : isHouse
-                        ? "Describe the house itself. The floor count refers to floors in the house, not the floor of an apartment."
+                        ? t("create.houseDetailsCopy")
                         : isCommercial
-                          ? "Add the relevant area and commercial building details."
+                          ? t("create.commercialDetailsCopy")
                           : t("create.buildingCopy")
                   }
                 />
@@ -1010,8 +1015,8 @@ export function CreatePropertyForm() {
                     </h3>
                     <p className="mb-5 text-sm leading-6 text-stone-500">
                       {isHouse
-                        ? "For a house, enter the number of floors in the house itself."
-                        : "Add building information when it is known."}
+                        ? t("create.houseBuildingCopy")
+                        : t("create.knownBuildingCopy")}
                     </p>
 
                     <div className="create-grid three">
@@ -1035,7 +1040,7 @@ export function CreatePropertyForm() {
                           label={t("create.floorCount")}
                           field="totalFloors"
                           error={errors.totalFloors}
-                          hint={isHouse ? "Floors in the house" : undefined}
+                          hint={isHouse ? t("create.houseFloorsHint") : undefined}
                         >
                           <input
                             id="totalFloors"
@@ -1247,8 +1252,8 @@ export function CreatePropertyForm() {
                   </p>
                   <p className="text-xs text-stone-500">
                     {photos.length > 0
-                      ? "The first image will be used as the cover."
-                      : "You can add up to 10 images."}
+                      ? t("create.coverHint")
+                      : t("create.photoLimitHint")}
                   </p>
                 </div>
               </section>
@@ -1259,7 +1264,7 @@ export function CreatePropertyForm() {
                 <StepHeading
                   number="06"
                   title={t("create.summary")}
-                  description="Check the details before publishing your listing."
+                  description={t("create.reviewCopy")}
                 />
 
                 <div className="rounded-2xl border border-[#e7d9ca] bg-[#fcf8f2] p-5">
@@ -1342,7 +1347,7 @@ export function CreatePropertyForm() {
                 )}
 
                 <p className="mt-5 rounded-xl border border-[#e4d5c4] bg-[#f8f0e5] p-4 text-sm leading-6 text-[#72553e]">
-                  Publishing will send the information shown above to Rentora. If a field is incorrect, go back to the relevant step before publishing.
+                  {t("create.publishNotice")}
                 </p>
               </section>
             )}
@@ -1354,7 +1359,7 @@ export function CreatePropertyForm() {
             </p>
           )}
 
-          <div className="mt-7 flex items-center justify-between gap-3 border-t border-[#eadfd3] pt-5">
+          <div className={`${styles.actions} mt-7 flex items-center justify-between gap-3 border-t border-[#eadfd3] pt-5`}>
             <button
               type="button"
               disabled={step === 0 || busy}
@@ -1374,7 +1379,7 @@ export function CreatePropertyForm() {
                 disabled={busy}
                 className="btn-primary inline-flex items-center gap-2"
               >
-                Continue
+                {t("create.continue")}
                 <ArrowRight size={16} />
               </button>
             ) : (
@@ -1447,7 +1452,7 @@ export function CreatePropertyForm() {
               disabled={busy || limitBlocked}
               className="btn-primary w-full gap-2"
             >
-              Continue <ArrowRight size={17} />
+              {t("create.continue")} <ArrowRight size={17} />
             </button>
           ) : (
             <button

@@ -34,6 +34,7 @@ import { categoryLabels, cityOf, priceOf } from "./property-presentation";
 
 import { useI18n } from "@/context/i18n-context";
 import { useSubscription } from "@/context/subscription-context";
+import styles from "./stage-seven-mobile.module.css";
 
 type AnalyticsPeriodKey = "today" | "week" | "month" | "total";
 type FilterPeriodKey = "week" | "month" | "total";
@@ -68,6 +69,7 @@ function formatDate(date: Date) {
 function buildChartSeries(
   rawPoints: PropertyAnalyticsChartPoint[],
   daysCount: number,
+  locale: string,
 ): ChartItem[] {
   const map = new Map<string, PropertyAnalyticsChartPoint>();
 
@@ -76,11 +78,11 @@ function buildChartSeries(
     map.set(key, point);
   }
 
-  const weekdayFormatter = new Intl.DateTimeFormat("en-US", {
+  const weekdayFormatter = new Intl.DateTimeFormat(locale, {
     weekday: "short",
   });
 
-  const shortDateFormatter = new Intl.DateTimeFormat("en-US", {
+  const shortDateFormatter = new Intl.DateTimeFormat(locale, {
     month: "short",
     day: "numeric",
   });
@@ -96,7 +98,7 @@ function buildChartSeries(
     return {
       date: key,
       shortDate: shortDateFormatter.format(date),
-      dayOfWeek: point?.dayOfWeek || weekdayFormatter.format(date),
+      dayOfWeek: weekdayFormatter.format(date),
       views: Number(point?.views ?? 0),
       favorites: Number(point?.favorites ?? 0),
       chats: Number(point?.chats ?? 0),
@@ -220,6 +222,7 @@ function DynamicsChart({
   mode: ChartVisualMode;
   onModeChange: (mode: ChartVisualMode) => void;
 }) {
+  const { t } = useI18n();
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
   const maxViews = Math.max(...items.map((item) => item.views), 1);
@@ -265,12 +268,12 @@ function DynamicsChart({
       : items[items.length - 1];
 
   return (
-    <section className="rounded-[28px] border border-[#e3d8cc] bg-[#fffdf9] p-5 shadow-[0_18px_42px_rgba(62,43,29,.07)] sm:p-7">
+    <section className={`${styles.analyticsChart} rounded-[28px] border border-[#e3d8cc] bg-[#fffdf9] p-5 shadow-[0_18px_42px_rgba(62,43,29,.07)] sm:p-7`}>
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[.17em] text-[#b45309]">
             <TrendingUp size={14} />
-            Views &amp; Activity Dynamics
+            {t("analytics.dynamics")}
           </div>
 
           <h2 className="mt-1.5 text-2xl font-black tracking-[-.05em] text-[#2c1a11]">
@@ -278,7 +281,7 @@ function DynamicsChart({
           </h2>
 
           <p className="mt-1 text-sm text-[#8c7b6e]">
-            Daily listing views, saves, and inquiries breakdown.
+            {t("analytics.dynamicsCopy")}
           </p>
         </div>
 
@@ -295,7 +298,7 @@ function DynamicsChart({
               }`}
             >
               <LineChart size={13} />
-              Area
+              {t("analytics.area")}
             </button>
             <button
               type="button"
@@ -307,13 +310,13 @@ function DynamicsChart({
               }`}
             >
               <BarChart3 size={13} />
-              Bars
+              {t("analytics.bars")}
             </button>
           </div>
 
           <div className="rounded-2xl border border-[#eadbc9] bg-[#f9f2e8] px-4 py-2.5 text-right">
             <span className="block text-[10px] font-black uppercase tracking-[.15em] text-[#927c6b]">
-              Period Views
+              {t("analytics.periodViews")}
             </span>
             <strong className="mt-0.5 block text-xl font-black tracking-[-.05em] text-[#2c1a11]">
               {formatNumber(totalViews)}
@@ -335,15 +338,15 @@ function DynamicsChart({
           <div className="flex flex-wrap items-center gap-4">
             <span className="inline-flex items-center gap-1.5 font-extrabold text-[#2c1a11]">
               <span className="h-2.5 w-2.5 rounded-full bg-[#d97706]" />
-              Views: {activePoint.views}
+              {t("analytics.views")}: {activePoint.views}
             </span>
             <span className="inline-flex items-center gap-1.5 font-bold text-[#6e5a49]">
               <span className="h-2.5 w-2.5 rounded-full bg-[#b45309]" />
-              Saved: {activePoint.favorites}
+              {t("analytics.saved")}: {activePoint.favorites}
             </span>
             <span className="inline-flex items-center gap-1.5 font-bold text-[#6e5a49]">
               <span className="h-2.5 w-2.5 rounded-full bg-[#2c1a11]" />
-              Chats: {activePoint.chats}
+              {t("analytics.chats")}: {activePoint.chats}
             </span>
           </div>
         </div>
@@ -355,9 +358,9 @@ function DynamicsChart({
           <div className="relative w-full overflow-x-auto">
             <svg
               viewBox={`0 0 ${svgWidth} ${svgHeight}`}
-              className="h-[240px] w-full min-w-[520px] overflow-visible"
+              className="h-[240px] w-full overflow-visible"
               role="img"
-              aria-label="Views area chart"
+              aria-label={t("analytics.viewsAreaChart")}
             >
               <defs>
                 <linearGradient id="rentoraCognacFill" x1="0" y1="0" x2="0" y2="1">
@@ -544,7 +547,7 @@ function DynamicsChart({
       <div className="mt-6 grid grid-cols-3 gap-3 border-t border-[#ece2d6] pt-4 text-center sm:text-left">
         <div>
           <span className="text-[10px] font-black uppercase tracking-wider text-[#927c6b]">
-            Views in period
+            {t("analytics.viewsInPeriod")}
           </span>
           <p className="mt-0.5 text-lg font-black text-[#2c1a11]">
             {formatNumber(totalViews)}
@@ -552,7 +555,7 @@ function DynamicsChart({
         </div>
         <div>
           <span className="text-[10px] font-black uppercase tracking-wider text-[#927c6b]">
-            Favorites added
+            {t("analytics.favoritesAdded")}
           </span>
           <p className="mt-0.5 text-lg font-black text-[#b45309]">
             {formatNumber(totalFavs)}
@@ -560,7 +563,7 @@ function DynamicsChart({
         </div>
         <div>
           <span className="text-[10px] font-black uppercase tracking-wider text-[#927c6b]">
-            Chats started
+            {t("analytics.chatsStarted")}
           </span>
           <p className="mt-0.5 text-lg font-black text-[#2c1a11]">
             {formatNumber(totalChats)}
@@ -584,6 +587,7 @@ function ConversionFunnel({
   favoriteRate: number;
   chatRate: number;
 }) {
+  const { t } = useI18n();
   const favDropoff = views > 0 ? Math.max(0, 100 - favoriteRate) : 0;
   const chatFromFavRate =
     favorites > 0
@@ -596,16 +600,15 @@ function ConversionFunnel({
       <div>
         <div className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[.17em] text-[#f59e0b]">
           <Filter size={13} />
-          Conversion Funnel
+          {t("analytics.funnel")}
         </div>
 
         <h2 className="mt-2 text-2xl font-black tracking-[-.05em] text-white">
-          From View to Conversation
+          {t("analytics.funnelTitle")}
         </h2>
 
         <p className="mt-2 text-sm leading-6 text-stone-300">
-          Track how visitors move from viewing your property to saving it and
-          starting a direct chat.
+          {t("analytics.funnelCopy")}
         </p>
 
         <div className="mt-7 space-y-4">
@@ -614,7 +617,7 @@ function ConversionFunnel({
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#f3c78e]">
                 <Eye size={15} className="text-[#f59e0b]" />
-                1. Property Views
+                1. {t("analytics.propertyViews")}
               </span>
               <strong className="text-xl font-black text-white">
                 {formatNumber(views)}
@@ -627,8 +630,8 @@ function ConversionFunnel({
               />
             </div>
             <div className="mt-2 flex justify-between text-[11px] text-stone-400">
-              <span>Top of funnel (100% reach)</span>
-              <span>Base audience</span>
+              <span>{t("analytics.fullReach")}</span>
+              <span>{t("analytics.baseAudience")}</span>
             </div>
           </div>
 
@@ -637,7 +640,7 @@ function ConversionFunnel({
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#f3c78e]">
                 <Heart size={15} className="text-[#f59e0b]" />
-                2. Saved to Favorites
+                2. {t("analytics.savedFavorites")}
               </span>
               <div className="text-right">
                 <strong className="text-xl font-black text-[#fcd34d]">
@@ -657,8 +660,8 @@ function ConversionFunnel({
               />
             </div>
             <div className="mt-2 flex justify-between text-[11px] text-stone-400">
-              <span>Conversion from views: {formatPercent(favoriteRate)}</span>
-              <span>Drop-off: {formatPercent(favDropoff)}</span>
+              <span>{t("analytics.conversionFromViews")}: {formatPercent(favoriteRate)}</span>
+              <span>{t("analytics.dropoff")}: {formatPercent(favDropoff)}</span>
             </div>
           </div>
 
@@ -667,7 +670,7 @@ function ConversionFunnel({
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#fcd34d]">
                 <MessageCircle size={15} className="text-[#f59e0b]" />
-                3. Direct Chats Started
+                3. {t("analytics.directChats")}
               </span>
               <div className="text-right">
                 <strong className="text-xl font-black text-white">
@@ -687,16 +690,13 @@ function ConversionFunnel({
               />
             </div>
             <div className="mt-2 flex justify-between text-[11px] text-stone-300">
-              <span>Save-to-chat ratio: {formatPercent(chatFromFavRate)}</span>
-              <span>Overall drop-off: {formatPercent(chatDropoff)}</span>
+              <span>{t("analytics.saveToChat")}: {formatPercent(chatFromFavRate)}</span>
+              <span>{t("analytics.overallDropoff")}: {formatPercent(chatDropoff)}</span>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-xs text-stone-300">
-        💡 <strong className="text-[#fcd34d]">Tip:</strong> Listings with 5+ high-resolution photos and verified floor details convert up to <strong className="text-white">2.4× more views</strong> into direct chats.
-      </div>
     </section>
   );
 }
@@ -708,23 +708,26 @@ function AudienceInsightsSection({
   property: Property;
   analytics: PropertyAnalytics;
 }) {
+  const { t } = useI18n();
+  const insights = analytics.insights;
+
+  if (!insights) return null;
+
   const cityLabel = cityOf(property.city);
-  const peakDays = analytics.insights?.peakDays?.length
-    ? analytics.insights.peakDays
-    : ["Sat", "Sun"];
+  const peakDays = insights.peakDays;
 
   const peakDaysFull = peakDays
-    .map((d) => WEEKDAY_FULL_LABELS[d] || d)
+    .map((d) => t(`analytics.days.${d}`) || WEEKDAY_FULL_LABELS[d] || d)
     .join(" & ");
 
   const cityFavBench =
-    analytics.insights?.marketComparison.cityAvgFavoriteConversion ?? 8.4;
+    insights.marketComparison.cityAvgFavoriteConversion;
   const cityChatBench =
-    analytics.insights?.marketComparison.cityAvgChatConversion ?? 3.2;
+    insights.marketComparison.cityAvgChatConversion;
   const armeniaFavBench =
-    analytics.insights?.marketComparison.armeniaAvgFavoriteConversion ?? 9.1;
+    insights.marketComparison.armeniaAvgFavoriteConversion;
   const armeniaChatBench =
-    analytics.insights?.marketComparison.armeniaAvgChatConversion ?? 3.6;
+    insights.marketComparison.armeniaAvgChatConversion;
 
   const myFavRate = analytics.conversion.total.favorite;
   const myChatRate = analytics.conversion.total.chat;
@@ -740,10 +743,10 @@ function AudienceInsightsSection({
           <div>
             <div className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[.17em] text-[#b45309]">
               <Sparkles size={14} />
-              Audience &amp; Market Benchmark
+              {t("analytics.marketBenchmark")}
             </div>
             <h2 className="mt-1.5 text-2xl font-black tracking-[-.05em] text-[#2c1a11]">
-              {cityLabel} &amp; Armenia Comparison
+              {t("analytics.cityComparison", { city: cityLabel })}
             </h2>
           </div>
 
@@ -754,27 +757,26 @@ function AudienceInsightsSection({
                 : "bg-[#f3ece2] text-[#5a4332]"
             }`}
           >
-            {isAboveMarket ? "★ Outperforming Market" : "Market Benchmark"}
+            {isAboveMarket ? t("analytics.outperforming") : t("analytics.benchmark")}
           </span>
         </div>
 
         <p className="mt-2 text-sm text-[#8c7b6e]">
-          How your listing’s conversion compares against the average in{" "}
-          <strong>{cityLabel}</strong> and across <strong>Armenia</strong>.
+          {t("analytics.marketCopy", { city: cityLabel })}
         </p>
 
         <div className="mt-6 space-y-5">
           {/* Favorite Conversion Comparison */}
           <div className="rounded-2xl border border-[#ece2d6] bg-[#faf5ee] p-4">
             <div className="flex items-center justify-between text-xs font-extrabold text-[#2c1a11]">
-              <span>Favorite Conversion Rate</span>
+              <span>{t("analytics.favoriteConversion")}</span>
               <span className="text-[#b45309]">{formatPercent(myFavRate)}</span>
             </div>
 
             <div className="mt-3 space-y-2 text-xs">
               <div>
                 <div className="flex justify-between text-[11px] font-bold text-[#5a4332]">
-                  <span>This Listing</span>
+                  <span>{t("analytics.thisListing")}</span>
                   <span>{formatPercent(myFavRate)}</span>
                 </div>
                 <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-[#e6dacb]">
@@ -789,7 +791,7 @@ function AudienceInsightsSection({
 
               <div>
                 <div className="flex justify-between text-[11px] font-semibold text-[#8c7b6e]">
-                  <span>{cityLabel} Average</span>
+                  <span>{t("analytics.cityAverage", { city: cityLabel })}</span>
                   <span>{formatPercent(cityFavBench)}</span>
                 </div>
                 <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-[#e6dacb]">
@@ -804,7 +806,7 @@ function AudienceInsightsSection({
 
               <div>
                 <div className="flex justify-between text-[11px] font-semibold text-[#8c7b6e]">
-                  <span>Armenia Average</span>
+                  <span>{t("analytics.armeniaAverage")}</span>
                   <span>{formatPercent(armeniaFavBench)}</span>
                 </div>
                 <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-[#e6dacb]">
@@ -822,14 +824,14 @@ function AudienceInsightsSection({
           {/* Chat Inquiry Conversion Comparison */}
           <div className="rounded-2xl border border-[#ece2d6] bg-[#faf5ee] p-4">
             <div className="flex items-center justify-between text-xs font-extrabold text-[#2c1a11]">
-              <span>Chat Inquiry Conversion</span>
+              <span>{t("analytics.chatConversion")}</span>
               <span className="text-[#b45309]">{formatPercent(myChatRate)}</span>
             </div>
 
             <div className="mt-3 grid grid-cols-3 gap-3 text-center">
               <div className="rounded-xl bg-[#fffdf9] p-3 border border-[#e7ddd3]">
                 <span className="block text-[10px] font-bold uppercase text-[#8c7b6e]">
-                  Your Listing
+                  {t("analytics.yourListing")}
                 </span>
                 <strong className="mt-1 block text-lg font-black text-[#d97706]">
                   {formatPercent(myChatRate)}
@@ -837,7 +839,7 @@ function AudienceInsightsSection({
               </div>
               <div className="rounded-xl bg-[#fffdf9] p-3 border border-[#e7ddd3]">
                 <span className="block text-[10px] font-bold uppercase text-[#8c7b6e]">
-                  {cityLabel} Avg
+                  {t("analytics.cityAverageShort", { city: cityLabel })}
                 </span>
                 <strong className="mt-1 block text-lg font-black text-[#2c1a11]">
                   {formatPercent(cityChatBench)}
@@ -845,7 +847,7 @@ function AudienceInsightsSection({
               </div>
               <div className="rounded-xl bg-[#fffdf9] p-3 border border-[#e7ddd3]">
                 <span className="block text-[10px] font-bold uppercase text-[#8c7b6e]">
-                  Armenia Avg
+                  {t("analytics.armeniaAverageShort")}
                 </span>
                 <strong className="mt-1 block text-lg font-black text-[#5a4332]">
                   {formatPercent(armeniaChatBench)}
@@ -861,37 +863,33 @@ function AudienceInsightsSection({
         <div>
           <div className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[.17em] text-[#b45309]">
             <Flame size={14} />
-            Audience Timing Insights
+            {t("analytics.timingInsights")}
           </div>
 
           <h2 className="mt-1.5 text-2xl font-black tracking-[-.05em] text-[#2c1a11]">
-            Peak Activity Days
+            {t("analytics.peakDays")}
           </h2>
 
           <p className="mt-2 text-sm text-[#8c7b6e]">
-            Best days of the week based on your listing’s visitor engagement and
-            inquiries.
+            {t("analytics.peakDaysCopy")}
           </p>
 
           <div className="mt-6 rounded-2xl bg-gradient-to-r from-[#2c1a11] to-[#3d261a] p-5 text-white shadow-md">
             <span className="text-[10px] font-black uppercase tracking-[.18em] text-[#f59e0b]">
-              Highest Engagement Window
+              {t("analytics.engagementWindow")}
             </span>
             <p className="mt-2 text-2xl font-black tracking-tight text-white">
-              Peak Activity: {peakDaysFull}
+              {t("analytics.peakActivity", { days: peakDaysFull })}
             </p>
             <p className="mt-1.5 text-xs leading-5 text-stone-300">
-              Buyers and tenants in {cityLabel} are most active during{" "}
-              <strong className="text-[#fcd34d]">{peakDaysFull}</strong>.
-              Activating a Boops boost before these days maximizes top-of-search
-              visibility.
+              {t("analytics.peakActivityCopy", { city: cityLabel, days: peakDaysFull })}
             </p>
           </div>
 
           {/* 7-day heatmap pills */}
           <div className="mt-6">
             <span className="text-xs font-extrabold uppercase tracking-wider text-[#8c7b6e]">
-              Weekly Activity Rhythm
+              {t("analytics.weeklyRhythm")}
             </span>
             <div className="mt-3 grid grid-cols-7 gap-2">
               {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => {
@@ -919,12 +917,12 @@ function AudienceInsightsSection({
         </div>
 
         <div className="mt-6 flex items-center justify-between rounded-2xl border border-[#ece2d6] bg-[#faf5ee] px-4 py-3 text-xs font-semibold text-[#5a4332]">
-          <span>Listing Status: {property.boops ? "Boosted (Boops Active)" : "Standard Placement"}</span>
+          <span>{t("analytics.listingStatus")}: {property.boops ? t("analytics.boosted") : t("analytics.standard")}</span>
           <Link
             href="/my-properties"
             className="font-extrabold text-[#b45309] hover:underline"
           >
-            Manage Boost →
+            {t("analytics.manageBoost")} →
           </Link>
         </div>
       </article>
@@ -939,37 +937,37 @@ function PerformanceTable({
   analytics: PropertyAnalytics;
   activePeriod: FilterPeriodKey;
 }) {
+  const { t } = useI18n();
   const periods: Array<{
     key: AnalyticsPeriodKey;
     label: string;
   }> = [
-    { key: "today", label: "Today" },
-    { key: "week", label: "7 days" },
-    { key: "month", label: "30 days" },
-    { key: "total", label: "All time" },
+    { key: "today", label: t("analytics.today") },
+    { key: "week", label: t("analytics.sevenDays") },
+    { key: "month", label: t("analytics.thirtyDays") },
+    { key: "total", label: t("analytics.allTime") },
   ];
 
   return (
-    <section className="rounded-[28px] border border-[#e3d8cc] bg-[#fffdf9] p-5 shadow-[0_18px_42px_rgba(62,43,29,.07)] sm:p-7">
+    <section className={`${styles.analyticsTable} rounded-[28px] border border-[#e3d8cc] bg-[#fffdf9] p-5 shadow-[0_18px_42px_rgba(62,43,29,.07)] sm:p-7`}>
       <header>
         <p className="text-[11px] font-black uppercase tracking-[.17em] text-[#b45309]">
-          Performance Matrix
+          {t("analytics.matrix")}
         </p>
 
         <h2 className="mt-2 text-2xl font-black tracking-[-.05em] text-[#2c1a11]">
-          Detailed Statistics by Period
+          {t("analytics.matrixTitle")}
         </h2>
 
         <p className="mt-2 text-sm leading-6 text-[#8c7b6e]">
-          Compare listing performance across Today, 7 Days, 30 Days, and All
-          Time.
+          {t("analytics.matrixCopy")}
         </p>
       </header>
 
       <div className="mt-7 overflow-x-auto">
         <div className="min-w-[720px]">
           <div className="grid grid-cols-[1.35fr_repeat(4,1fr)] border-b border-[#e7ddd3] pb-4 text-xs font-black uppercase tracking-[.12em] text-[#927f70]">
-            <span>Metric</span>
+            <span>{t("analytics.metric")}</span>
 
             {periods.map((period) => (
               <span
@@ -984,7 +982,7 @@ function PerformanceTable({
           </div>
 
           <AnalyticsRow
-            label="Views"
+            label={t("analytics.views")}
             activeIndex={periods.findIndex((p) => p.key === activePeriod)}
             values={periods.map((period) =>
               formatNumber(analytics.views[period.key]),
@@ -992,7 +990,7 @@ function PerformanceTable({
           />
 
           <AnalyticsRow
-            label="Favorites added"
+            label={t("analytics.favoritesAdded")}
             activeIndex={periods.findIndex((p) => p.key === activePeriod)}
             values={periods.map((period) =>
               formatNumber(analytics.favorites[period.key]),
@@ -1000,7 +998,7 @@ function PerformanceTable({
           />
 
           <AnalyticsRow
-            label="Chats started"
+            label={t("analytics.chatsStarted")}
             activeIndex={periods.findIndex((p) => p.key === activePeriod)}
             values={periods.map((period) =>
               formatNumber(analytics.chats[period.key]),
@@ -1008,7 +1006,7 @@ function PerformanceTable({
           />
 
           <AnalyticsRow
-            label="Favorite conversion"
+            label={t("analytics.favoriteConversion")}
             activeIndex={periods.findIndex((p) => p.key === activePeriod)}
             values={periods.map((period) =>
               formatPercent(analytics.conversion[period.key].favorite),
@@ -1016,13 +1014,28 @@ function PerformanceTable({
           />
 
           <AnalyticsRow
-            label="Chat conversion"
+            label={t("analytics.chatConversion")}
             activeIndex={periods.findIndex((p) => p.key === activePeriod)}
             values={periods.map((period) =>
               formatPercent(analytics.conversion[period.key].chat),
             )}
           />
         </div>
+      </div>
+
+      <div className={styles.analyticsMobilePeriods}>
+        {periods.map((period) => (
+          <article key={period.key} data-active={period.key === activePeriod}>
+            <h3>{period.label}</h3>
+            <dl>
+              <div><dt>{t("analytics.views")}</dt><dd>{formatNumber(analytics.views[period.key])}</dd></div>
+              <div><dt>{t("analytics.saved")}</dt><dd>{formatNumber(analytics.favorites[period.key])}</dd></div>
+              <div><dt>{t("analytics.chats")}</dt><dd>{formatNumber(analytics.chats[period.key])}</dd></div>
+              <div><dt>{t("analytics.favoriteConversion")}</dt><dd>{formatPercent(analytics.conversion[period.key].favorite)}</dd></div>
+              <div><dt>{t("analytics.chatConversion")}</dt><dd>{formatPercent(analytics.conversion[period.key].chat)}</dd></div>
+            </dl>
+          </article>
+        ))}
       </div>
     </section>
   );
@@ -1058,7 +1071,7 @@ function AnalyticsRow({
 }
 
 export function PropertyAnalyticsView({ id }: { id: string }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { subscription } = useSubscription();
 
   const [property, setProperty] = useState<Property | null>(null);
@@ -1125,8 +1138,8 @@ export function PropertyAnalyticsView({ id }: { id: string }) {
   }, [id, subscription]);
 
   const chart7d = useMemo(
-    () => buildChartSeries(analytics?.chart ?? [], 7),
-    [analytics],
+    () => buildChartSeries(analytics?.chart ?? [], 7, locale === "am" ? "hy-AM" : locale === "ru" ? "ru-RU" : "en-US"),
+    [analytics, locale],
   );
 
   const chart30d = useMemo(
@@ -1134,8 +1147,9 @@ export function PropertyAnalyticsView({ id }: { id: string }) {
       buildChartSeries(
         analytics?.chart30d?.length ? analytics.chart30d : analytics?.chart ?? [],
         30,
+        locale === "am" ? "hy-AM" : locale === "ru" ? "ru-RU" : "en-US",
       ),
-    [analytics],
+    [analytics, locale],
   );
 
   const activeChartItems =
@@ -1143,10 +1157,10 @@ export function PropertyAnalyticsView({ id }: { id: string }) {
 
   const periodSubtitle =
     selectedPeriod === "week"
-      ? "Last 7 Days"
+      ? t("analytics.last7")
       : selectedPeriod === "month"
-        ? "Last 30 Days"
-        : "30-Day Activity Overview (All-Time Totals)";
+        ? t("analytics.last30")
+        : t("analytics.allTimeOverview");
 
   const exportCsvReport = () => {
     if (!property || !analytics) return;
@@ -1225,7 +1239,7 @@ export function PropertyAnalyticsView({ id }: { id: string }) {
 
   if (locked && property) {
     return (
-      <main className="min-h-screen bg-[#f4efe8] py-12">
+      <main className={`${styles.analyticsPage} min-h-screen bg-[#f4efe8] py-12`}>
         <div className="shell">
           <Link
             href="/my-properties"
@@ -1253,25 +1267,25 @@ export function PropertyAnalyticsView({ id }: { id: string }) {
 
   if (error || !property || !analytics) {
     return (
-      <main className="min-h-screen bg-[#f4efe8] py-12">
+      <main className={`${styles.analyticsPage} min-h-screen bg-[#f4efe8] py-12`}>
         <div className="shell">
           <Link
             href="/my-properties"
             className="inline-flex items-center gap-2 text-sm font-extrabold text-[#5a4332]"
           >
             <ArrowLeft size={16} />
-            My properties
+            {t("myListings.backToListings")}
           </Link>
 
           <section className="mx-auto mt-16 max-w-xl rounded-[28px] border border-[#e3d8cc] bg-[#fffdf9] p-8 text-center shadow-[0_18px_42px_rgba(62,43,29,.08)]">
             <BarChart3 size={34} className="mx-auto text-[#8c7767]" />
 
             <h1 className="mt-5 text-2xl font-black tracking-[-.04em] text-[#30231b]">
-              Analytics unavailable
+              {t("analytics.unavailable")}
             </h1>
 
             <p className="mt-3 text-sm leading-6 text-[#8b796d]">
-              {error || "We could not load analytics for this property."}
+              {error || t("analytics.loadError")}
             </p>
 
             <button
@@ -1279,7 +1293,7 @@ export function PropertyAnalyticsView({ id }: { id: string }) {
               onClick={() => void load()}
               className="mt-7 rounded-2xl bg-[#513d2e] px-5 py-3 text-sm font-black text-white transition hover:bg-[#34261d]"
             >
-              Try again
+              {t("common.tryAgain")}
             </button>
           </section>
         </div>
@@ -1290,26 +1304,26 @@ export function PropertyAnalyticsView({ id }: { id: string }) {
   const image = property.images?.[0]?.url;
 
   return (
-    <main className="min-h-screen bg-[#f4efe8] pb-24 pt-7 sm:pt-10">
+    <main className={`${styles.analyticsPage} min-h-screen bg-[#f4efe8] pb-24 pt-7 sm:pt-10`}>
       <div className="shell">
         {/* Top Navigation & Export Actions */}
-        <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className={`${styles.analyticsTopbar} flex flex-wrap items-center justify-between gap-4`}>
           <Link
             href="/my-properties"
             className="inline-flex items-center gap-2 text-sm font-extrabold text-[#5a4332] transition hover:text-[#2c1a11]"
           >
             <ArrowLeft size={16} />
-            My properties
+            {t("myListings.backToListings")}
           </Link>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className={`${styles.analyticsActions} flex flex-wrap items-center gap-2.5`}>
             <button
               type="button"
               onClick={exportCsvReport}
               className="inline-flex items-center gap-2 rounded-xl border border-[#d5c6b8] bg-[#fffdf9] px-3.5 py-2.5 text-xs font-extrabold text-[#2c1a11] transition hover:border-[#b45309] hover:bg-[#faf3e9]"
             >
               <Download size={14} className="text-[#d97706]" />
-              Export CSV
+              {t("analytics.exportCsv")}
             </button>
 
             <button
@@ -1318,26 +1332,26 @@ export function PropertyAnalyticsView({ id }: { id: string }) {
               className="inline-flex items-center gap-2 rounded-xl border border-[#d5c6b8] bg-[#fffdf9] px-3.5 py-2.5 text-xs font-extrabold text-[#2c1a11] transition hover:border-[#b45309] hover:bg-[#faf3e9]"
             >
               <Printer size={14} className="text-[#b45309]" />
-              Print / PDF
+              {t("analytics.printPdf")}
             </button>
 
             <Link
               href={`/properties/${property.id}`}
               className="inline-flex items-center gap-2 rounded-xl bg-[#2c1a11] px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#3f271b]"
             >
-              View listing
+              {t("analytics.viewListing")}
               <ArrowUpRight size={14} />
             </Link>
           </div>
         </div>
 
         {/* Hero Property Banner */}
-        <section className="relative mt-6 overflow-hidden rounded-[32px] bg-gradient-to-br from-[#2c1a11] via-[#382318] to-[#1f1610] text-white shadow-[0_24px_58px_rgba(44,26,17,.22)]">
+        <section className={`${styles.analyticsHero} relative mt-6 overflow-hidden rounded-[32px] bg-gradient-to-br from-[#2c1a11] via-[#382318] to-[#1f1610] text-white shadow-[0_24px_58px_rgba(44,26,17,.22)]`}>
           <div className="grid md:grid-cols-[1fr_300px]">
             <div className="relative z-10 px-6 py-8 sm:px-9 sm:py-10">
               <div className="inline-flex items-center gap-2 rounded-full border border-[#d97706]/40 bg-[#d97706]/15 px-3.5 py-1.5 text-[10px] font-black uppercase tracking-[.18em] text-[#fcd34d]">
                 <BarChart3 size={13} />
-                Premium Property Analytics
+                {t("analytics.premium")}
               </div>
 
               <h1 className="mt-4 max-w-3xl text-3xl font-black tracking-[-.05em] sm:text-5xl">
@@ -1358,9 +1372,9 @@ export function PropertyAnalyticsView({ id }: { id: string }) {
               <div className="mt-7 inline-flex flex-wrap items-center gap-1.5 rounded-2xl border border-white/15 bg-black/25 p-1.5 backdrop-blur-md">
                 {(
                   [
-                    { key: "week", label: "7 Days" },
-                    { key: "month", label: "30 Days" },
-                    { key: "total", label: "All Time" },
+                    { key: "week", label: t("analytics.sevenDays") },
+                    { key: "month", label: t("analytics.thirtyDays") },
+                    { key: "total", label: t("analytics.allTime") },
                   ] as const
                 ).map((tab) => (
                   <button
@@ -1397,65 +1411,61 @@ export function PropertyAnalyticsView({ id }: { id: string }) {
         </section>
 
         {/* 4 Key Metric Cards (Reactive to Selected Period) */}
-        <section className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <section className={`${styles.analyticsMetrics} mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4`}>
           <StatCard
             icon={Eye}
             label={
               selectedPeriod === "week"
-                ? "Views (7 Days)"
+                ? t("analytics.views7")
                 : selectedPeriod === "month"
-                  ? "Views (30 Days)"
-                  : "Total Views"
+                  ? t("analytics.views30")
+                  : t("analytics.totalViews")
             }
             value={formatNumber(analytics.views[selectedPeriod])}
-            hint={`${formatNumber(analytics.views.today)} views today`}
-            badge={`All time: ${formatNumber(analytics.views.total)}`}
+            hint={t("analytics.viewsToday", { count: formatNumber(analytics.views.today) })}
+            badge={t("analytics.allTimeValue", { value: formatNumber(analytics.views.total) })}
           />
 
           <StatCard
             icon={Heart}
             label={
               selectedPeriod === "week"
-                ? "Favorites (7 Days)"
+                ? t("analytics.favorites7")
                 : selectedPeriod === "month"
-                  ? "Favorites (30 Days)"
-                  : "Total Favorites"
+                  ? t("analytics.favorites30")
+                  : t("analytics.totalFavorites")
             }
             value={formatNumber(analytics.favorites[selectedPeriod])}
-            hint={`${formatNumber(analytics.favorites.today)} saved today`}
-            badge={`${formatPercent(
-              analytics.conversion[selectedPeriod].favorite,
-            )} rate`}
+            hint={t("analytics.savedToday", { count: formatNumber(analytics.favorites.today) })}
+            badge={t("analytics.rateValue", { value: formatPercent(analytics.conversion[selectedPeriod].favorite) })}
           />
 
           <StatCard
             icon={MessageCircle}
             label={
               selectedPeriod === "week"
-                ? "Chats (7 Days)"
+                ? t("analytics.chats7")
                 : selectedPeriod === "month"
-                  ? "Chats (30 Days)"
-                  : "Chats Started"
+                  ? t("analytics.chats30")
+                  : t("analytics.chatsStarted")
             }
             value={formatNumber(analytics.chats[selectedPeriod])}
-            hint={`${formatNumber(analytics.chats.today)} started today`}
-            badge={`Total: ${formatNumber(analytics.chats.total)}`}
+            hint={t("analytics.startedToday", { count: formatNumber(analytics.chats.today) })}
+            badge={t("analytics.totalValue", { value: formatNumber(analytics.chats.total) })}
           />
 
           <StatCard
             icon={Percent}
-            label="Chat Conversion"
+            label={t("analytics.chatConversion")}
             value={formatPercent(analytics.conversion[selectedPeriod].chat)}
-            hint={`Favorite conv: ${formatPercent(
-              analytics.conversion[selectedPeriod].favorite,
-            )}`}
-            badge="Lead Efficiency"
+            hint={t("analytics.favoriteConversionValue", { value: formatPercent(analytics.conversion[selectedPeriod].favorite) })}
+            badge={t("analytics.leadEfficiency")}
             accent
           />
         </section>
 
         {/* Main Dynamics Chart + Conversion Funnel */}
-        <div className="mt-6 grid gap-6 xl:grid-cols-[1.2fr_.8fr]">
+        <div className={`${styles.analyticsMainGrid} mt-6 grid gap-6 xl:grid-cols-[1.2fr_.8fr]`}>
           <DynamicsChart
             items={activeChartItems}
             periodLabel={periodSubtitle}

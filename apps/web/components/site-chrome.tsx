@@ -5,6 +5,7 @@ import Image from "next/image";
 import {
   Building2,
   ChevronDown,
+  ChevronRight,
   CircleHelp,
   CreditCard,
   Heart,
@@ -20,7 +21,7 @@ import {
   UserPlus,
   X,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 
 import { useAuth } from "@/context/auth-context";
@@ -38,6 +39,26 @@ const isActive = (path: string, href: string) =>
     : path === href || path.startsWith(`${href}/`);
 
 type AgencyMenuState = "checking" | "exists" | "missing" | "error";
+
+function useRouteScopedBoolean(scopeKey: string) {
+  const [state, setState] = useState({ scopeKey, value: false });
+  const value = state.scopeKey === scopeKey ? state.value : false;
+
+  const setValue = useCallback(
+    (next: boolean | ((current: boolean) => boolean)) => {
+      setState((current) => {
+        const currentValue = current.scopeKey === scopeKey ? current.value : false;
+        return {
+          scopeKey,
+          value: typeof next === "function" ? next(currentValue) : next,
+        };
+      });
+    },
+    [scopeKey],
+  );
+
+  return [value, setValue] as const;
+}
 
 function LanguageSelector({ compact = false }: { compact?: boolean }) {
   const { locale, setLocale, t } = useI18n();
@@ -186,32 +207,28 @@ export function Header() {
   const pathname = usePathname();
   const params = useSearchParams();
   const paramsKey = params.toString();
+  const navigationKey = `${pathname}?${paramsKey}`;
 
-  const [open, setOpen] = useState(false);
-  const [accountOpen, setAccountOpen] = useState(false);
-  const [authOptionsOpen, setAuthOptionsOpen] = useState(false);
+  const [open, setOpen] = useRouteScopedBoolean(navigationKey);
+  const [requestedAccountOpen, setAccountOpen] = useRouteScopedBoolean(navigationKey);
+  const [requestedAuthOptionsOpen, setAuthOptionsOpen] = useRouteScopedBoolean(navigationKey);
+  const accountOpen = requestedAccountOpen && !loading && Boolean(user);
+  const authOptionsOpen = requestedAuthOptionsOpen && !loading && !user;
 
   const accountMenuRoot = useRef<HTMLDivElement>(null);
   const authOptionsRoot = useRef<HTMLDivElement>(null);
+  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileMenuRef = useRef<HTMLElement>(null);
 
-  const [agencyState, setAgencyState] =
-    useState<AgencyMenuState>("checking");
-
-  // Close dropdowns when navigating to another page or query.
-  useEffect(() => {
-    setOpen(false);
-    setAccountOpen(false);
-    setAuthOptionsOpen(false);
-  }, [pathname, paramsKey]);
-
-  // Do not leave an account dropdown open after auth changes.
-  useEffect(() => {
-    if (loading || !user) {
-      setAccountOpen(false);
-    }
-
-    setAuthOptionsOpen(false);
-  }, [loading, user?.id]);
+  const [agencyResult, setAgencyResult] = useState<{
+    userId: number | null;
+    state: AgencyMenuState;
+  }>({ userId: null, state: "checking" });
+  const agencyState = !user
+    ? "missing"
+    : agencyResult.userId === user.id
+      ? agencyResult.state
+      : "checking";
 
   // Close desktop dropdowns on outside click or Escape.
   useEffect(() => {
@@ -280,7 +297,7 @@ export function Header() {
         closeOnEscape,
       );
     };
-  }, [accountOpen, authOptionsOpen]);
+  }, [accountOpen, authOptionsOpen, setAccountOpen, setAuthOptionsOpen]);
 
   // Lock background scrolling while the mobile navigation is open.
   useEffect(() => {
@@ -288,12 +305,81 @@ export function Header() {
       return;
     }
 
-    document.body.dataset.mobileMenuOpen = "true";
+    const body = document.body;
+    const scrollY = window.scrollY;
+    const bodyStyle = {
+      position: body.style.position,
+      top: body.style.top,
+      left: body.style.left,
+      right: body.style.right,
+      width: body.style.width,
+      overflow: body.style.overflow,
+      paddingRight: body.style.paddingRight,
+    };
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+
+    body.dataset.mobileMenuOpen = "true";
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.left = "0";
+    body.style.right = "0";
+    body.style.width = "100%";
+    body.style.overflow = "hidden";
+
+    if (scrollbarWidth > 0) {
+      body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+
+    const focusFrame = window.requestAnimationFrame(() => {
+      mobileMenuRef.current
+        ?.querySelector<HTMLElement>("a, button")
+        ?.focus();
+    });
+
+    const handleMenuKeydown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        mobileMenuButtonRef.current?.focus();
+        return;
+      }
+
+      if (event.key !== "Tab" || !mobileMenuRef.current) return;
+
+      const focusable = Array.from(
+        mobileMenuRef.current.querySelectorAll<HTMLElement>(
+          "a[href], button:not([disabled])",
+        ),
+      );
+      const first = focusable[0];
+      const last = focusable.at(-1);
+
+      if (!first || !last) return;
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleMenuKeydown);
 
     return () => {
-      delete document.body.dataset.mobileMenuOpen;
+      window.cancelAnimationFrame(focusFrame);
+      document.removeEventListener("keydown", handleMenuKeydown);
+      delete body.dataset.mobileMenuOpen;
+      body.style.position = bodyStyle.position;
+      body.style.top = bodyStyle.top;
+      body.style.left = bodyStyle.left;
+      body.style.right = bodyStyle.right;
+      body.style.width = bodyStyle.width;
+      body.style.overflow = bodyStyle.overflow;
+      body.style.paddingRight = bodyStyle.paddingRight;
+      window.scrollTo(0, scrollY);
     };
-  }, [open]);
+  }, [open, setOpen]);
 
   const agencyRefreshKey =
     pathname === "/my-agency" ||
@@ -306,21 +392,15 @@ export function Header() {
   useEffect(() => {
     let active = true;
 
-    if (!user) {
-      setAgencyState("missing");
+    if (!user) return;
 
-      return () => {
-        active = false;
-      };
-    }
-
-    setAgencyState("checking");
+    const userId = user.id;
 
     agencyApi
       .mine()
       .then(() => {
         if (active) {
-          setAgencyState("exists");
+          setAgencyResult({ userId, state: "exists" });
         }
       })
       .catch((reason) => {
@@ -333,16 +413,16 @@ export function Header() {
         ).response?.status;
 
         if (status === 404) {
-          setAgencyState("missing");
+          setAgencyResult({ userId, state: "missing" });
         } else {
-          setAgencyState("error");
+          setAgencyResult({ userId, state: "error" });
         }
       });
 
     return () => {
       active = false;
     };
-  }, [user?.id, agencyRefreshKey]);
+  }, [user, agencyRefreshKey]);
 
   const filters = queryWithSearchParams(params).toString();
 
@@ -437,8 +517,8 @@ export function Header() {
         <div className="shell flex min-h-[88px] items-center justify-between py-4">
           <Link
             href="/"
-            aria-label="Rentora home"
-            className="inline-flex shrink-0 items-center"
+            aria-label={t("navigation.homeLabel")}
+            className="site-brand-link inline-flex shrink-0 items-center"
           >
             <RentoraLogo variant="header" size="nav" />
           </Link>
@@ -486,7 +566,7 @@ export function Header() {
               <div
                 className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#eee5da] px-3"
                 role="status"
-                aria-label="Loading account"
+                aria-label={t("navigation.loadingAccount")}
               >
                 <span className="h-7 w-7 animate-pulse rounded-lg bg-stone-200" />
                 <span className="h-2 w-12 animate-pulse rounded-full bg-stone-200" />
@@ -638,18 +718,22 @@ export function Header() {
             )}
           </div>
 
-          {/* Mobile menu trigger */}
-          <button
-            type="button"
-            onClick={() => setOpen((value) => !value)}
-            className="grid h-10 w-10 place-items-center rounded-xl bg-[#f1ece4] xl:hidden"
-            aria-label={
-              open ? t("common.close") : t("navigation.explore")
-            }
-            aria-expanded={open}
-          >
-            {open ? <X size={19} /> : <Menu size={19} />}
-          </button>
+          {/* Mobile language switcher is always accessible beside navigation. */}
+          <div className="mobile-header-actions xl:hidden">
+            <LanguageSelector compact />
+            <button
+              ref={mobileMenuButtonRef}
+              type="button"
+              onClick={() => setOpen((value) => !value)}
+              className="mobile-menu-toggle"
+              aria-label={open ? t("common.close") : t("navigation.menu")}
+              aria-expanded={open}
+              aria-controls="rentora-mobile-navigation"
+              aria-haspopup="dialog"
+            >
+              {open ? <X size={21} /> : <Menu size={21} />}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -660,147 +744,181 @@ export function Header() {
           onClick={() => setOpen(false)}
         >
           <nav
+            ref={mobileMenuRef}
             className="mobile-navigation-sheet shell"
-            aria-label={t("navigation.explore")}
+            id="rentora-mobile-navigation"
+            aria-label={t("navigation.menu")}
+            aria-modal="true"
+            role="dialog"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="mobile-navigation-sheet-head">
-              <span>{t("navigation.explore")}</span>
-              <LanguageSelector compact />
+              <div>
+                <span>{t("navigation.menu")}</span>
+                <small>{t("navigation.menuCopy")}</small>
+              </div>
             </div>
 
-            {links.map((link) => {
-              const Icon = link.icon;
-
-              return (
-                <Link
-                  key={link.section}
-                  href={link.href}
-                  onClick={() => setOpen(false)}
-                  className={`nav-link mobile ${
-                    isActive(
-                      pathname,
-                      link.section === "explore"
-                        ? "/properties"
-                        : link.href,
-                    )
-                      ? "is-active"
-                      : ""
-                  }`}
-                >
-                  <Icon size={16} />
-                  {link.label}
-                </Link>
-              );
-            })}
-
             {loading ? (
-              <div
-                className="flex items-center gap-3 rounded-xl border border-[#eee5da] bg-white px-3 py-3"
-                role="status"
-                aria-label="Loading account"
-              >
-                <span className="h-8 w-8 animate-pulse rounded-lg bg-stone-200" />
-                <span className="h-2 w-14 animate-pulse rounded-full bg-stone-200" />
+              <div className="mobile-navigation-user is-loading" role="status" aria-label={t("common.loading")}>
+                <span className="mobile-navigation-avatar" />
+                <span className="mobile-navigation-user-copy">
+                  <i />
+                  <i />
+                </span>
               </div>
             ) : user ? (
-              <>
-                <Link
-                  href="/properties/create"
-                  onClick={() => setOpen(false)}
-                  className="nav-link mobile"
-                >
-                  <Plus size={16} />
-                  {t("navigation.addListing")}
-                </Link>
-
-                <Link
-                  href="/profile"
-                  onClick={() => setOpen(false)}
-                  className="nav-link mobile"
-                >
-                  <UserRound size={16} />
-                  {t("navigation.profile")}
-                </Link>
-
-                <Link
-                  href={
-                    agencyState === "missing"
-                      ? "/agency/create"
-                      : "/my-agency"
-                  }
-                  onClick={() => setOpen(false)}
-                  className="nav-link mobile"
-                  aria-current={
-                    pathname === "/my-agency" ||
-                    pathname === "/agency/create"
-                      ? "page"
-                      : undefined
-                  }
-                >
-                  <Building2 size={16} />
-                  {agencyChecking
-                    ? t("agency.myAgency")
-                    : agencyLabel}
-                </Link>
-
-                <Link
-                  href="/my-properties"
-                  onClick={() => setOpen(false)}
-                  className="nav-link mobile"
-                >
-                  <LayoutGrid size={16} />
-                  {t("navigation.myListings")}
-                </Link>
-
-                <Link
-                  href="/subscription"
-                  onClick={() => setOpen(false)}
-                  className="nav-link mobile"
-                >
-                  <CreditCard size={16} />
-                  {t("subscription.managePlan")}
-                </Link>
-
-                <Link
-                  href="/support"
-                  onClick={() => setOpen(false)}
-                  className="nav-link mobile"
-                >
-                  <CircleHelp size={16} />
-                  {t("navigation.support")}
-                </Link>
-
-                <button
-                  type="button"
-                  className="nav-link mobile text-rose-700"
-                  onClick={handleSignOut}
-                >
-                  <LogOut size={16} />
-                  {t("navigation.logOut")}
-                </button>
-              </>
+              <Link href="/profile" onClick={() => setOpen(false)} className="mobile-navigation-user">
+                <span className="mobile-navigation-avatar">
+                  {user.image?.url ? (
+                    <Image src={user.image.url} alt="" width={52} height={52} unoptimized />
+                  ) : (
+                    (user.name || t("navigation.profile")).slice(0, 1).toUpperCase()
+                  )}
+                </span>
+                <span className="mobile-navigation-user-copy">
+                  <strong>{user.name || t("navigation.profile")}</strong>
+                  <small>{t("navigation.viewProfile")}</small>
+                </span>
+                <ChevronRight size={18} aria-hidden="true" />
+              </Link>
             ) : (
-              <>
-                <Link
-                  href="/login"
-                  onClick={handleAuthNavigation}
-                  className="nav-link mobile"
-                >
-                  <LogIn size={16} />
-                  {t("auth.signIn")}
-                </Link>
-
-                <Link
-                  href="/register"
-                  onClick={handleAuthNavigation}
-                  className="nav-link mobile"
-                >
-                  <UserPlus size={16} />
-                  {t("navigation.createAccount")}
-                </Link>
-              </>
+              <div className="mobile-navigation-guest">
+                <span><UserRound size={20} /></span>
+                <div>
+                  <strong>{t("navigation.guestTitle")}</strong>
+                  <small>{t("navigation.guestCopy")}</small>
+                </div>
+              </div>
             )}
+
+            <div className="mobile-navigation-groups">
+              <section className="mobile-navigation-group" aria-labelledby="mobile-discover-title">
+                <p id="mobile-discover-title">{t("navigation.discover")}</p>
+                <div className="mobile-navigation-list">
+                  {links
+                    .filter((link) => link.section !== "messages" && (user || link.section !== "saved"))
+                    .map((link) => {
+                      const Icon = link.icon;
+                      const activeHref = link.section === "explore"
+                        ? "/properties"
+                        : link.section === "map"
+                          ? "/map"
+                          : link.href;
+
+                      return (
+                        <Link
+                          key={link.section}
+                          href={link.href}
+                          onClick={() => setOpen(false)}
+                          className={`mobile-navigation-link ${isActive(pathname, activeHref) ? "is-active" : ""}`}
+                          aria-current={isActive(pathname, activeHref) ? "page" : undefined}
+                        >
+                          <span className="mobile-navigation-link-icon"><Icon size={18} /></span>
+                          <span>{link.label}</span>
+                          <ChevronRight size={15} className="mobile-navigation-link-arrow" aria-hidden="true" />
+                        </Link>
+                      );
+                    })}
+                </div>
+              </section>
+
+              {user ? (
+                <>
+                  <section className="mobile-navigation-group" aria-labelledby="mobile-activity-title">
+                    <p id="mobile-activity-title">{t("navigation.activity")}</p>
+                    <div className="mobile-navigation-list">
+                      <Link
+                        href="/messages"
+                        onClick={() => setOpen(false)}
+                        className={`mobile-navigation-link ${isActive(pathname, "/messages") ? "is-active" : ""}`}
+                        aria-current={isActive(pathname, "/messages") ? "page" : undefined}
+                      >
+                        <span className="mobile-navigation-link-icon"><MessageCircle size={18} /></span>
+                        <span>{t("navigation.messages")}</span>
+                        <ChevronRight size={15} className="mobile-navigation-link-arrow" aria-hidden="true" />
+                      </Link>
+                      <Link
+                        href="/my-properties"
+                        onClick={() => setOpen(false)}
+                        className={`mobile-navigation-link ${isActive(pathname, "/my-properties") ? "is-active" : ""}`}
+                        aria-current={isActive(pathname, "/my-properties") ? "page" : undefined}
+                      >
+                        <span className="mobile-navigation-link-icon"><LayoutGrid size={18} /></span>
+                        <span>{t("navigation.myListings")}</span>
+                        <ChevronRight size={15} className="mobile-navigation-link-arrow" aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </section>
+
+                  <section className="mobile-navigation-group" aria-labelledby="mobile-manage-title">
+                    <p id="mobile-manage-title">{t("navigation.manage")}</p>
+                    <div className="mobile-navigation-list">
+                      <Link href="/properties/create" onClick={() => setOpen(false)} className="mobile-navigation-primary">
+                        <span><Plus size={18} /></span>
+                        <strong>{t("navigation.addListing")}</strong>
+                        <ChevronRight size={16} aria-hidden="true" />
+                      </Link>
+                      <Link
+                        href={agencyState === "missing" ? "/agency/create" : "/my-agency"}
+                        onClick={() => setOpen(false)}
+                        className={`mobile-navigation-link ${pathname === "/my-agency" || pathname === "/agency/create" ? "is-active" : ""}`}
+                        aria-current={pathname === "/my-agency" || pathname === "/agency/create" ? "page" : undefined}
+                      >
+                        <span className="mobile-navigation-link-icon"><Building2 size={18} /></span>
+                        <span>{agencyChecking ? t("agency.myAgency") : agencyLabel}</span>
+                        <ChevronRight size={15} className="mobile-navigation-link-arrow" aria-hidden="true" />
+                      </Link>
+                      <Link
+                        href="/subscription"
+                        onClick={() => setOpen(false)}
+                        className={`mobile-navigation-link ${isActive(pathname, "/subscription") ? "is-active" : ""}`}
+                        aria-current={isActive(pathname, "/subscription") ? "page" : undefined}
+                      >
+                        <span className="mobile-navigation-link-icon"><CreditCard size={18} /></span>
+                        <span>{t("subscription.managePlan")}</span>
+                        <ChevronRight size={15} className="mobile-navigation-link-arrow" aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </section>
+
+                  <section className="mobile-navigation-group" aria-labelledby="mobile-account-title">
+                    <p id="mobile-account-title">{t("navigation.account")}</p>
+                    <div className="mobile-navigation-list">
+                      <Link href="/profile" onClick={() => setOpen(false)} className={`mobile-navigation-link ${isActive(pathname, "/profile") ? "is-active" : ""}`}>
+                        <span className="mobile-navigation-link-icon"><UserRound size={18} /></span>
+                        <span>{t("navigation.profile")}</span>
+                        <ChevronRight size={15} className="mobile-navigation-link-arrow" aria-hidden="true" />
+                      </Link>
+                      <Link href="/support" onClick={() => setOpen(false)} className={`mobile-navigation-link ${isActive(pathname, "/support") ? "is-active" : ""}`}>
+                        <span className="mobile-navigation-link-icon"><CircleHelp size={18} /></span>
+                        <span>{t("navigation.support")}</span>
+                        <ChevronRight size={15} className="mobile-navigation-link-arrow" aria-hidden="true" />
+                      </Link>
+                      <button type="button" className="mobile-navigation-link mobile-navigation-logout" onClick={handleSignOut}>
+                        <span className="mobile-navigation-link-icon"><LogOut size={18} /></span>
+                        <span>{t("navigation.logOut")}</span>
+                      </button>
+                    </div>
+                  </section>
+                </>
+              ) : (
+                <section className="mobile-navigation-group mobile-navigation-auth" aria-labelledby="mobile-account-title">
+                  <p id="mobile-account-title">{t("navigation.account")}</p>
+                  <div>
+                    <Link href="/login" onClick={handleAuthNavigation} className="mobile-navigation-primary">
+                      <span><LogIn size={18} /></span>
+                      <strong>{t("auth.signIn")}</strong>
+                      <ChevronRight size={16} aria-hidden="true" />
+                    </Link>
+                    <Link href="/register" onClick={handleAuthNavigation} className="mobile-navigation-register">
+                      <UserPlus size={17} />
+                      {t("navigation.createAccount")}
+                    </Link>
+                  </div>
+                </section>
+              )}
+            </div>
           </nav>
         </div>
       )}
@@ -814,7 +932,11 @@ export function Footer() {
   return (
     <footer className="mt-auto border-t border-[#e7dfd4] bg-[#fbf9f5]">
       <div className="shell flex flex-col gap-5 py-12 text-sm text-stone-500 md:flex-row md:items-center md:justify-between">
-        <Link href="/" aria-label="Rentora home">
+        <Link
+          href="/"
+          aria-label={t("navigation.homeLabel")}
+          className="site-brand-link"
+        >
           <RentoraLogo size="footer" />
         </Link>
 

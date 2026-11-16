@@ -3,8 +3,9 @@
 import { ChevronLeft, ChevronRight, Images, Maximize2, X } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useI18n } from "@/context/i18n-context";
 import type { PropertyImage } from "@/types/models";
-import styles from "./property-detail.module.css";
+import styles from "./property-experience.module.css";
 
 export function PropertyGallery({
   title,
@@ -13,9 +14,13 @@ export function PropertyGallery({
   title: string;
   images: PropertyImage[];
 }) {
+  const { t } = useI18n();
   const [active, setActive] = useState(0);
   const [allPhotosOpen, setAllPhotosOpen] = useState(false);
-  const touchStart = useRef<number | null>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const lightboxRef = useRef<HTMLElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
   const total = images.length;
   const activeIndex = Math.min(active, Math.max(total - 1, 0));
 
@@ -32,25 +37,49 @@ export function PropertyGallery({
   }, [total]);
 
   const openAt = (index: number) => {
+    returnFocusRef.current = document.activeElement as HTMLElement | null;
     setActive(index);
     setAllPhotosOpen(true);
   };
+
+  const closeLightbox = useCallback(() => {
+    setAllPhotosOpen(false);
+    window.requestAnimationFrame(() => returnFocusRef.current?.focus());
+  }, []);
 
   useEffect(() => {
     if (!allPhotosOpen) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
     const handleKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setAllPhotosOpen(false);
+      if (event.key === "Escape") closeLightbox();
       if (event.key === "ArrowLeft") previous();
       if (event.key === "ArrowRight") next();
+      if (event.key !== "Tab" || !lightboxRef.current) return;
+
+      const controls = Array.from(
+        lightboxRef.current.querySelectorAll<HTMLElement>(
+          "button:not([disabled]), a[href]",
+        ),
+      );
+      const first = controls[0];
+      const last = controls.at(-1);
+      if (!first || !last) return;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener("keydown", handleKey);
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKey);
     };
-  }, [allPhotosOpen, next, previous]);
+  }, [allPhotosOpen, closeLightbox, next, previous]);
 
   if (!total) {
     return (
@@ -58,7 +87,7 @@ export function PropertyGallery({
         <span>
           <Images size={26} />
         </span>
-        <p>Photos will appear here soon.</p>
+        <p>{t("property.photosSoon")}</p>
       </div>
     );
   }
@@ -66,39 +95,47 @@ export function PropertyGallery({
   const current = images[activeIndex];
   const swipe = (event: React.TouchEvent) => {
     if (touchStart.current === null) return;
-    const offset = event.changedTouches[0].clientX - touchStart.current;
-    if (Math.abs(offset) > 36) {
-      offset > 0 ? previous() : next();
+    const touch = event.changedTouches[0];
+    const offsetX = touch.clientX - touchStart.current.x;
+    const offsetY = touch.clientY - touchStart.current.y;
+    if (Math.abs(offsetX) > 42 && Math.abs(offsetX) > Math.abs(offsetY) * 1.15) {
+      if (offsetX > 0) previous();
+      else next();
     }
     touchStart.current = null;
   };
 
   return (
     <>
-      <section className={styles.gallery} aria-label={`${title} photos`}>
+      <section className={styles.gallery} aria-label={t("property.photosLabel", { title })}>
         <div
           className={styles.gallerySlider}
           onTouchStart={(event) => {
-            touchStart.current = event.touches[0].clientX;
+            touchStart.current = {
+              x: event.touches[0].clientX,
+              y: event.touches[0].clientY,
+            };
           }}
           onTouchEnd={swipe}
+          onTouchCancel={() => {
+            touchStart.current = null;
+          }}
         >
           <button
             type="button"
             className={styles.galleryPhotoButton}
             onClick={() => openAt(activeIndex)}
-            aria-label={`Open photo ${activeIndex + 1} of ${total}`}
+            aria-label={t("property.openPhoto", { current: activeIndex + 1, total })}
           >
-            <Image
+            <GalleryImage
               key={current.id}
-              src={current.url}
-              alt={`${title} — photo ${activeIndex + 1}`}
-              width={1600}
-              height={1000}
+              image={current}
+              alt={t("property.photoAlt", {
+                title,
+                current: activeIndex + 1,
+              })}
               sizes="(max-width: 768px) 100vw, 1400px"
-              quality={95}
               priority
-              unoptimized
               className={styles.gallerySlide}
             />
             <span className={styles.galleryShade} aria-hidden="true" />
@@ -110,7 +147,7 @@ export function PropertyGallery({
                 type="button"
                 onClick={previous}
                 className={`${styles.galleryControl} ${styles.galleryControlLeft}`}
-                aria-label="Previous photo"
+                aria-label={t("property.previousPhoto")}
               >
                 <ChevronLeft size={21} />
               </button>
@@ -118,7 +155,7 @@ export function PropertyGallery({
                 type="button"
                 onClick={next}
                 className={`${styles.galleryControl} ${styles.galleryControlRight}`}
-                aria-label="Next photo"
+                aria-label={t("property.nextPhoto")}
               >
                 <ChevronRight size={21} />
               </button>
@@ -132,15 +169,18 @@ export function PropertyGallery({
           <button
             type="button"
             className={styles.galleryViewAll}
-            onClick={() => setAllPhotosOpen(true)}
+            onClick={() => openAt(activeIndex)}
           >
             <Maximize2 size={15} />
-            View all photos
+            {t("property.viewAllPhotos")}
           </button>
         </div>
 
         {total > 1 && (
-          <div className={styles.galleryThumbsBar} aria-label="Photo thumbnails">
+          <div
+            className={styles.galleryThumbsBar}
+            aria-label={t("property.photoThumbnails")}
+          >
             {images.map((image, index) => (
               <button
                 type="button"
@@ -149,16 +189,13 @@ export function PropertyGallery({
                   index === activeIndex ? styles.galleryThumbItemActive : ""
                 }`}
                 onClick={() => setActive(index)}
-                aria-label={`Select photo ${index + 1}`}
+                  aria-label={t("property.selectPhoto", { current: index + 1 })}
                 aria-current={index === activeIndex ? "true" : undefined}
               >
-                <Image
-                  src={image.url}
+                <GalleryImage
+                  image={image}
                   alt=""
-                  width={160}
-                  height={108}
                   sizes="144px"
-                  unoptimized
                 />
               </button>
             ))}
@@ -170,13 +207,14 @@ export function PropertyGallery({
         <div
           className={styles.lightbox}
           role="presentation"
-          onMouseDown={() => setAllPhotosOpen(false)}
+          onMouseDown={closeLightbox}
         >
           <section
+            ref={lightboxRef}
             className={styles.lightboxPanel}
             role="dialog"
             aria-modal="true"
-            aria-label={`All photos for ${title}`}
+            aria-label={t("property.allPhotosFor", { title })}
             onMouseDown={(event) => event.stopPropagation()}
           >
             <header className={styles.lightboxHeader}>
@@ -187,10 +225,11 @@ export function PropertyGallery({
                 </span>
               </div>
               <button
+                ref={closeButtonRef}
                 type="button"
                 className={styles.lightboxClose}
-                onClick={() => setAllPhotosOpen(false)}
-                aria-label="Close photos"
+                onClick={closeLightbox}
+                aria-label={t("property.closePhotos")}
               >
                 <X size={19} />
               </button>
@@ -198,30 +237,35 @@ export function PropertyGallery({
             <div
               className={styles.lightboxBody}
               onTouchStart={(event) => {
-                touchStart.current = event.touches[0].clientX;
+                touchStart.current = {
+                  x: event.touches[0].clientX,
+                  y: event.touches[0].clientY,
+                };
               }}
               onTouchEnd={swipe}
+              onTouchCancel={() => {
+                touchStart.current = null;
+              }}
             >
               {total > 1 && (
                 <button
                   type="button"
                   className={`${styles.lightboxNav} ${styles.lightboxPrev}`}
                   onClick={previous}
-                  aria-label="Previous photo"
+                  aria-label={t("property.previousPhoto")}
                 >
                   <ChevronLeft size={25} />
                 </button>
               )}
               <div className={styles.lightboxImageWrap}>
-                <Image
+                <GalleryImage
                   key={current.id}
-                  src={current.url}
-                  alt={`${title} — photo ${activeIndex + 1}`}
-                  width={1800}
-                  height={1200}
+                  image={current}
+                  alt={t("property.photoAlt", {
+                    title,
+                    current: activeIndex + 1,
+                  })}
                   sizes="100vw"
-                  quality={95}
-                  unoptimized
                   className={styles.lightboxImage}
                 />
               </div>
@@ -230,7 +274,7 @@ export function PropertyGallery({
                   type="button"
                   className={`${styles.lightboxNav} ${styles.lightboxNext}`}
                   onClick={next}
-                  aria-label="Next photo"
+                  aria-label={t("property.nextPhoto")}
                 >
                   <ChevronRight size={25} />
                 </button>
@@ -246,15 +290,12 @@ export function PropertyGallery({
                       index === activeIndex ? styles.lightboxThumbActive : ""
                     }`}
                     onClick={() => setActive(index)}
-                    aria-label={`Show photo ${index + 1}`}
+                    aria-label={t("property.selectPhoto", { current: index + 1 })}
                   >
-                    <Image
-                      src={image.url}
+                    <GalleryImage
+                      image={image}
                       alt=""
-                      width={144}
-                      height={102}
                       sizes="144px"
-                      unoptimized
                     />
                   </button>
                 ))}
@@ -264,5 +305,45 @@ export function PropertyGallery({
         </div>
       )}
     </>
+  );
+}
+
+function GalleryImage({
+  image,
+  alt,
+  sizes,
+  className,
+  priority = false,
+}: {
+  image: PropertyImage;
+  alt: string;
+  sizes: string;
+  className?: string;
+  priority?: boolean;
+}) {
+  const [failed, setFailed] = useState(!image.url);
+
+  if (failed) {
+    return (
+      <span className={`${styles.galleryImageFallback} ${className || ""}`} aria-hidden="true">
+        <Images size={28} />
+      </span>
+    );
+  }
+
+  return (
+    <Image
+      src={image.url}
+      alt={alt}
+      width={1800}
+      height={1200}
+      sizes={sizes}
+      quality={95}
+      priority={priority}
+      unoptimized
+      draggable={false}
+      className={className}
+      onError={() => setFailed(true)}
+    />
   );
 }

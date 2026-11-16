@@ -22,6 +22,7 @@ import { ChatRoom } from './chat-room';
 import { Message } from './message';
 import { UserSubscription } from './subscription-plan';
 import { Agency } from './agency';
+import { OAuthAccount } from './oauth-accaunt';
 
 @Entity('users')
 export class User extends Base {
@@ -45,8 +46,14 @@ export class User extends Base {
   })
   gmailStatus: EmailStatusEnum;
 
-  @Column({ select: false })
-  password: string;
+
+  @Column({
+    type: 'varchar',
+    nullable: true,
+    select: false,
+  })
+  password: string | null;
+
 
   @Column({
     type: 'enum',
@@ -115,4 +122,7 @@ export class User extends Base {
 
   @OneToMany(() => Agency, (agency) => agency.owner, { onDelete: 'CASCADE' })
   agency: Agency;
+
+  @OneToMany(() => OAuthAccount, (account) => account.user)
+  oauthAccounts: OAuthAccount[];
 }
