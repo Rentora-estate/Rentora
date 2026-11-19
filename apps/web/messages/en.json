@@ -52,6 +52,7 @@
     "armenian": "Հայերեն"
   },
   "navigation": {
+    "trust": "Rules & Privacy",
     "explore": "Explore",
     "map": "Map",
     "saved": "Saved",
@@ -77,6 +78,18 @@
     "guestCopy": "Sign in to save homes and manage listings.",
     "homeLabel": "Rentora home",
     "loadingAccount": "Loading account"
+  },
+  "footer": {
+    "navigationLabel": "Footer navigation",
+    "discover": "Discover",
+    "decide": "Decide",
+    "owners": "Owners",
+    "exploreHomes": "Explore homes",
+    "agencies": "Agencies",
+    "compare": "Compare",
+    "plans": "Plans",
+    "rights": "All rights reserved.",
+    "armenia": "Built for finding homes across Armenia."
   },
   "home": {
     "eyebrow": "A better way to rent",

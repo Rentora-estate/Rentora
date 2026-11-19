@@ -1,11 +1,24 @@
-import { IsNotEmpty, IsString } from 'class-validator';
+
+import {
+  IsEmail,
+  IsNotEmpty,
+  IsString,
+  Matches,
+  MinLength,
+} from 'class-validator';
 
 export class ChangedPassword {
+  @IsEmail()
+  gmail: string;
+
   @IsString()
   @IsNotEmpty()
+  @MinLength(8)
   newPassword: string;
 
-  @IsNotEmpty()
   @IsString()
+  @Matches(/^\d{7}$/, {
+    message: 'Invalid verification code',
+  })
   code: string;
 }

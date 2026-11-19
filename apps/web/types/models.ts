@@ -415,11 +415,18 @@ export interface AiChatRequest {
   previousResponseId?: string;
 }
 
+export interface AiQuota {
+  limit: number;
+  remaining: number;
+  resetAt: string;
+}
+
 export interface AiChatResponse {
   message: string;
   properties: AiPropertyResult[];
   total?: number;
   responseId?: string;
+  quota?: AiQuota;
 }
 
 export type AiConversationRole = 'user' | 'assistant';

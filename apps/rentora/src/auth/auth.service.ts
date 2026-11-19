@@ -29,7 +29,11 @@ import { forgetPasswordDto } from './dto/forget.dto';
 import { ChangedPassword } from './dto/acceptchangePassword.dto';
 import { sendVerifyCodeDto } from './dto/sendverifyCode.dto';
 import { I18nService, I18nContext } from 'nestjs-i18n';
-import { randomUUID } from 'crypto';
+import {
+  createHmac,
+  randomInt,
+  randomUUID,
+} from 'node:crypto';
 import { RedisService } from '@app/common-rentora/redis/redis.service';
 import { JwtPayload, VerifiedGoogleProfile } from '@app/common-rentora/interfaces';
 import { GoogleRegistrationService } from './google-registration.service';
@@ -63,13 +67,47 @@ export class AuthService {
     this.jwtconfig = this.configService.get('JWTCONFIG') as IJwtconfig;
   }
 
+
+  private resetEmailKey(gmail: string): string {
+    const email = gmail.trim().toLowerCase();
+
+    return createHmac(
+      'sha256',
+      this.jwtconfig.JWT_SECRET1,
+    )
+      .update(`password-reset-email:${email}`)
+      .digest('hex');
+  }
+
+  private resetCodeHash(
+    gmail: string,
+    code: string,
+  ): string {
+    const email = gmail.trim().toLowerCase();
+
+    return createHmac(
+      'sha256',
+      this.jwtconfig.JWT_SECRET1,
+    )
+      .update(`password-reset-code:${email}:${code}`)
+      .digest('hex');
+  }
+
+
+
   private async generateToken(user: User) {
+    const sessionVersion =
+      await this.redisservice.get(
+        `auth:session-version:${user.id}`,
+      );
+
     const token = await this.jwtservice.signAsync(
       {
         sub: user.id,
         gmail: user.gmail,
         role: user.userRole,
         jti: randomUUID(),
+        sv: sessionVersion ?? undefined,
       },
       {
         secret: this.jwtconfig.JWT_SECRET1,
@@ -80,6 +118,7 @@ export class AuthService {
       accessToken: token,
     };
   }
+
 
   private t(key: string, args?: Record<string, any>): string {
     return this.i18n.t(key, {
@@ -347,80 +386,193 @@ export class AuthService {
   }
 
   async forgetPassword(dto: forgetPasswordDto) {
-    const user = await this.userRepo.findOne({ where: { gmail: dto.gmail } });
+    const gmail = dto.gmail.trim().toLowerCase();
+    const emailKey = this.resetEmailKey(gmail);
 
-    if (!user) {
-      throw new BadRequestException(this.t('auth.USER_NOT_FOUND'));
+    const genericResponse = {
+      message:
+        'If the account is eligible, a reset code will be sent.',
+    };
+
+    // Maximum 3 reset requests per email per hour.
+    const rate = await this.redisservice.incrementWithExpiry(
+      `auth:reset:requests:${emailKey}`,
+      3600,
+    );
+
+    if (rate.count > 3) {
+      return genericResponse;
     }
 
-    if (user.gmailStatus === EmailStatusEnum.NOT_VERIFIED) {
-      throw new BadRequestException(this.t('auth.VERIFY_EMAIL_FIRST'));
+    const user = await this.userRepo.findOne({
+      where: { gmail },
+    });
+
+    // Do not reveal whether the account exists.
+    if (
+      !user ||
+      user.gmailStatus !== EmailStatusEnum.VERIFIED
+    ) {
+      return genericResponse;
     }
 
-    await this.secretCodeRepo.delete({
-      user: {
-        id: user.id,
-      },
-    });
+    const code = randomInt(
+      1_000_000,
+      10_000_000,
+    ).toString();
 
-    const generated = this.secretCodeRepo.create({
-      code: randomCode().toString(),
-      user,
-      createdAt: new Date(Date.now() + 10 * 60 * 1000),
-    });
+    const challengeKey =
+      `auth:reset:challenge:${emailKey}`;
 
-    if (user.gmail) {
-      void this.senderservice.sendEmail({
+    const codeHash = this.resetCodeHash(
+      gmail,
+      code,
+    );
+
+    // Store only the code hash for 10 minutes.
+    await this.redisservice.set(
+      challengeKey,
+      codeHash,
+      600,
+    );
+
+    try {
+      const sent = await this.senderservice.sendEmail({
         to: user.gmail,
-        from: process.env.SMTP_FROM || 'no-reply@rentora.am',
+        from:
+          process.env.SMTP_FROM ||
+          'no-reply@rentora.am',
         subject: 'Password Reset Code — Rentora',
         template: 'forget-password',
         context: {
           name: user.name || user.gmail || 'USER',
-          code: generated.code,
+          code,
           year: new Date().getFullYear(),
         },
       });
-      await this.secretCodeRepo.save(generated);
+
+      if (sent === false) {
+        // Do not leave an unusable challenge active.
+        await this.redisservice.delete(challengeKey);
+      }
+    } catch {
+      await this.redisservice.delete(challengeKey);
     }
 
-    return { message: this.t('auth.SECRET_CODE_SENT', { email: user.gmail }) };
+    return genericResponse;
   }
+
+
 
   async acceptChangePassword(dto: ChangedPassword) {
-    const secret = await this.secretCodeRepo.findOne({
-      where: { code: dto.code },
-      relations: { user: true },
+    const gmail = dto.gmail.trim().toLowerCase();
+
+    const emailKey = this.resetEmailKey(gmail);
+
+    const challengeKey =
+      `auth:reset:challenge:${emailKey}`;
+
+    const attemptsKey =
+      `auth:reset:attempts:${emailKey}`;
+
+    const expectedHash = this.resetCodeHash(
+      gmail,
+      dto.code,
+    );
+
+    const result =
+      await this.redisservice.consumePasswordResetCode(
+        challengeKey,
+        attemptsKey,
+        expectedHash,
+      );
+
+    if (result === 'blocked') {
+      throw new BadRequestException(
+        'Too many attempts. Please try again later.',
+      );
+    }
+
+    if (result !== 'valid') {
+      throw new BadRequestException(
+        this.t('auth.INVALID_CODE'),
+      );
+    }
+
+    const user = await this.userRepo.findOne({
+      where: { gmail },
     });
 
-    if (!secret || !secret.user) {
-      throw new BadRequestException(this.t('auth.INVALID_CODE'));
+    if (
+      !user ||
+      user.gmailStatus !== EmailStatusEnum.VERIFIED
+    ) {
+      throw new BadRequestException(
+        this.t('auth.INVALID_CODE'),
+      );
     }
 
-    const user = secret.user;
+    const hashPassword = await bcrypt.hash(
+      dto.newPassword,
+      10,
+    );
 
-    const hashPassword = await bcrypt.hash(dto.newPassword, 10);
+    // Revoke old HTTP JWTs before changing the password.
+    // If the database save fails, the user might need to
+    // sign in again, but old tokens remain invalid.
+    await this.redisservice.rotateUserSessionVersion(
+      user.id,
+      randomUUID(),
+    );
+
     user.password = hashPassword;
-
     await this.userRepo.save(user);
 
-    await this.secretCodeRepo.remove(secret);
+    // Password successfully changed.
+// Disconnect all existing WebSocket sessions.
+try {
+  await this.redisservice.publishAuthEvent({
+    type: 'revoke-all',
+    userId: user.id,
+  });
+} catch (error) {
+  // Session version has already been rotated.
+  // Old tokens will fail subsequent HTTP/WS checks.
+  console.error(
+    'Failed to publish session revocation:',
+    error,
+  );
+}
+
+    // The previous SQL secret-code record, if any,
+    // is not used for password reset anymore.
+    // Email verification continues using SecretCode.
 
     if (user.gmail) {
-      void this.senderservice.sendEmail({
-        to: user.gmail,
-        from: process.env.SMTP_FROM || 'no-reply@rentora.am',
-        subject: 'Password Changed — Rentora',
-        template: 'new-password',
-        context: {
-          name: user.name || user.gmail,
-          year: new Date().getFullYear(),
-        },
-      });
-
-      return { message: this.t('auth.PASSWORD_CHANGED') };
+      void this.senderservice
+        .sendEmail({
+          to: user.gmail,
+          from:
+            process.env.SMTP_FROM ||
+            'no-reply@rentora.am',
+          subject: 'Password Changed — Rentora',
+          template: 'new-password',
+          context: {
+            name: user.name || user.gmail,
+            year: new Date().getFullYear(),
+          },
+        })
+        .catch(() => {
+          // Password change must not be rolled back
+          // if the notification email fails.
+        });
     }
+
+    return {
+      message: this.t('auth.PASSWORD_CHANGED'),
+    };
   }
+
   async logout(token: string) {
     const payload = await this.jwtservice.verifyAsync<JwtPayload>(token, {
       secret: this.configService.getOrThrow<string>('JWT_SECRET1'),
@@ -433,9 +585,28 @@ export class AuthService {
     const now = Math.floor(Date.now() / 1000);
     const ttl = payload.exp - now;
 
+
     if (ttl > 0) {
-      await this.redisservice.set(`blacklist:token:${payload.jti}`, '1', ttl);
+      // Persist the revocation first.
+      await this.redisservice.set(
+        `blacklist:token:${payload.jti}`,
+        '1',
+        ttl,
+      );
+
+      // Ask all Rentora API instances to disconnect
+      // sockets authenticated with this JWT.
+      try {
+        await this.redisservice.publishAuthEvent({
+          type: 'logout',
+          jti: payload.jti,
+        });
+      } catch {
+        // Blacklist remains the source of truth.
+        // Pub/Sub is a best-effort disconnect signal.
+      }
     }
+
 
     return {
       message: 'Logged out successfully',

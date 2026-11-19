@@ -34,6 +34,38 @@ export function clearUserSession() {
   if (typeof window !== 'undefined') localStorage.removeItem(USER_TOKEN_KEY);
 }
 
+export function getUserToken(): string | null {
+  if (typeof window === 'undefined') return null;
+
+  const token = localStorage.getItem(USER_TOKEN_KEY)?.trim();
+  return token || null;
+}
+
+export function setUserToken(token: string) {
+  if (typeof window === 'undefined') return;
+
+  const normalizedToken = token.trim();
+  if (!normalizedToken) {
+    throw new Error('Authentication token is missing');
+  }
+
+  localStorage.setItem(USER_TOKEN_KEY, normalizedToken);
+}
+
+export function isCurrentUserToken(expectedToken: string): boolean {
+  return getUserToken() === expectedToken;
+}
+
+export function authFailureBelongsToSession(
+  authorizationHeader: unknown,
+  currentToken: string | null,
+): boolean {
+  if (!currentToken || typeof authorizationHeader !== 'string') return false;
+  if (!authorizationHeader.startsWith('Bearer ')) return false;
+
+  return authorizationHeader.slice(7).trim() === currentToken;
+}
+
 export function emitAuthFailure(kind: AuthFailureKind) {
   if (typeof window === 'undefined') return;
   window.dispatchEvent(

@@ -27,6 +27,7 @@ export function SubscriptionProvider({
   children: React.ReactNode;
 }) {
   const { user, loading: authLoading } = useAuth();
+  const userId = user?.id ?? null;
   const [subscription, setSubscription] =
     useState<CurrentSubscription | null>(null);
   const [loading, setLoading] = useState(true);
@@ -35,7 +36,7 @@ export function SubscriptionProvider({
     setLoading(true);
 
     try {
-      if (!user) {
+      if (!userId) {
         setSubscription(null);
         return;
       }
@@ -49,7 +50,7 @@ export function SubscriptionProvider({
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, [userId]);
 
   useEffect(() => {
     if (authLoading) return;

@@ -18,6 +18,8 @@ export function PropertyGallery({
   const [active, setActive] = useState(0);
   const [allPhotosOpen, setAllPhotosOpen] = useState(false);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const thumbnailsBarRef = useRef<HTMLDivElement>(null);
+  const thumbnailRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const lightboxRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
@@ -35,6 +37,34 @@ export function PropertyGallery({
       setActive((current) => (current + 1) % total);
     }
   }, [total]);
+
+  const runGalleryControl = (
+    event: React.SyntheticEvent<HTMLButtonElement>,
+    action: () => void,
+  ) => {
+    event.preventDefault();
+    event.stopPropagation();
+    touchStart.current = null;
+    action();
+  };
+
+  useEffect(() => {
+    const bar = thumbnailsBarRef.current;
+    const thumbnail = thumbnailRefs.current[activeIndex];
+    if (!bar || !thumbnail) return;
+
+    const itemStart = thumbnail.offsetLeft;
+    const itemEnd = itemStart + thumbnail.offsetWidth;
+    const visibleStart = bar.scrollLeft;
+    const visibleEnd = visibleStart + bar.clientWidth;
+
+    if (itemStart < visibleStart || itemEnd > visibleEnd) {
+      bar.scrollTo({
+        left: Math.max(0, itemStart - (bar.clientWidth - thumbnail.offsetWidth) / 2),
+        behavior: "smooth",
+      });
+    }
+  }, [activeIndex]);
 
   const openAt = (index: number) => {
     returnFocusRef.current = document.activeElement as HTMLElement | null;
@@ -145,7 +175,9 @@ export function PropertyGallery({
             <>
               <button
                 type="button"
-                onClick={previous}
+                onClick={(event) => runGalleryControl(event, previous)}
+                onTouchStart={(event) => event.stopPropagation()}
+                onTouchEnd={(event) => event.stopPropagation()}
                 className={`${styles.galleryControl} ${styles.galleryControlLeft}`}
                 aria-label={t("property.previousPhoto")}
               >
@@ -153,7 +185,9 @@ export function PropertyGallery({
               </button>
               <button
                 type="button"
-                onClick={next}
+                onClick={(event) => runGalleryControl(event, next)}
+                onTouchStart={(event) => event.stopPropagation()}
+                onTouchEnd={(event) => event.stopPropagation()}
                 className={`${styles.galleryControl} ${styles.galleryControlRight}`}
                 aria-label={t("property.nextPhoto")}
               >
@@ -162,7 +196,7 @@ export function PropertyGallery({
             </>
           )}
 
-          <span className={styles.galleryCount}>
+          <span className={styles.galleryCount} aria-live="polite">
             <Images size={14} />
             {activeIndex + 1} / {total}
           </span>
@@ -178,6 +212,7 @@ export function PropertyGallery({
 
         {total > 1 && (
           <div
+            ref={thumbnailsBarRef}
             className={styles.galleryThumbsBar}
             aria-label={t("property.photoThumbnails")}
           >
@@ -185,6 +220,9 @@ export function PropertyGallery({
               <button
                 type="button"
                 key={image.id}
+                ref={(element) => {
+                  thumbnailRefs.current[index] = element;
+                }}
                 className={`${styles.galleryThumbItem} ${
                   index === activeIndex ? styles.galleryThumbItemActive : ""
                 }`}
@@ -251,7 +289,9 @@ export function PropertyGallery({
                 <button
                   type="button"
                   className={`${styles.lightboxNav} ${styles.lightboxPrev}`}
-                  onClick={previous}
+                  onClick={(event) => runGalleryControl(event, previous)}
+                  onTouchStart={(event) => event.stopPropagation()}
+                  onTouchEnd={(event) => event.stopPropagation()}
                   aria-label={t("property.previousPhoto")}
                 >
                   <ChevronLeft size={25} />
@@ -273,7 +313,9 @@ export function PropertyGallery({
                 <button
                   type="button"
                   className={`${styles.lightboxNav} ${styles.lightboxNext}`}
-                  onClick={next}
+                  onClick={(event) => runGalleryControl(event, next)}
+                  onTouchStart={(event) => event.stopPropagation()}
+                  onTouchEnd={(event) => event.stopPropagation()}
                   aria-label={t("property.nextPhoto")}
                 >
                   <ChevronRight size={25} />

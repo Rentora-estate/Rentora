@@ -96,6 +96,18 @@
   white-space: nowrap;
 }
 
+.quota {
+  display: block;
+  overflow: hidden;
+  margin-top: 0.14rem;
+  color: #9a6d45;
+  font-size: 0.58rem;
+  font-weight: 760;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .headerActions {
   display: flex;
   flex: 0 0 auto;

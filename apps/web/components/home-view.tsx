@@ -20,7 +20,7 @@ import {
 import { useEffect, useState } from "react";
 
 import { useI18n } from "@/context/i18n-context";
-import { apiMessage, propertiesApi } from "@/lib/api";
+import { apiMessage, isCanceledRequest, propertiesApi } from "@/lib/api";
 import type { Property } from "@/types/models";
 
 import { RentoraMap } from "./rentora-map";
@@ -1006,7 +1006,7 @@ export function HomeView() {
       {/* =====================================================
           06 — RENTORA / SPACE, REIMAGINED
       ===================================================== */}
-      <section className="home-mobile-space-section relative isolate overflow-hidden bg-[#2c2019] py-16 text-[#fff4e7] sm:py-20 lg:py-24">
+      <section className="home-mobile-space-section relative isolate overflow-hidden bg-[#2c2019] pb-16 pt-16 text-[#fff4e7] sm:pb-16 sm:pt-20 lg:pb-16 lg:pt-24">
         {/* Atmospheric background */}
         <div
           aria-hidden="true"
@@ -1438,34 +1438,23 @@ function MobileFeaturedHomes() {
   const [requestVersion, setRequestVersion] = useState(0);
 
   useEffect(() => {
-    let active = true;
+    const controller = new AbortController();
 
     propertiesApi
-      .all()
+      .featured(controller.signal)
       .then((items) => {
-        if (!active) return;
-
-        setProperties(
-          items.filter(
-            (property) =>
-              Boolean(property.boops) &&
-              property.status === "active" &&
-              property.publishing === "ACTIVE",
-          ),
-        );
+        setProperties(items);
         setError("");
       })
       .catch((cause) => {
-        if (!active) return;
+        if (isCanceledRequest(cause)) return;
         setError(apiMessage(cause));
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       });
 
-    return () => {
-      active = false;
-    };
+    return () => controller.abort();
   }, [requestVersion]);
 
   if (!loading && !error && properties.length === 0) {

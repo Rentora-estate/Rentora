@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseIntPipe, Post, UseGuards } from '@nestjs/common';
 import { AdminsService } from './admins.service';
 import { AdminAuthGuard } from '@app/common-rentora/guard';
 import { AuthUser } from '@app/common-rentora/decorators';
@@ -7,7 +7,7 @@ import { findUserDto } from './dto/user-find.dto';
 @Controller('admins')
 @UseGuards(AdminAuthGuard)
 export class AdminsController {
-  constructor(private readonly adminservice: AdminsService) {}
+  constructor(private readonly adminservice: AdminsService) { }
 
   @Get('users')
   viewUsers() {
@@ -15,7 +15,7 @@ export class AdminsController {
   }
 
   @Post('find/:id')
-  findOneUser(@Param('id') userId: number, @AuthUser('id') adminId: number) {
+  findOneUser(@Param('id', ParseIntPipe) userId: number, @AuthUser('id') adminId: number) {
     return this.adminservice.findOneUser(userId, adminId);
   }
 
@@ -25,7 +25,7 @@ export class AdminsController {
   }
 
   @Post('unBlock/:id')
-  unBlockUser(@Param('id') userId: number, @AuthUser('id') adminId: number) {
+  unBlockUser(@Param('id', ParseIntPipe) userId: number, @AuthUser('id') adminId: number) {
     return this.adminservice.unBlockUser(userId, adminId);
   }
 
@@ -43,16 +43,15 @@ export class AdminsController {
   @Post('admin/:id')
   findOneAdmin(
     @AuthUser('id') adminId: number,
-    @Param('id') searchAdmin: number,
+    @Param('id', ParseIntPipe) searchAdmin: number,
   ) {
     return this.adminservice.findeOneAdmin(adminId, searchAdmin);
   }
 
   @Get('all-admins')
-  allAdmins() {
-    return this.adminservice.allAdmins();
+  allAdmins(@AuthUser('id') adminId: number) {
+    return this.adminservice.allAdmins(adminId);
   }
-
   @Post('delete-admin/:id')
   deleteAdmin(@AuthUser('id') adminId: number, @Param('id') deletedId: number) {
     return this.adminservice.deleteAdmin(adminId, deletedId);

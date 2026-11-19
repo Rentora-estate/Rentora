@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ChevronRight, List, Map as MapIcon, MapPin, SlidersHorizontal, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { propertiesApi } from "@/lib/api";
+import { isCanceledRequest, propertiesApi } from "@/lib/api";
 import type { Property, PropertyMapBounds } from "@/types/models";
 import { cityOf, labels, priceOf } from "./property-card";
 import { RentoraMap } from "./rentora-map";
@@ -32,15 +32,21 @@ export function MapSearchView({ scope = "public" }: { scope?: "public" | "mine" 
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const mapTarget = useMemo(() => targetFromParams(params), [params]);
   const query = params.toString();
-  const activeFilters = useMemo(() => searchStateFromParams(new URLSearchParams(query)), [query]);
+  const requestQuery = useMemo(() => {
+    const next = new URLSearchParams(query);
+    next.delete("property");
+    return next.toString();
+  }, [query]);
+  const requestParams = useMemo(() => new URLSearchParams(requestQuery), [requestQuery]);
+  const mapTarget = useMemo(() => targetFromParams(requestParams), [requestParams]);
+  const activeFilters = useMemo(() => searchStateFromParams(requestParams), [requestParams]);
   const cityTarget = activeFilters.city ? cityMapCenters[activeFilters.city] || null : null;
   const requestedCenter = mapTarget || cityTarget;
-  const hasExplicitBounds = Boolean(boundsFromParams(params));
+  const hasExplicitBounds = Boolean(boundsFromParams(requestParams));
   const [filterForm, setFilterForm] = useState<SearchFormState>(activeFilters);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const initialBounds = useMemo(() => boundsFromParams(params) || (requestedCenter ? boundsAround(requestedCenter) : defaultBounds), [params, requestedCenter]);
+  const initialBounds = useMemo(() => boundsFromParams(requestParams) || (requestedCenter ? boundsAround(requestedCenter) : defaultBounds), [requestParams, requestedCenter]);
   const [items, setItems] = useState<Property[]>([]);
   const [bounds, setBounds] = useState<PropertyMapBounds>(initialBounds);
   const [pendingBounds, setPendingBounds] = useState<PropertyMapBounds | null>(null);
@@ -51,6 +57,7 @@ export function MapSearchView({ scope = "public" }: { scope?: "public" | "mine" 
   const [mobileMode, setMobileMode] = useState<"map" | "list">("map");
   const [isFullscreen, setIsFullscreen] = useState(false);
   const loadedBoundsRef = useRef<PropertyMapBounds | null>(null);
+  const requestAbortRef = useRef<AbortController | null>(null);
   const filterDialogRef = useRef<HTMLDivElement | null>(null);
   const activeFilterCount = Object.values(activeFilters).filter(Boolean).length;
 
@@ -152,33 +159,44 @@ export function MapSearchView({ scope = "public" }: { scope?: "public" | "mine" 
     };
   }, [filtersOpen]);
 
-  const searchArea = useCallback(async (nextBounds: PropertyMapBounds, filters = activeFilters) => {
+  const searchArea = useCallback(async (nextBounds: PropertyMapBounds, filters: SearchFormState) => {
+    requestAbortRef.current?.abort();
+    const controller = new AbortController();
+    requestAbortRef.current = controller;
     setLoading(true);
     setHasError(false);
     try {
       const result = await (isMyMap
-        ? propertiesApi.myMap(nextBounds, searchRequestFromState(filters))
-        : propertiesApi.map(nextBounds, searchRequestFromState(filters)));
+        ? propertiesApi.myMap(nextBounds, searchRequestFromState(filters), controller.signal)
+        : propertiesApi.map(nextBounds, searchRequestFromState(filters), controller.signal));
+      if (controller.signal.aborted) return;
       setItems(result);
       loadedBoundsRef.current = nextBounds;
-    } catch {
+    } catch (reason) {
+      if (isCanceledRequest(reason)) return;
       setHasError(true);
     } finally {
-      setLoading(false);
+      if (requestAbortRef.current === controller) {
+        requestAbortRef.current = null;
+        setLoading(false);
+      }
     }
-  }, [activeFilters, isMyMap]);
+  }, [isMyMap]);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => { void searchArea(initialBounds); }, 0);
-    return () => window.clearTimeout(timer);
-  }, [initialBounds, searchArea]);
+    const timer = window.setTimeout(() => { void searchArea(initialBounds, activeFilters); }, 0);
+    return () => {
+      window.clearTimeout(timer);
+      requestAbortRef.current?.abort();
+    };
+  }, [activeFilters, initialBounds, searchArea]);
 
   const updateBounds = (next: PropertyMapBounds, userInitiated = false) => {
     setBounds(next);
     if (userInitiated && loadedBoundsRef.current && !sameBounds(next, loadedBoundsRef.current)) setPendingBounds(next);
   };
 
-  const commitArea = async () => {
+  const commitArea = () => {
     if (!pendingBounds) return;
     const next = applySearchState(new URLSearchParams(), activeFilters);
     next.set("south", pendingBounds.south.toFixed(5));
@@ -188,7 +206,7 @@ export function MapSearchView({ scope = "public" }: { scope?: "public" | "mine" 
     if (selectedId) next.set("property", String(selectedId));
     router.replace(`${pathname}?${next.toString()}`, { scroll: false });
     setPendingBounds(null);
-    await searchArea(pendingBounds);
+    setLoading(true);
   };
 
   const selectProperty = (id: number) => {
@@ -203,24 +221,26 @@ export function MapSearchView({ scope = "public" }: { scope?: "public" | "mine" 
 
   const setFilter = <Key extends keyof SearchFormState>(key: Key, value: SearchFormState[Key]) => setFilterForm((current) => ({ ...current, [key]: value }));
 
-  const applyFilters = async () => {
+  const applyFilters = () => {
     const next = applySearchState(new URLSearchParams(params.toString()), filterForm);
+    const searchBounds = pendingBounds || bounds;
+    writeBounds(next, searchBounds);
     router.replace(`${pathname}?${next.toString()}`, { scroll: false });
     setFiltersOpen(false);
-    const searchBounds = pendingBounds || bounds;
     setPendingBounds(null);
-    await searchArea(searchBounds, filterForm);
+    setLoading(true);
   };
 
-  const resetFilters = async () => {
+  const resetFilters = () => {
     const clearedFilters = { ...blankSearchState };
     const next = applySearchState(new URLSearchParams(params.toString()), clearedFilters);
+    const searchBounds = pendingBounds || bounds;
+    writeBounds(next, searchBounds);
     router.replace(`${pathname}?${next.toString()}`, { scroll: false });
     setFilterForm(clearedFilters);
     setFiltersOpen(false);
-    const searchBounds = pendingBounds || bounds;
     setPendingBounds(null);
-    await searchArea(searchBounds, clearedFilters);
+    setLoading(true);
   };
 
   const clearSelectedProperty = () => {
@@ -259,13 +279,13 @@ export function MapSearchView({ scope = "public" }: { scope?: "public" | "mine" 
           <div><strong>{loading ? t("map.loadingListings") : t(isMyMap ? "map.listingsInArea" : "map.homesInArea", { count: items.length })}</strong><span>{isMyMap ? t("myListings.myMapCopy") : t("map.liveListingHint")}</span></div>
           {activeFilterCount > 0 && <em>{t("map.filtersActive", { count: activeFilterCount })}</em>}
         </div>
-        {hasError ? <div className="map-results-empty map-results-failure"><MapPin size={24}/><strong>{t("map.resultsUnavailable")}</strong><button type="button" onClick={() => void searchArea(bounds)}>{t("common.tryAgain")}</button></div>
+        {hasError ? <div className="map-results-empty map-results-failure"><MapPin size={24}/><strong>{t("map.resultsUnavailable")}</strong><button type="button" onClick={() => void searchArea(bounds, activeFilters)}>{t("common.tryAgain")}</button></div>
           : loading ? <MapResultsSkeleton />
             : items.length ? <div className="map-result-list">{items.map((property) => <MapPropertyRow property={property} key={property.id} selected={property.id === selectedId} highlighted={property.id === hoveredId} owned={isMyMap} onSelect={() => selectProperty(property.id)} onHighlight={setHoveredId}/>)}</div>
               : <div className="map-results-empty"><MapPin size={25}/><strong>{t(isMyMap ? "map.noMappedListings" : "map.noHomes")}</strong><p>{t(isMyMap ? "map.noMappedListingsCopy" : "map.noHomesCopy")}</p></div>}
       </aside>
       <section className="map-canvas-panel">
-        <RentoraMap properties={items} initialCenter={requestedCenter} initialZoom={mapTarget ? 14 : cityTarget ? 11 : undefined} selectedId={selectedId} highlightedId={hoveredId} onHighlightProperty={setHoveredId} onSelectProperty={selectProperty} onBoundsChange={updateBounds} fitToProperties={shouldFitInitialResults} initialFitReady={!loading} fullscreen={isFullscreen} onToggleFullscreen={() => setIsFullscreen((current) => !current)} fullscreenLabel={t("map.fullscreen")} exitFullscreenLabel={t("map.exitFullscreen")} twoDLabel={t("map.twoD")} threeDLabel={t("map.threeD")} myLocationLabel={t("map.myLocation")} className="global-rentora-map"/>
+        <RentoraMap properties={items} initialCenter={requestedCenter} initialZoom={mapTarget ? 14 : cityTarget ? 11 : undefined} selectedId={selectedId} highlightedId={hoveredId} onHighlightProperty={setHoveredId} onSelectProperty={selectProperty} onBoundsChange={updateBounds} fitToProperties={shouldFitInitialResults} initialFitReady={!loading} fullscreen={isFullscreen} resizeSignal={`${mobileMode}:${isFullscreen ? "fullscreen" : "embedded"}`} onToggleFullscreen={() => setIsFullscreen((current) => !current)} fullscreenLabel={t("map.fullscreen")} exitFullscreenLabel={t("map.exitFullscreen")} twoDLabel={t("map.twoD")} threeDLabel={t("map.threeD")} myLocationLabel={t("map.myLocation")} className="global-rentora-map"/>
         {pendingBounds && <button type="button" className="search-this-area" onClick={() => void commitArea()} disabled={loading}>{loading ? t("map.searching") : t("map.searchThisArea")}</button>}
         {selected && <SelectedPropertyPreview property={selected} onClose={clearSelectedProperty}/>}
       </section>
@@ -294,5 +314,6 @@ function SelectedPropertyPreview({ property, onClose }: { property: Property; on
 
 function parseId(value: string | null) { const id = Number(value); return Number.isSafeInteger(id) && id > 0 ? id : null; }
 function boundsFromParams(params: URLSearchParams): PropertyMapBounds | null { const values = [params.get("south"), params.get("north"), params.get("west"), params.get("east")]; if (values.some((value) => value === null || value === "")) return null; const [south, north, west, east] = values.map(Number); return [south, north, west, east].every(Number.isFinite) && south <= north && west <= east ? { south, north, west, east } : null; }
+function writeBounds(params: URLSearchParams, bounds: PropertyMapBounds) { params.set("south", bounds.south.toFixed(5)); params.set("north", bounds.north.toFixed(5)); params.set("west", bounds.west.toFixed(5)); params.set("east", bounds.east.toFixed(5)); }
 function targetFromParams(params: URLSearchParams) { const rawLatitude = params.get("lat"); const rawLongitude = params.get("lng"); if (rawLatitude === null || rawLatitude === "" || rawLongitude === null || rawLongitude === "") return null; const latitude = Number(rawLatitude); const longitude = Number(rawLongitude); return Number.isFinite(latitude) && Number.isFinite(longitude) && Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180 ? { latitude, longitude } : null; }
 function boundsAround(point: { latitude: number; longitude: number }): PropertyMapBounds { const delta = .075; return { south: point.latitude - delta, north: point.latitude + delta, west: point.longitude - delta, east: point.longitude + delta }; }

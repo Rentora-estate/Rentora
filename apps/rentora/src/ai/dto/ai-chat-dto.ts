@@ -8,5 +8,6 @@ export class AiChatDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(200)
   previousResponseId?: string;
 }

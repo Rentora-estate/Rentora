@@ -4,15 +4,17 @@ import {
   PropertyDeletionLog,
 } from '@app/common-rentora/database/entity';
 import {
+  adminRoleEnum,
   PropertyPublishing,
   PropertyStatus,
 } from '@app/common-rentora/enums';
 import { SenderService } from '@app/common-rentora/smtp';
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { QueryFailedError, Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { I18nContext, I18nService } from 'nestjs-i18n';
 import { deleteUserPropertyDto as DeleteUserPropertyDto } from './dto/delete-user-property.dto';
+import { PaginationDto } from './dto/pagination.dto';
 
 @Injectable()
 export class AdminsPropertiesService {
@@ -27,9 +29,111 @@ export class AdminsPropertiesService {
     private readonly propertyDeletedrepo: Repository<PropertyDeletionLog>,
 
     private readonly senderserive: SenderService,
+    private readonly dataSource: DataSource,
 
     private readonly i18n: I18nService,
-  ) {}
+  ) { }
+
+
+  async getPaginatedProperties(
+    publishing: PropertyPublishing,
+    pagination: PaginationDto,
+  ) {
+    const page = pagination.page ?? 1;
+    const limit = pagination.limit ?? 20;
+
+    const [properties, total] =
+      await this.propertyrepo.findAndCount({
+        where: {
+          publishing,
+          ...(publishing === PropertyPublishing.ACTIVE
+            ? { status: PropertyStatus.ACTIVE }
+            : {}),
+        },
+
+        relations: {
+          owner: true,
+          images: true,
+          agency: {
+            image: true,
+          },
+        },
+
+        order: {
+          createdAt: 'DESC',
+          id: 'DESC',
+        },
+
+        skip: (page - 1) * limit,
+        take: limit,
+      });
+
+    const data = properties.map((property) => {
+      const { owner, ...propertyData } = property;
+
+      return {
+        ...propertyData,
+        owner: owner
+          ? {
+            id: owner.id,
+            name: owner.name,
+            gmail: owner.gmail,
+            phone: owner.phone,
+          }
+          : null,
+      };
+    });
+
+    return {
+      data,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+      hasNextPage: page * limit < total,
+      hasPreviousPage: page > 1,
+    };
+  }
+
+
+
+  private async findModerationProperties(
+    publishing: PropertyPublishing,
+    status?: PropertyStatus,
+  ) {
+    const properties = await this.propertyrepo.find({
+      where: {
+        publishing,
+        ...(status !== undefined ? { status } : {}),
+      },
+      relations: {
+        owner: true,
+        images: true,
+        agency: { image: true },
+      },
+      order: {
+        createdAt: 'DESC',
+      },
+      take: 50,
+    });
+
+    return properties.map((property) => {
+      const { owner, ...propertyData } = property;
+
+      return {
+        ...propertyData,
+        owner: owner
+          ? {
+            id: owner.id,
+            name: owner.name,
+            gmail: owner.gmail,
+            phone: owner.phone,
+          }
+          : null,
+      };
+    });
+  }
+
 
   private t(key: string, args?: Record<string, any>): string {
     return this.i18n.t(key, {
@@ -38,28 +142,24 @@ export class AdminsPropertiesService {
     });
   }
 
+
   async viewActiveProperties() {
-    return this.propertyrepo.find({
-      where: {
-        status: PropertyStatus.ACTIVE,
-        publishing: PropertyPublishing.ACTIVE,
-      },
-      relations: { owner: true, images: true, agency: { image: true } },
-    });
+    return this.findModerationProperties(
+      PropertyPublishing.ACTIVE,
+      PropertyStatus.ACTIVE,
+    );
   }
 
   async viewRejectedProperties() {
-    return this.propertyrepo.find({
-      where: { publishing: PropertyPublishing.REJECTED },
-      relations: { owner: true, images: true, agency: { image: true } },
-    });
+    return this.findModerationProperties(
+      PropertyPublishing.REJECTED,
+    );
   }
 
   async viewExpiredProperties() {
-    return this.propertyrepo.find({
-      where: { publishing: PropertyPublishing.EXPIRED },
-      relations: { owner: true, images: true, agency: { image: true } },
-    });
+    return this.findModerationProperties(
+      PropertyPublishing.EXPIRED,
+    );
   }
 
   async viewOneProperty(propertyId: number, adminId: number) {
@@ -78,7 +178,19 @@ export class AdminsPropertiesService {
       throw new BadRequestException(this.t('adminProperty.PROPERTY_NOT_FOUND'));
     }
 
-    return property;
+    const { owner, ...propertyData } = property;
+
+    return {
+      ...propertyData,
+      owner: owner
+        ? {
+          id: owner.id,
+          name: owner.name,
+          gmail: owner.gmail,
+          phone: owner.phone,
+        }
+        : null,
+    };
   }
 
   async acceptPropertyListing(propertyId: number, adminId: number) {
@@ -132,10 +244,9 @@ export class AdminsPropertiesService {
   }
 
   async viewPropertyListing() {
-    return this.propertyrepo.find({
-      where: { publishing: PropertyPublishing.PENDING },
-      relations: { owner: true, images: true, agency: { image: true } },
-    });
+    return this.findModerationProperties(
+      PropertyPublishing.PENDING,
+    );
   }
 
   async rejectPropertyListing(propId: number, adminId: number) {
@@ -262,12 +373,17 @@ export class AdminsPropertiesService {
 
     property.status = PropertyStatus.ACTIVE;
 
+    if (property.publishing !== PropertyPublishing.ACTIVE) {
+      property.publishing = PropertyPublishing.PENDING;
+    }
+
     await this.propertyrepo.save(property);
 
     return {
       message: this.t('adminProperty.PROPERTY_RESTORED'),
     };
   }
+
 
   async deleteProperty(
     propId: number,
@@ -278,55 +394,44 @@ export class AdminsPropertiesService {
       where: { id: adminId },
     });
 
-    if (!admin) {
-      throw new BadRequestException(this.t('adminProperty.TRY_AGAIN_LATER'));
+    if (
+      !admin ||
+      admin.adminRole !== adminRoleEnum.super_admin
+    ) {
+      throw new ForbiddenException(
+        'Only super administrators can delete properties',
+      );
     }
 
-    const property = await this.propertyrepo.findOne({
-      where: { id: propId },
-      relations: { owner: true },
-    });
-
-    if (!property) {
-      throw new BadRequestException(this.t('adminProperty.PROPERTY_NOT_FOUND'));
-    }
-
-    try {
-      await this.propertyrepo.remove(property);
-      const delete_property = await this.propertyDeletedrepo.create({
-        propertyId: propId,
-        reason: dto.reason,
-        admin,
+    return this.dataSource.transaction(async (manager) => {
+      const property = await manager.findOne(Property, {
+        where: { id: propId },
       });
 
-      await this.propertyDeletedrepo.save(delete_property);
+      if (!property) {
+        throw new BadRequestException(
+          this.t('adminProperty.PROPERTY_NOT_FOUND'),
+        );
+      }
+
+      // Both operations must succeed together.
+      await manager.remove(Property, property);
+
+      const deletionLog = manager.create(
+        PropertyDeletionLog,
+        {
+          propertyId: propId,
+          reason: dto.reason,
+          admin: { id: adminId },
+        },
+      );
+
+      await manager.save(PropertyDeletionLog, deletionLog);
 
       return {
         message: this.t('adminProperty.PROPERTY_DELETED'),
       };
-    } catch (error: unknown) {
-      if (error instanceof QueryFailedError) {
-        const driverError = error.driverError as {
-          code?: string;
-          message?: string;
-          detail?: string;
-          constraint?: string;
-          table?: string;
-        };
-
-        console.error('DELETE PROPERTY FAILED:', {
-          propertyId: propId,
-          errorCode: driverError.code,
-          errorMessage: driverError.message,
-          detail: driverError.detail,
-          constraint: driverError.constraint,
-          table: driverError.table,
-        });
-      } else {
-        console.error('DELETE PROPERTY FAILED:', error);
-      }
-
-      throw error;
-    }
+    });
   }
+
 }

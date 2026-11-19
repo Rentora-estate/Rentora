@@ -7,6 +7,7 @@ import {
   Property,
   PropertyDeletionLog,
   PropertyViews,
+  OAuthAccount
 } from '@app/common-rentora/database/entity';
 import { EmailModule } from '@app/common-rentora/smtp';
 import { PropertyPriceHistory } from '@app/common-rentora/database/entity/price-history';
@@ -25,6 +26,7 @@ import { SubscriptionConfig } from '@app/common-rentora/database/entity/subscrip
       UserSubscription,
       SubscriptionConfig,
       PropertyDeletionLog,
+      OAuthAccount
     ]),
     EmailModule,
   ],

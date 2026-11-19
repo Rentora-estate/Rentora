@@ -88,13 +88,13 @@ import { APP_GUARD } from '@nestjs/core';
         transport:
           process.env.NODE_ENV !== 'production'
             ? {
-                target: 'pino-pretty',
-                options: {
-                  colorize: true,
-                  singleLine: true,
-                  translateTime: 'SYS:standard',
-                },
-              }
+              target: 'pino-pretty',
+              options: {
+                colorize: true,
+                singleLine: true,
+                translateTime: 'SYS:standard',
+              },
+            }
             : undefined,
 
         genReqId: (req, res) => {
@@ -121,7 +121,7 @@ import { APP_GUARD } from '@nestjs/core';
 
       loaderOptions: {
         path: path.join(__dirname, '/i18n/'),
-        watch: true,
+        watch: process.env.NODE_ENV !== 'production',
       },
 
       resolvers: [AcceptLanguageResolver],
@@ -179,4 +179,4 @@ import { APP_GUARD } from '@nestjs/core';
   controllers: [AppController],
   providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
-export class AppModule {}
+export class AppModule { }

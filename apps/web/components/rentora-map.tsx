@@ -43,6 +43,7 @@ type RentoraMapProps = {
   twoDLabel?: string;
   threeDLabel?: string;
   myLocationLabel?: string;
+  resizeSignal?: string | number;
 };
 
 const ARMENIA_CENTER: [number, number] = [44.5, 40.18];
@@ -132,6 +133,7 @@ export function RentoraMap({
   twoDLabel,
   threeDLabel,
   myLocationLabel,
+  resizeSignal,
 }: RentoraMapProps) {
   const { t } = useI18n();
   const resolvedFullscreenLabel = fullscreenLabel || t("map.fullscreen");
@@ -149,6 +151,8 @@ export function RentoraMap({
   const boundsCallbackRef = useRef(onBoundsChange);
   const selectCallbackRef = useRef(onSelectProperty);
   const highlightCallbackRef = useRef(onHighlightProperty);
+  const selectedIdRef = useRef(selectedId);
+  const highlightedIdRef = useRef(highlightedId);
   const userMapInteractionRef = useRef(false);
   const lastFocusedPropertyIdRef = useRef<number | null>(null);
 
@@ -170,6 +174,14 @@ export function RentoraMap({
   useEffect(() => {
     highlightCallbackRef.current = onHighlightProperty;
   }, [onHighlightProperty]);
+
+  useEffect(() => {
+    selectedIdRef.current = selectedId;
+  }, [selectedId]);
+
+  useEffect(() => {
+    highlightedIdRef.current = highlightedId;
+  }, [highlightedId]);
 
   useEffect(() => {
     if (!mapboxToken || !containerRef.current || mapRef.current) return;
@@ -604,7 +616,6 @@ export function RentoraMap({
           id: property.id,
           price: compactPrice(property),
           boosted: Boolean(property.boops),
-          selected: property.id === selectedId,
         },
       }];
     });
@@ -648,7 +659,7 @@ export function RentoraMap({
         });
       }
     }
-  }, [fitToProperties, initialFitReady, properties, ready, selectedId]);
+  }, [fitToProperties, initialFitReady, properties, ready]);
 
   /*
    * Keep the existing HTML banner design.
@@ -705,18 +716,18 @@ export function RentoraMap({
           updatePropertyMarkerState(
             existingMarker.getElement(),
             property,
-            property.id === selectedId,
-            property.id === highlightedId,
+            property.id === selectedIdRef.current,
+            property.id === highlightedIdRef.current,
           );
           return;
         }
 
-        const element = createPropertyMarkerElement(property, property.id === selectedId);
+        const element = createPropertyMarkerElement(property, property.id === selectedIdRef.current);
         updatePropertyMarkerState(
           element,
           property,
-          property.id === selectedId,
-          property.id === highlightedId,
+          property.id === selectedIdRef.current,
+          property.id === highlightedIdRef.current,
         );
 
         element.addEventListener("click", (event) => {
@@ -749,17 +760,22 @@ export function RentoraMap({
     return () => {
       map.off("moveend", syncPropertyMarkers);
     };
-  }, [properties, ready, selectedId, highlightedId]);
+  }, [properties, ready]);
 
-  /* Sync list-hover highlights with currently rendered markers. */
+  /* Selection/hover only changes marker classes; it must not rebuild markers or sources. */
   useEffect(() => {
+    const propertyById = new Map(properties.map((property) => [property.id, property]));
     propertyMarkerRefs.current.forEach((propertyMarker, propertyId) => {
-      propertyMarker.getElement().classList.toggle(
-        "is-highlighted",
+      const property = propertyById.get(propertyId);
+      if (!property) return;
+      updatePropertyMarkerState(
+        propertyMarker.getElement(),
+        property,
+        propertyId === selectedId,
         propertyId === highlightedId,
       );
     });
-  }, [highlightedId, properties, ready]);
+  }, [highlightedId, properties, ready, selectedId]);
 
   /* Editable / standalone marker used on listing forms. */
   useEffect(() => {
@@ -859,18 +875,21 @@ export function RentoraMap({
     });
   }, [isThreeDimensional, preview, ready]);
 
-  /* Resize after fullscreen changes. */
+  /* Resize after fullscreen or an owning layout mode changes. */
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !ready) return;
 
-    const frame = window.requestAnimationFrame(() => map.resize());
+    const frame = window.requestAnimationFrame(() => {
+      map.resize();
+      window.requestAnimationFrame(() => map.resize());
+    });
     const settle = window.setTimeout(() => map.resize(), 230);
     return () => {
       window.cancelAnimationFrame(frame);
       window.clearTimeout(settle);
     };
-  }, [fullscreen, ready]);
+  }, [fullscreen, ready, resizeSignal]);
 
   const locateUser = () => {
     if (!navigator.geolocation) {

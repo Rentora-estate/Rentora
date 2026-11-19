@@ -1,6 +1,6 @@
 import { User, Admin, UserSecurity } from '@app/common-rentora/database/entity';
 import { SenderService } from '@app/common-rentora/smtp';
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { accauntSatus, adminRoleEnum } from '@app/common-rentora/enums';
@@ -23,7 +23,7 @@ export class AdminsService {
     private readonly senderService: SenderService,
     private readonly i18n: I18nService,
     private readonly redisService: RedisService,
-  ) {}
+  ) { }
 
   private t(key: string, args?: Record<string, any>): string {
     return this.i18n.t(key, {
@@ -32,28 +32,63 @@ export class AdminsService {
     });
   }
 
+
   async viewUsers() {
-    return this.userRepo.find();
+    const users = await this.userRepo.find({
+      select: {
+        id: true,
+        name: true,
+        gmail: true,
+        phone: true,
+        accauntStatus: true,
+        gmailStatus: true,
+        createdAt: true,
+      },
+      order: {
+        createdAt: 'DESC',
+      },
+      take: 50,
+    });
+
+    return users;
   }
 
+
   async findOneUser(userId: number, adminId: number) {
-    const admin = await this.adminRepo.findOne({ where: { id: adminId } });
+    const admin = await this.adminRepo.findOne({
+      where: { id: adminId },
+    });
 
     if (!admin) {
-      throw new BadRequestException(this.t('admins.TRY_AGAIN_LATER'));
+      throw new BadRequestException(
+        this.t('admins.TRY_AGAIN_LATER'),
+      );
     }
 
     const user = await this.userRepo.findOne({
       where: { id: userId },
-      relations: { properties: true, security: true },
+      select: {
+        id: true,
+        name: true,
+        gmail: true,
+        phone: true,
+        age: true,
+        accauntStatus: true,
+        gmailStatus: true,
+        createdAt: true,
+        updatedAt: true,
+      },
     });
 
     if (!user) {
-      throw new BadRequestException(this.t('admins.USER_NOT_FOUND'));
+      throw new BadRequestException(
+        this.t('admins.USER_NOT_FOUND'),
+      );
     }
 
     return user;
   }
+
 
   async blockUser(userid: number, adminId: number) {
     const admin = await this.adminRepo.findOne({ where: { id: adminId } });
@@ -80,9 +115,28 @@ export class AdminsService {
       throw new BadRequestException(this.t('admins.USER_ALREADY_BLOCKED'));
     }
 
-    await this.redisService.set(`blocked:user:${user.id}`, '1');
+
+    await this.redisService.set(
+      `blocked:user:${user.id}`,
+      '1',
+    );
+
     user.accauntStatus = accauntSatus.PERMANETLY_BLOCK;
+
     await this.userRepo.save(user);
+
+    // Disconnect every active WebSocket session
+    // belonging to the blocked user.
+    try {
+      await this.redisService.publishAuthEvent({
+        type: 'block',
+        userId: user.id,
+      });
+    } catch {
+      // Persistent block checks still reject
+      // subsequent authenticated requests/events.
+    }
+
 
     if (user.gmail) {
       void this.senderService.sendEmail({
@@ -202,23 +256,66 @@ export class AdminsService {
     return admin;
   }
 
-  async findeOneAdmin(adminId: number, searchAdmin: number) {
-    const admin = await this.adminRepo.findOne({ where: { id: adminId } });
+
+
+  async findeOneAdmin(
+    adminId: number,
+    searchAdmin: number,
+  ) {
+    const admin = await this.adminRepo.findOne({
+      where: { id: adminId },
+    });
 
     if (!admin) {
-      throw new BadRequestException(this.t('admins.ADMIN_NOT_FOUND'));
+      throw new ForbiddenException(
+        'Administrator not found',
+      );
     }
 
-    const search = await this.adminRepo.findOne({ where: { id: searchAdmin } });
-
-    if (!search) {
-      throw new BadRequestException(this.t('admins.ADMIN_NOT_FOUND'));
+    if (admin.adminRole !== adminRoleEnum.super_admin) {
+      throw new ForbiddenException(
+        'Only super administrators can view other administrators',
+      );
     }
 
-    return search;
+    const searchedAdmin = await this.adminRepo.findOne({
+      where: { id: searchAdmin },
+      select: {
+        id: true,
+        name: true,
+        gmail: true,
+        adminRole: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+
+    if (!searchedAdmin) {
+      throw new NotFoundException(
+        this.t('admins.ADMIN_NOT_FOUND'),
+      );
+    }
+
+    return searchedAdmin;
   }
 
-  async allAdmins() {
+
+
+
+  async allAdmins(adminId: number) {
+    const currentAdmin = await this.adminRepo.findOne({
+      where: { id: adminId },
+    });
+
+    if (
+      !currentAdmin ||
+      currentAdmin.adminRole !== adminRoleEnum.super_admin
+    ) {
+      throw new ForbiddenException(
+        'Only super administrators can view administrators',
+      );
+    }
+
     return this.adminRepo.find({
       select: {
         id: true,
@@ -228,8 +325,13 @@ export class AdminsService {
         createdAt: true,
         updatedAt: true,
       },
+      order: {
+        createdAt: 'DESC',
+      },
+      take: 100,
     });
   }
+
 
   async deleteAdmin(adminId: number, deltedId: number) {
     const admin = await this.adminRepo.findOne({ where: { id: adminId } });

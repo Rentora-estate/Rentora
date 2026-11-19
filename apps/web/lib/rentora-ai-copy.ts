@@ -21,6 +21,8 @@ type RentoraAiCopy = {
   signIn: string;
   disclaimer: string;
   viewProperty: string;
+  requestsRemaining: string;
+  messageTooLong: string;
 };
 
 const COPY: Record<Locale, RentoraAiCopy> = {
@@ -47,6 +49,8 @@ const COPY: Record<Locale, RentoraAiCopy> = {
     signIn: 'Sign in',
     disclaimer: 'Rentora AI searches real listings available on Rentora.',
     viewProperty: 'View property',
+    requestsRemaining: '{count} requests left today',
+    messageTooLong: 'Message must be {count} characters or fewer.',
   },
 
   ru: {
@@ -72,6 +76,8 @@ const COPY: Record<Locale, RentoraAiCopy> = {
     signIn: 'Войти',
     disclaimer: 'Rentora AI ищет только реальные объявления на Rentora.',
     viewProperty: 'Открыть объявление',
+    requestsRemaining: 'Осталось запросов сегодня: {count}',
+    messageTooLong: 'Сообщение должно содержать не более {count} символов.',
   },
 
   am: {
@@ -99,6 +105,8 @@ const COPY: Record<Locale, RentoraAiCopy> = {
     disclaimer:
       'Rentora AI-ն որոնում է Rentora-ում հասանելի իրական հայտարարությունները։',
     viewProperty: 'Բացել հայտարարությունը',
+    requestsRemaining: 'Այսօրվա մնացած հարցումները՝ {count}',
+    messageTooLong: 'Հաղորդագրությունը պետք է լինի առավելագույնը {count} նիշ։',
   },
 };
 

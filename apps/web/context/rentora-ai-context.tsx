@@ -17,10 +17,13 @@ import {
 } from "@/lib/api";
 
 import { useAuth } from "@/context/auth-context";
+import { useI18n } from "@/context/i18n-context";
+import { getRentoraAiCopy } from "@/lib/rentora-ai-copy";
 
 import type {
   AiConversationMessage,
   AiPropertyResult,
+  AiQuota,
 } from "@/types/models";
 
 const AI_STORAGE_KEY =
@@ -42,6 +45,8 @@ type RentoraAiContextValue = {
   draft: string;
 
   previousResponseId?: string;
+
+  quota: AiQuota | null;
 
   openPanel: () => void;
 
@@ -72,6 +77,8 @@ type PersistedAiState = {
   draft: string;
 
   isOpen: boolean;
+
+  quota?: AiQuota | null;
 };
 
 const RentoraAiContext =
@@ -129,6 +136,8 @@ export function RentoraAiProvider({
   children: React.ReactNode;
 }) {
   const router = useRouter();
+  const { locale } = useI18n();
+  const copy = getRentoraAiCopy(locale);
 
   const {
     user,
@@ -173,6 +182,8 @@ export function RentoraAiProvider({
     draft,
     setDraft,
   ] = useState("");
+
+  const [quota, setQuota] = useState<AiQuota | null>(null);
 
   /*
    * Restore the current AI conversation
@@ -228,6 +239,15 @@ export function RentoraAiProvider({
               parsed.isOpen,
             );
           }
+
+          if (
+            parsed.quota &&
+            typeof parsed.quota.limit === "number" &&
+            typeof parsed.quota.remaining === "number" &&
+            typeof parsed.quota.resetAt === "string"
+          ) {
+            setQuota(parsed.quota);
+          }
         }
       } catch {
         sessionStorage.removeItem(
@@ -258,6 +278,8 @@ export function RentoraAiProvider({
       draft,
 
       isOpen,
+
+      quota,
     };
 
     try {
@@ -278,6 +300,7 @@ export function RentoraAiProvider({
     previousResponseId,
     draft,
     isOpen,
+    quota,
     hydrated,
   ]);
 
@@ -381,6 +404,10 @@ export function RentoraAiProvider({
             );
           }
 
+          if (response.quota) {
+            setQuota(response.quota);
+          }
+
         } catch (reason) {
           setMessages(
             (current) =>
@@ -402,6 +429,29 @@ export function RentoraAiProvider({
               reason,
             ),
           );
+
+          const responseData =
+            typeof reason === "object" &&
+            reason !== null &&
+            "response" in reason
+              ? (reason as {
+                  response?: {
+                    data?: Partial<AiQuota>;
+                  };
+                }).response?.data
+              : undefined;
+
+          if (
+            typeof responseData?.limit === "number" &&
+            typeof responseData.remaining === "number" &&
+            typeof responseData.resetAt === "string"
+          ) {
+            setQuota({
+              limit: responseData.limit,
+              remaining: responseData.remaining,
+              resetAt: responseData.resetAt,
+            });
+          }
 
           setDraft((current) =>
             current.trim()
@@ -441,7 +491,10 @@ export function RentoraAiProvider({
           AI_MAX_MESSAGE_LENGTH
         ) {
           setError(
-            `Message must be ${AI_MAX_MESSAGE_LENGTH} characters or fewer.`,
+            copy.messageTooLong.replace(
+              "{count}",
+              String(AI_MAX_MESSAGE_LENGTH),
+            ),
           );
 
           return;
@@ -498,6 +551,7 @@ export function RentoraAiProvider({
         user,
         router,
         executeMessage,
+        copy.messageTooLong,
       ],
     );
 
@@ -600,6 +654,8 @@ export function RentoraAiProvider({
 
         previousResponseId,
 
+        quota,
+
         openPanel,
 
         closePanel,
@@ -624,6 +680,7 @@ export function RentoraAiProvider({
         error,
         draft,
         previousResponseId,
+        quota,
         openPanel,
         closePanel,
         togglePanel,

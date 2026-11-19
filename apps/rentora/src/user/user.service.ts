@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
@@ -19,6 +19,7 @@ import { SenderService } from '@app/common-rentora/smtp';
 import { ChangeGmailDto } from './dto/change-gmail.dto';
 import { I18nContext, I18nService } from 'nestjs-i18n';
 import { AnalyticService } from '../analytic/analytic.service';
+import { PropertyStatus, PropertyPublishing } from '@app/common-rentora';
 
 @Injectable()
 export class UserService {
@@ -51,6 +52,7 @@ export class UserService {
     });
   }
 
+
   async changeData(
     dto: changeUserdataDto,
     userId: number,
@@ -62,10 +64,25 @@ export class UserService {
     });
 
     if (!user) {
-      throw new BadRequestException(this.t('user.TRY_AGAIN_LATER'));
+      throw new BadRequestException(
+        this.t('user.TRY_AGAIN_LATER'),
+      );
     }
 
-    Object.assign(user, dto);
+    // Only explicitly allowed profile fields.
+    // Never assign the entire DTO to the User entity.
+
+    if (dto.name !== undefined) {
+      user.name = dto.name;
+    }
+
+    if (dto.age !== undefined) {
+      user.age = dto.age;
+    }
+
+    if (dto.phone !== undefined) {
+      user.phone = dto.phone;
+    }
 
     if (file) {
       PhotoValidator.validator(file);
@@ -76,7 +93,7 @@ export class UserService {
         url: uploaded.secure_url,
         publicId: uploaded.public_id,
         size: file.size,
-        user: user,
+        user,
       });
 
       user.image = image;
@@ -86,23 +103,29 @@ export class UserService {
 
     const updatedUser = await this.userRepo.findOne({
       where: { id: userId },
-      relations: {
-        image: true,
-      },
+      relations: { image: true },
     });
 
     if (!updatedUser) {
-      throw new BadRequestException(this.t('user.TRY_AGAIN_LATER'));
+      throw new BadRequestException(
+        this.t('user.TRY_AGAIN_LATER'),
+      );
     }
 
     const profile = { ...updatedUser };
     Reflect.deleteProperty(profile, 'password');
+
     return profile;
   }
 
   async changePassword(dto: changePasswordDto, userId: number) {
-    const user = await this.userRepo.findOne({ where: { id: userId } });
 
+    const user = await this.userRepo
+      .createQueryBuilder('user')
+      .addSelect('user.password')
+      .where('user.id = :userId', { userId })
+      .getOne();
+      
     if (!user) {
       throw new BadRequestException(this.t('user.TRY_AGAIN_LATER'));
     }
@@ -211,15 +234,14 @@ export class UserService {
     };
   }
 
+
   async addFavorites(userId: number, propertyId: number) {
+    // Allow removing an existing favorite even if
+    // the listing is no longer publicly available.
     const favorite = await this.favoritesRepo.findOne({
       where: {
-        user: {
-          id: userId,
-        },
-        property: {
-          id: propertyId,
-        },
+        user: { id: userId },
+        property: { id: propertyId },
       },
     });
 
@@ -232,24 +254,34 @@ export class UserService {
     }
 
     const user = await this.userRepo.findOne({
-      where: {
-        id: userId,
-      },
+      where: { id: userId },
     });
 
+    if (!user) {
+      throw new BadRequestException(
+        this.t('user.USER_OR_PROPERTY_NOT_FOUND'),
+      );
+    }
+
+    // Only active and published properties
+    // can be added to favorites.
     const property = await this.propertyRepo.findOne({
       where: {
         id: propertyId,
+        status: PropertyStatus.ACTIVE,
+        publishing: PropertyPublishing.ACTIVE,
       },
     });
 
-    if (!user || !property) {
-      throw new BadRequestException(this.t('user.USER_OR_PROPERTY_NOT_FOUND'));
+    if (!property) {
+      throw new NotFoundException(
+        'Property not found or unavailable',
+      );
     }
 
     const newFavorite = this.favoritesRepo.create({
-      user: user,
-      property: property,
+      user,
+      property,
     });
 
     await this.favoritesRepo.save(newFavorite);
@@ -261,19 +293,62 @@ export class UserService {
     };
   }
 
+
+
   async viewFavorites(userId: number) {
-    const user = await this.userRepo.findOne({ where: { id: userId } });
-    const favorites = await this.favoritesRepo.find({
-      where: { user: { id: userId } },
-      relations: {
-        property: { images: true, owner: true, agency: { image: true } },
-      },
+    const user = await this.userRepo.findOne({
+      where: { id: userId },
     });
 
     if (!user) {
-      throw new BadRequestException(this.t('user.TRY_AGAIN_LATER'));
+      throw new BadRequestException(
+        this.t('user.TRY_AGAIN_LATER'),
+      );
     }
 
-    return favorites;
+    const favorites = await this.favoritesRepo.find({
+      where: {
+        user: { id: userId },
+        property: {
+          status: PropertyStatus.ACTIVE,
+          publishing: PropertyPublishing.ACTIVE,
+        },
+      },
+      relations: {
+        property: {
+          images: true,
+          owner: true,
+          agency: { image: true },
+        },
+      },
+    });
+
+    // Preserve the existing response structure
+    // but expose only public owner information.
+    return favorites.map((favorite) => {
+      const property = favorite.property;
+
+      if (!property) {
+        return favorite;
+      }
+
+      const { owner, ...propertyData } = property;
+
+      return {
+        ...favorite,
+        property: {
+          ...propertyData,
+          owner: owner
+            ? {
+              id: owner.id,
+              name: owner.name,
+              phone: owner.phone,
+              gmailStatus: owner.gmailStatus,
+            }
+            : null,
+        },
+      };
+    });
   }
+
 }

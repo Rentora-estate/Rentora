@@ -3,6 +3,8 @@ export interface AdminJwtPayload {
   gmail: string;
   role: string;
   type: 'ADMIN';
+  jti?: string;
+  sv?: string;
   iat?: number;
   exp?: number;
 }

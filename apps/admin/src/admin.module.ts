@@ -16,8 +16,10 @@ import { SupportAdminModule } from './support-admin/support.module';
 import { I18nModule, AcceptLanguageResolver } from 'nestjs-i18n';
 import path from 'path';
 import { RedisModule } from '@app/common-rentora/redis/redis.module';
-import { ChatModule } from 'apps/rentora/src/chat/chat.module';
 import { AdminsAgencyModule } from './admins-agency/admins-agency.module';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
+import { ChatRoom, Message, PropertyAnalytic } from '@app/common-rentora/database/entity';
 
 @Module({
   imports: [
@@ -31,11 +33,24 @@ import { AdminsAgencyModule } from './admins-agency/admins-agency.module';
 
       loaderOptions: {
         path: path.join(__dirname, '/i18n/'),
-        watch: true,
+        watch: process.env.NODE_ENV !== 'production',
       },
 
       resolvers: [AcceptLanguageResolver],
     }),
+
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60000,
+        limit: 60,
+      },
+    ]),
+
+    TypeOrmModule.forFeature([
+      ChatRoom,
+      Message,
+      PropertyAnalytic
+    ]),
 
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
@@ -64,11 +79,16 @@ import { AdminsAgencyModule } from './admins-agency/admins-agency.module';
     AdminsPropertiesModule,
     SupportAdminModule,
     RedisModule,
-    ChatModule,
     AdminsAgencyModule,
   ],
 
   controllers: [AdminController],
-  providers: [AdminService],
+  providers: [
+    AdminService,
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
+  ],
 })
-export class AdminModule {}
+export class AdminModule { }

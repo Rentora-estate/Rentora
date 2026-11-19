@@ -21,6 +21,7 @@ import {
 
 import {
   apiMessage,
+  isCanceledRequest,
   propertiesApi,
   userApi,
 } from "@/lib/api";
@@ -136,71 +137,148 @@ function PropertiesCatalog({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const [currentPage, setCurrentPage] = useState(1);
+  const [hasNextPage, setHasNextPage] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+
   const isFavorites = kind === "favorites";
 
-  const load = useCallback(() => {
+
+  const load = useCallback(async (signal?: AbortSignal) => {
     setLoading(true);
     setError("");
+    setCurrentPage(1);
+    setHasNextPage(false);
 
-    let request: Promise<Property[]>;
+    try {
+      if (isFavorites) {
+        const favorites = await userApi.favorites(signal);
 
-    if (isFavorites) {
-      request = userApi.favorites().then((result) =>
-        result.map((favorite) => favorite.property),
-      );
-    } else if (query) {
-      const data: SearchParams = {};
-      const parsed = new URLSearchParams(query);
+        setItems(
+          favorites
+            .map((favorite) => favorite.property)
+            .filter(isPublicProperty),
+        );
 
-      const numericKeys = new Set([
-        "minPrice",
-        "maxPrice",
-        "rooms",
-        "area",
-        "minArea",
-        "maxArea",
-        "bedrooms",
-        "bathrooms",
-        "floor",
-        "minFloor",
-        "maxFloor",
-        "constructionYear",
-        "minConstructionYear",
-        "maxConstructionYear",
-      ]);
+        return;
+      }
 
-      parsed.forEach((value, key) => {
-        if (numericKeys.has(key)) {
-          (data as Record<string, number>)[key] = Number(value);
-        } else {
-          (data as Record<string, string>)[key] = value;
-        }
-      });
+      if (query) {
+        const data: SearchParams = {};
+        const parsed = new URLSearchParams(query);
 
-      request = propertiesApi.search(data);
-    } else {
-      request = propertiesApi.all();
-    }
+        const numericKeys = new Set([
+          "minPrice",
+          "maxPrice",
+          "rooms",
+          "area",
+          "minArea",
+          "maxArea",
+          "bedrooms",
+          "bathrooms",
+          "floor",
+          "minFloor",
+          "maxFloor",
+          "constructionYear",
+          "minConstructionYear",
+          "maxConstructionYear",
+        ]);
 
-    request
-      .then((result) => {
+        parsed.forEach((value, key) => {
+          if (numericKeys.has(key)) {
+            (data as Record<string, number>)[key] =
+              Number(value);
+          } else {
+            (data as Record<string, string>)[key] =
+              value;
+          }
+        });
+
+        const result = await propertiesApi.search(data, signal);
+
         setItems(result.filter(isPublicProperty));
-      })
-      .catch((reason) => {
-        setError(apiMessage(reason));
-      })
-      .finally(() => {
-        setLoading(false);
-      });
+        return;
+      }
+
+      // Public catalog: first page.
+      const result = await propertiesApi.getPaginated(
+        1,
+        30,
+        signal,
+      );
+
+      setItems(result.data.filter(isPublicProperty));
+      setCurrentPage(result.page);
+      setHasNextPage(result.hasNextPage);
+    } catch (reason) {
+      if (isCanceledRequest(reason)) return;
+      setError(apiMessage(reason));
+      setItems([]);
+    } finally {
+      if (!signal?.aborted) setLoading(false);
+    }
   }, [isFavorites, query]);
 
   useEffect(() => {
-    const timer = window.setTimeout(load, 0);
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => void load(controller.signal), 0);
 
     return () => {
       window.clearTimeout(timer);
+      controller.abort();
     };
   }, [load]);
+
+
+  const loadMore = useCallback(async () => {
+    if (
+      isFavorites ||
+      query ||
+      loading ||
+      loadingMore ||
+      !hasNextPage
+    ) {
+      return;
+    }
+
+    setLoadingMore(true);
+    setError("");
+
+    try {
+      const nextPage = currentPage + 1;
+
+      const result = await propertiesApi.getPaginated(
+        nextPage,
+        30,
+      );
+
+      setItems((previous) => {
+        const existingIds = new Set(
+          previous.map((property) => property.id),
+        );
+
+        const newProperties = result.data
+          .filter(isPublicProperty)
+          .filter((property) => !existingIds.has(property.id));
+
+        return [...previous, ...newProperties];
+      });
+
+      setCurrentPage(result.page);
+      setHasNextPage(result.hasNextPage);
+    } catch (reason) {
+      setError(apiMessage(reason));
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [
+    isFavorites,
+    query,
+    loading,
+    loadingMore,
+    hasNextPage,
+    currentPage,
+  ]);
 
   const sortedItems = useMemo(() => {
     if (isFavorites) {
@@ -568,7 +646,7 @@ function PropertiesCatalog({
 
               <div>
                 <strong>{error}</strong>
-                <button type="button" onClick={load}>
+                <button type="button" onClick={() => void load()}>
                   {t("common.tryAgain")}
                 </button>
               </div>
@@ -580,17 +658,17 @@ function PropertiesCatalog({
               <div className={styles.propertyGrid}>
                 {loading
                   ? [1, 2, 3, 4, 5, 6].map((item) => (
-                      <PropertySkeleton key={item} />
-                    ))
+                    <PropertySkeleton key={item} />
+                  ))
                   : catalogItems.map((property) => (
-                      <PropertyCard
-                        key={property.id}
-                        property={property}
-                        onFavorite={
-                          isFavorites ? load : undefined
-                        }
-                      />
-                    ))}
+                    <PropertyCard
+                      key={property.id}
+                      property={property}
+                      onFavorite={
+                        isFavorites ? () => void load() : undefined
+                      }
+                    />
+                  ))}
               </div>
             )}
 
@@ -634,6 +712,29 @@ function PropertiesCatalog({
                 {t("search.allHomesFeatured")}
               </div>
             )}
+
+          {!loading && !error && !query && hasNextPage && (
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "center",
+                marginTop: 28,
+                marginBottom: 24,
+              }}
+            >
+              <button
+                type="button"
+                onClick={loadMore}
+                disabled={loadingMore}
+                className={styles.loginButton}
+              >
+                {loadingMore
+                  ? "Loading..."
+                  : "Load more properties"}
+              </button>
+            </div>
+          )}
+
         </section>
       </div>
     </main>
@@ -764,7 +865,7 @@ function getFilterLabel(
     case "category":
       return (
         categoryLabels[
-          value as keyof typeof categoryLabels
+        value as keyof typeof categoryLabels
         ] || value
       );
 

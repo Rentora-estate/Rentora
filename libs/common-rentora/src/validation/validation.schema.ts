@@ -29,4 +29,26 @@ export const validationSchema = Joi.object({
 
   OPENAI_API_KEY: Joi.string().required(),
   OPENAI_MODEL: Joi.string().required(),
+
+  AI_DAILY_LIMIT: Joi.number().integer().min(1).max(1000).default(20),
+  AI_RATE_LIMIT: Joi.number().integer().min(1).max(100).default(6),
+  AI_RATE_WINDOW_SECONDS: Joi.number().integer().min(1).max(3600).default(60),
+  AI_MAX_HISTORY_TURNS: Joi.number().integer().min(1).max(30).default(8),
+  AI_HISTORY_TTL_SECONDS: Joi.number()
+    .integer()
+    .min(60)
+    .max(604800)
+    .default(86400),
+  AI_MAX_OUTPUT_TOKENS: Joi.number().integer().min(64).max(2000).default(450),
+  AI_MAX_RESPONSE_CHARACTERS: Joi.number()
+    .integer()
+    .min(500)
+    .max(12000)
+    .default(4000),
+  AI_TIMEOUT_MS: Joi.number().integer().min(1000).max(120000).default(15000),
+  
+  GOOGLE_CLIENT_ID: Joi.string().required(),
+  GOOGLE_CLIENT_SECRET: Joi.string().required(),
+  GOOGLE_CALLBACK_URL: Joi.string().required()
+
 });

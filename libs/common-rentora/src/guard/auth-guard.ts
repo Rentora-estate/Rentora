@@ -1,3 +1,4 @@
+
 import {
   CanActivate,
   ExecutionContext,
@@ -16,6 +17,7 @@ interface UserJwtPayload {
   phone?: string;
   temp?: boolean;
   jti: string;
+  sv?: string;
   iat?: number;
   exp?: number;
 }
@@ -40,55 +42,104 @@ export class AuthGuard implements CanActivate {
     private readonly configService: ConfigService,
   ) {}
 
-  async canActivate(context: ExecutionContext): Promise<boolean> {
-    const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
+  async canActivate(
+    context: ExecutionContext,
+  ): Promise<boolean> {
+    const request =
+      context.switchToHttp().getRequest<AuthenticatedRequest>();
 
     const authHeader = request.headers.authorization;
 
     if (!authHeader) {
-      throw new UnauthorizedException('You are not authorized, please login');
+      throw new UnauthorizedException(
+        'You are not authorized, please login',
+      );
     }
 
     const [bearer, token] = authHeader.split(' ');
 
     if (bearer !== 'Bearer' || !token) {
-      throw new UnauthorizedException('Invalid authorization header format');
+      throw new UnauthorizedException(
+        'Invalid authorization header format',
+      );
     }
 
     let payload: UserJwtPayload;
 
     try {
-      payload = this.jwtService.verify<UserJwtPayload>(token, {
-        secret: this.configService.getOrThrow<string>('JWT_SECRET'),
-      });
+      payload = this.jwtService.verify<UserJwtPayload>(
+        token,
+        {
+          secret:
+            this.configService.getOrThrow<string>(
+              'JWT_SECRET',
+            ),
+        },
+      );
     } catch {
       try {
-        payload = this.jwtService.verify<UserJwtPayload>(token, {
-          secret: this.configService.getOrThrow<string>('JWT_SECRET1'),
-        });
+        payload = this.jwtService.verify<UserJwtPayload>(
+          token,
+          {
+            secret:
+              this.configService.getOrThrow<string>(
+                'JWT_SECRET1',
+              ),
+          },
+        );
       } catch {
-        throw new UnauthorizedException('User is not authorized');
+        throw new UnauthorizedException(
+          'User is not authorized',
+        );
       }
     }
 
-    if (!payload.jti) {
-      throw new UnauthorizedException('Invalid token');
+    if (
+      !payload.jti ||
+      !Number.isInteger(payload.sub) ||
+      payload.sub <= 0
+    ) {
+      throw new UnauthorizedException(
+        'Invalid token',
+      );
     }
 
+    // 1. Check individual token revocation.
     const blacklisted = await this.redisService.get(
       `blacklist:token:${payload.jti}`,
     );
 
     if (blacklisted) {
-      throw new UnauthorizedException('Token has been revoked');
+      throw new UnauthorizedException(
+        'Token has been revoked',
+      );
     }
 
+    // 2. Check account blocking.
     const blockedUser = await this.redisService.get(
       `blocked:user:${payload.sub}`,
     );
 
     if (blockedUser) {
-      throw new UnauthorizedException('Your account has been blocked');
+      throw new UnauthorizedException(
+        'Your account has been blocked',
+      );
+    }
+
+    // 3. Check whether all previous sessions
+    // have been revoked after a password reset.
+    const currentSessionVersion =
+      await this.redisService.get(
+        `auth:session-version:${payload.sub}`,
+      );
+
+    if (
+      currentSessionVersion !== null &&
+      payload.sv !== currentSessionVersion
+    ) {
+      throw new UnauthorizedException(
+        'Session expired. Please sign in again.',
+      );
     }
 
     request.user = {

@@ -50,7 +50,7 @@ function AuthInput({ label, hint, icon, endAdornment, inputRef, className = "", 
     <span className={authStyles.fieldName}>{label}</span>
     <span className={authStyles.inputShell}>
       {icon && <span className={authStyles.inputIcon} aria-hidden="true">{icon}</span>}
-      <input {...props} ref={inputRef} id={id} className={`${authStyles.input} ${icon ? authStyles.inputWithIcon : ""} ${endAdornment ? authStyles.inputWithAction : ""} ${className}`} aria-describedby={hintId}/>
+      <input {...props} ref={inputRef} id={id} className={`${authStyles.input} ${icon ? authStyles.inputWithIcon : ""} ${endAdornment ? authStyles.inputWithAction : ""} ${className}`} aria-describedby={hintId} />
       {endAdornment}
     </span>
     {hint && <small className={authStyles.fieldHint} id={hintId}>{hint}</small>}
@@ -67,8 +67,8 @@ function PasswordField({ label, hint, ...props }: Omit<AuthInputProps, "type" | 
     label={label}
     hint={hint}
     type={visible ? "text" : "password"}
-    icon={<LockKeyhole size={18}/>}
-    endAdornment={<button type="button" className={authStyles.passwordToggle} onClick={() => setVisible((current) => !current)} aria-label={actionLabel} aria-pressed={visible}>{visible ? <EyeOff size={18}/> : <Eye size={18}/>}</button>}
+    icon={<LockKeyhole size={18} />}
+    endAdornment={<button type="button" className={authStyles.passwordToggle} onClick={() => setVisible((current) => !current)} aria-label={actionLabel} aria-pressed={visible}>{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button>}
   />;
 }
 
@@ -82,7 +82,7 @@ function AuthHeading({ eyebrow, title, copy }: { eyebrow: string; title: string;
 
 function SubmitButton({ busy, busyLabel, children, disabled = false }: { busy: boolean; busyLabel: string; children: React.ReactNode; disabled?: boolean }) {
   return <button type="submit" disabled={busy || disabled} className={authStyles.submit} aria-busy={busy}>
-    {busy && <LoaderCircle className={authStyles.spinner} aria-hidden="true" size={18}/>}
+    {busy && <LoaderCircle className={authStyles.spinner} aria-hidden="true" size={18} />}
     <span>{busy ? busyLabel : children}</span>
   </button>;
 }
@@ -91,14 +91,14 @@ export function AuthView({ mode }: { mode: string }) {
   const { t } = useI18n();
   const wide = mode === "register";
   return <main className={authStyles.page} data-auth-mode={mode}>
-    <div className={authStyles.ambient} aria-hidden="true"/>
+    <div className={authStyles.ambient} aria-hidden="true" />
     <div className={authStyles.viewport}>
       <section className={`${authStyles.card} ${wide ? authStyles.cardWide : ""}`}>
         <div className={authStyles.brandRow}>
-          <Link href="/" aria-label={t("navigation.homeLabel")} className={authStyles.logo}><RentoraLogo size="auth"/></Link>
-          <span className={authStyles.secureMark}><ShieldCheck aria-hidden="true" size={15}/></span>
+          <Link href="/" aria-label={t("navigation.homeLabel")} className={authStyles.logo}><RentoraLogo size="auth" /></Link>
+          <span className={authStyles.secureMark}><ShieldCheck aria-hidden="true" size={15} /></span>
         </div>
-        {mode === "login" ? <Login/> : mode === "register" ? <Register/> : mode === "verify-email" ? <Verify/> : <Forgot/>}
+        {mode === "login" ? <Login /> : mode === "register" ? <Register /> : mode === "verify-email" ? <Verify /> : <Forgot />}
       </section>
     </div>
   </main>;
@@ -131,13 +131,13 @@ function Login() {
   };
 
   return <div className={authStyles.content}>
-    <AuthHeading eyebrow={t("auth.welcomeBack")} title={t("auth.signIn")} copy={t("auth.signInCopy")}/>
+    <AuthHeading eyebrow={t("auth.welcomeBack")} title={t("auth.signIn")} copy={t("auth.signInCopy")} />
     <form onSubmit={submit} className={authStyles.form} noValidate={false}>
-      <AuthInput label={t("auth.email")} type="email" inputMode="email" autoComplete="email" spellCheck={false} required value={gmail} onChange={(event) => setGmail(event.target.value)} placeholder="you@example.com" icon={<Mail size={18}/>}/>
-      <PasswordField label={t("auth.password")} autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)}/>
+      <AuthInput label={t("auth.email")} type="email" inputMode="email" autoComplete="email" spellCheck={false} required value={gmail} onChange={(event) => setGmail(event.target.value)} placeholder="you@example.com" icon={<Mail size={18} />} />
+      <PasswordField label={t("auth.password")} autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} />
       <SubmitButton busy={busy} busyLabel={t("auth.signingIn")}>{t("auth.signIn")}</SubmitButton>
     </form>
-    <Notice error={error} success={notice}/>
+    <Notice error={error} success={notice} />
     <div className={authStyles.linkRow}>
       <Link href="/forgot-password">{t("auth.forgotPassword")}</Link>
       <Link href="/register">{t("auth.createAccount")}</Link>
@@ -170,16 +170,16 @@ function Register() {
   };
 
   return <div className={authStyles.content}>
-    <AuthHeading eyebrow={t("auth.createAccount")} title={t("auth.register")} copy={t("auth.registerCopy")}/>
+    <AuthHeading eyebrow={t("auth.createAccount")} title={t("auth.register")} copy={t("auth.registerCopy")} />
     <form onSubmit={submit} className={`${authStyles.form} ${authStyles.registerGrid}`}>
-      <AuthInput label={t("auth.name")} autoComplete="name" required value={data.name} onChange={change("name")} icon={<UserRound size={18}/>}/>
-      <AuthInput label={t("profile.age")} type="number" inputMode="numeric" autoComplete="off" min="18" max="99" required value={data.age} onChange={change("age")}/>
-      <div className={authStyles.phoneField}><PhoneInput value={data.phone} onChange={(phone) => setData((current) => ({ ...current, phone }))}/></div>
-      <AuthInput label={t("auth.email")} type="email" inputMode="email" autoComplete="email" spellCheck={false} required value={data.gmail} onChange={change("gmail")} placeholder="you@example.com" icon={<Mail size={18}/>}/>
-      <div className={authStyles.fullRow}><PasswordField label={t("auth.password")} hint={t("auth.passwordHint")} autoComplete="new-password" minLength={8} required value={data.password} onChange={change("password")}/></div>
+      <AuthInput label={t("auth.name")} autoComplete="name" required value={data.name} onChange={change("name")} icon={<UserRound size={18} />} />
+      <AuthInput label={t("profile.age")} type="number" inputMode="numeric" autoComplete="off" min="18" max="99" required value={data.age} onChange={change("age")} />
+      <div className={authStyles.phoneField}><PhoneInput value={data.phone} onChange={(phone) => setData((current) => ({ ...current, phone }))} /></div>
+      <AuthInput label={t("auth.email")} type="email" inputMode="email" autoComplete="email" spellCheck={false} required value={data.gmail} onChange={change("gmail")} placeholder="you@example.com" icon={<Mail size={18} />} />
+      <div className={authStyles.fullRow}><PasswordField label={t("auth.password")} hint={t("auth.passwordHint")} autoComplete="new-password" minLength={8} required value={data.password} onChange={change("password")} /></div>
       <div className={authStyles.fullRow}><SubmitButton busy={busy} busyLabel={t("auth.registering")}>{t("auth.register")}</SubmitButton></div>
     </form>
-    <Notice error={error} success=""/>
+    <Notice error={error} success="" />
     <p className={authStyles.switchCopy}>{t("auth.alreadyAccount")} <Link href="/login">{t("auth.signIn")}</Link></p>
   </div>;
 }
@@ -241,34 +241,34 @@ function Verify() {
   };
 
   return <div className={authStyles.content}>
-      <AuthHeading eyebrow={t("auth.verificationCode")} title={t("auth.verifyTitle")} copy={t("auth.verifyCopy")}/>
-      <form onSubmit={verify} className={authStyles.form}>
-        <AuthInput
-          inputRef={codeRef}
-          label={t("auth.verificationCode")}
-          type="text"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          autoCapitalize="none"
-          required
-          value={code}
-          onChange={(event) => setCode(event.target.value)}
-          placeholder={t("auth.verificationCode")}
-          icon={<ShieldCheck size={18}/>}
-        />
-        <SubmitButton busy={busy} busyLabel={t("auth.verifying")} disabled={!code.trim()}>{t("auth.verify")}</SubmitButton>
-      </form>
-      <button
-        type="button"
-        onClick={send}
-        disabled={sending || busy}
-        className={authStyles.secondaryAction}
-      >
-        {sending && <LoaderCircle className={authStyles.spinner} aria-hidden="true" size={16}/>} {sending ? t("auth.sending") : t("auth.sendCode")}
-      </button>
-      <Notice error={error} success={success}/>
-      <Link className={authStyles.backLink} href="/login"><ArrowLeft size={15}/>{t("auth.backToLogin")}</Link>
-    </div>;
+    <AuthHeading eyebrow={t("auth.verificationCode")} title={t("auth.verifyTitle")} copy={t("auth.verifyCopy")} />
+    <form onSubmit={verify} className={authStyles.form}>
+      <AuthInput
+        inputRef={codeRef}
+        label={t("auth.verificationCode")}
+        type="text"
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        autoCapitalize="none"
+        required
+        value={code}
+        onChange={(event) => setCode(event.target.value)}
+        placeholder={t("auth.verificationCode")}
+        icon={<ShieldCheck size={18} />}
+      />
+      <SubmitButton busy={busy} busyLabel={t("auth.verifying")} disabled={!code.trim()}>{t("auth.verify")}</SubmitButton>
+    </form>
+    <button
+      type="button"
+      onClick={send}
+      disabled={sending || busy}
+      className={authStyles.secondaryAction}
+    >
+      {sending && <LoaderCircle className={authStyles.spinner} aria-hidden="true" size={16} />} {sending ? t("auth.sending") : t("auth.sendCode")}
+    </button>
+    <Notice error={error} success={success} />
+    <Link className={authStyles.backLink} href="/login"><ArrowLeft size={15} />{t("auth.backToLogin")}</Link>
+  </div>;
 }
 
 function Forgot() {
@@ -305,8 +305,11 @@ function Forgot() {
     setError("");
     setSuccess("");
     try {
-      await authApi.newPassword({ code: code.trim(), newPassword: password });
-      setStep("complete");
+      await authApi.newPassword({
+        gmail: gmail.trim().toLowerCase(),
+        code: code.trim(),
+        newPassword: password,
+      }); setStep("complete");
     } catch (reason) {
       setError(apiMessage(reason));
     } finally {
@@ -315,22 +318,22 @@ function Forgot() {
   };
 
   if (step === "complete") return <div className={authStyles.content}>
-    <div className={authStyles.completeIcon}><CircleCheck aria-hidden="true" size={28}/></div>
-    <AuthHeading eyebrow={t("auth.resetPassword")} title={t("auth.resetCompleteTitle")} copy={t("auth.resetCompleteCopy")}/>
+    <div className={authStyles.completeIcon}><CircleCheck aria-hidden="true" size={28} /></div>
+    <AuthHeading eyebrow={t("auth.resetPassword")} title={t("auth.resetCompleteTitle")} copy={t("auth.resetCompleteCopy")} />
     <Link href="/login" className={authStyles.primaryLink}>{t("auth.signIn")}</Link>
   </div>;
 
   return <div className={authStyles.content}>
-    <AuthHeading eyebrow={step === "request" ? t("auth.forgotPassword") : t("auth.verificationCode")} title={step === "request" ? t("auth.forgotTitle") : t("auth.newPassword")} copy={step === "request" ? t("auth.forgotCopy") : t("auth.codeSentCopy")}/>
+    <AuthHeading eyebrow={step === "request" ? t("auth.forgotPassword") : t("auth.verificationCode")} title={step === "request" ? t("auth.forgotTitle") : t("auth.newPassword")} copy={step === "request" ? t("auth.forgotCopy") : t("auth.codeSentCopy")} />
     {step === "request" ? <form onSubmit={requestCode} className={authStyles.form}>
-      <AuthInput label={t("auth.email")} type="email" inputMode="email" autoComplete="email" spellCheck={false} required value={gmail} onChange={(event) => setGmail(event.target.value)} placeholder="you@example.com" icon={<Mail size={18}/>}/>
+      <AuthInput label={t("auth.email")} type="email" inputMode="email" autoComplete="email" spellCheck={false} required value={gmail} onChange={(event) => setGmail(event.target.value)} placeholder="you@example.com" icon={<Mail size={18} />} />
       <SubmitButton busy={busy} busyLabel={t("auth.sending")}>{t("auth.sendCode")}</SubmitButton>
     </form> : <form onSubmit={resetPassword} className={authStyles.form}>
-      <AuthInput label={t("auth.verificationCode")} type="text" inputMode="numeric" autoComplete="one-time-code" autoCapitalize="none" required value={code} onChange={(event) => setCode(event.target.value)} icon={<ShieldCheck size={18}/>}/>
-      <PasswordField label={t("auth.newPassword")} autoComplete="new-password" required value={password} onChange={(event) => setPassword(event.target.value)}/>
+      <AuthInput label={t("auth.verificationCode")} type="text" inputMode="numeric" autoComplete="one-time-code" autoCapitalize="none" required value={code} onChange={(event) => setCode(event.target.value)} icon={<ShieldCheck size={18} />} />
+      <PasswordField label={t("auth.newPassword")} autoComplete="new-password" required value={password} onChange={(event) => setPassword(event.target.value)} />
       <SubmitButton busy={busy} busyLabel={t("auth.resetting")} disabled={!code.trim() || !password}>{t("auth.resetPassword")}</SubmitButton>
     </form>}
-    <Notice error={error} success={success}/>
+    <Notice error={error} success={success} />
     <div className={authStyles.recoveryActions}>
       {step === "request" ? <button type="button" onClick={() => { setStep("reset"); setError(""); setSuccess(""); }}>{t("auth.haveCode")}</button> : <button type="button" onClick={() => { setStep("request"); setError(""); setSuccess(""); }}>{t("auth.useDifferentEmail")}</button>}
       <Link href="/login">{t("auth.backToLogin")}</Link>

@@ -14,6 +14,7 @@ import {
 } from '@app/common-rentora/database/entity';
 
 import { AnalyticService } from '../analytic/analytic.service';
+import { PropertyStatus, PropertyPublishing } from '@app/common-rentora';
 
 export type ChatMessageResponse = {
   id: number;
@@ -37,7 +38,7 @@ export class ChatService {
 
     private readonly i18n: I18nService,
     private readonly analyticService: AnalyticService,
-  ) {}
+  ) { }
 
   private t(key: string, args?: Record<string, any>): string {
     return this.i18n.t(key, {
@@ -95,10 +96,35 @@ export class ChatService {
     }));
   }
 
-  async createRoom(data: { propertyId: number; clientId: number }) {
+
+  private toSafeRoom(room: ChatRoom) {
+    const { owner, client, ...roomData } = room;
+
+    const safeUser = (user: typeof owner) => ({
+      id: user.id,
+      name: user.name,
+      phone: user.phone,
+    });
+
+    return {
+      ...roomData,
+      owner: owner ? safeUser(owner) : null,
+      client: client ? safeUser(client) : null,
+    };
+  }
+
+
+  async createRoom(data: {
+    propertyId: number;
+    clientId: number;
+  }) {
+    // A new chat can only be created for
+    // an active, publicly approved listing.
     const property = await this.propertyRepository.findOne({
       where: {
         id: data.propertyId,
+        status: PropertyStatus.ACTIVE,
+        publishing: PropertyPublishing.ACTIVE,
       },
       relations: {
         owner: true,
@@ -106,27 +132,25 @@ export class ChatService {
     });
 
     if (!property) {
-      throw new BadRequestException(this.t('chat.PROPERTY_NOT_FOUND'));
+      throw new BadRequestException(
+        this.t('chat.PROPERTY_NOT_FOUND'),
+      );
     }
 
     if (property.owner.id === data.clientId) {
-      throw new BadRequestException(this.t('chat.CANNOT_CHAT_WITH_YOURSELF'));
+      throw new BadRequestException(
+        this.t('chat.CANNOT_CHAT_WITH_YOURSELF'),
+      );
     }
 
     const existingRoom = await this.chatRoomRepository.findOne({
       where: {
-        property: {
-          id: data.propertyId,
-        },
-        client: {
-          id: data.clientId,
-        },
+        property: { id: data.propertyId },
+        client: { id: data.clientId },
       },
       relations: {
         property: {
-          agency: {
-            image: true,
-          },
+          agency: { image: true },
         },
         owner: true,
         client: true,
@@ -134,7 +158,7 @@ export class ChatService {
     });
 
     if (existingRoom) {
-      return existingRoom;
+      return this.toSafeRoom(existingRoom);
     }
 
     const room = this.chatRoomRepository.create({
@@ -149,28 +173,43 @@ export class ChatService {
 
     await this.analyticService.addChat(data.propertyId);
 
-    return savedRoom;
+    // Load relations so new and existing rooms
+    // have the same API response structure.
+    const createdRoom = await this.chatRoomRepository.findOne({
+      where: { id: savedRoom.id },
+      relations: {
+        property: {
+          agency: { image: true },
+        },
+        owner: true,
+        client: true,
+      },
+    });
+
+    if (!createdRoom) {
+      throw new BadRequestException(
+        this.t('chat.ROOM_NOT_FOUND'),
+      );
+    }
+
+    return this.toSafeRoom(createdRoom);
   }
 
+
+
   async getUserRooms(userId: number) {
-    return this.chatRoomRepository.find({
+    const rooms = await this.chatRoomRepository.find({
       where: [
         {
-          owner: {
-            id: userId,
-          },
+          owner: { id: userId },
         },
         {
-          client: {
-            id: userId,
-          },
+          client: { id: userId },
         },
       ],
       relations: {
         property: {
-          agency: {
-            image: true,
-          },
+          agency: { image: true },
         },
         owner: true,
         client: true,
@@ -179,7 +218,10 @@ export class ChatService {
         createdAt: 'DESC',
       },
     });
+
+    return rooms.map((room) => this.toSafeRoom(room));
   }
+
 
   async checkRoomAccess(roomId: number, userId: number) {
     const room = await this.chatRoomRepository.findOne({

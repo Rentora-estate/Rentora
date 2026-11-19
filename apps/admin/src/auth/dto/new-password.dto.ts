@@ -1,10 +1,24 @@
-import { IsNotEmpty, IsNumber, IsStrongPassword } from 'class-validator';
+
+import {
+  IsEmail,
+  IsNotEmpty,
+  IsString,
+  IsStrongPassword,
+  Matches,
+} from 'class-validator';
 
 export class NewPassowrdDto {
-  @IsNumber()
+  @IsEmail()
   @IsNotEmpty()
+  gmail: string;
+
+  @IsString()
+  @Matches(/^\d{7}$/, {
+    message: 'Code must contain exactly 7 digits',
+  })
   code: string;
 
+  @IsString()
   @IsStrongPassword()
   @IsNotEmpty()
   newPassword: string;

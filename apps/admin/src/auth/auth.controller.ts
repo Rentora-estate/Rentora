@@ -8,10 +8,11 @@ import { LoginDto } from 'apps/rentora/src/auth/dto/login.dto';
 import { changeAdminPasswordDto } from './dto/change-password.dto';
 import { SendCodeChangePasswordDto } from './dto/send-code-change-password';
 import { NewPassowrdDto } from './dto/new-password.dto';
+import { Throttle } from '@nestjs/throttler';
 
 @Controller('admin-auth')
 export class AdminAuthController {
-  constructor(private readonly authservice: AdminAuthService) {}
+  constructor(private readonly authservice: AdminAuthService) { }
 
   @Post('create')
   @UseGuards(AdminAuthGuard)
@@ -20,6 +21,12 @@ export class AdminAuthController {
   }
 
   @Post('login')
+  @Throttle({
+    default: {
+      limit: 5,
+      ttl: 60000,
+    },
+  })
   loginAdmin(@Body() body: LoginDto) {
     return this.authservice.loginAdmin(body);
   }
@@ -34,11 +41,23 @@ export class AdminAuthController {
   }
 
   @Post('sendCode')
+  @Throttle({
+    default: {
+      limit: 3,
+      ttl: 60000,
+    },
+  })
   sendCode(@Body() body: SendCodeChangePasswordDto) {
     return this.authservice.SendCodeforgetPassword(body);
   }
 
   @Post('newPassword')
+  @Throttle({
+    default: {
+      limit: 5,
+      ttl: 60000,
+    },
+  })
   newPassord(@Body() body: NewPassowrdDto) {
     return this.authservice.acceptNewpassword(body);
   }

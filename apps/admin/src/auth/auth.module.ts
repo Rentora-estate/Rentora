@@ -10,11 +10,12 @@ import { AdminAuthService } from './auth.service';
 import { AdminAuthGuard } from '@app/common-rentora/guard';
 import { EmailModule } from '@app/common-rentora/smtp';
 import { JwtConfig } from '@app/common-rentora/interfaces';
+import { RedisModule } from '@app/common-rentora';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Admin, AdminSecretcode]),
-    EmailModule,
+    EmailModule,RedisModule,
 
     JwtModule.registerAsync({
       imports: [ConfigModule],
@@ -27,7 +28,7 @@ import { JwtConfig } from '@app/common-rentora/interfaces';
         return {
           secret: jwtConfig.JWT_SECRET2,
           signOptions: {
-            expiresIn: '1d',
+            expiresIn: '1h',
           },
         };
       },

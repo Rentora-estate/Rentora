@@ -55,6 +55,7 @@ export function RentoraAiPanel() {
     loading,
     error,
     draft,
+    quota,
     setDraft,
     closePanel,
     sendMessage,
@@ -276,6 +277,15 @@ export function RentoraAiPanel() {
                     copy.panelSubtitle
                   }
                 </p>
+
+                {quota && (
+                  <span className={styles.quota}>
+                    {copy.requestsRemaining.replace(
+                      "{count}",
+                      String(quota.remaining),
+                    )}
+                  </span>
+                )}
               </div>
             </div>
 

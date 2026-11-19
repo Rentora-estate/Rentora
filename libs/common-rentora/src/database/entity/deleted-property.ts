@@ -22,6 +22,6 @@ export class PropertyDeletionLog extends Base {
   propertyId: number;
 
   @ManyToOne(() => Admin, { onDelete: 'SET NULL' })
-  @JoinColumn({ name: 'admin_id' })
+  @JoinColumn({ name: 'admin_id' }) 
   admin: Admin | null;
 }

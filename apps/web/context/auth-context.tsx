@@ -6,6 +6,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from "react";
 import { useRouter } from "next/navigation";
@@ -15,6 +16,9 @@ import {
   clearUserSession,
   emitAuthFailure,
   getAuthFailureKind,
+  getUserToken,
+  isCurrentUserToken,
+  setUserToken,
   type AuthFailureKind,
   USER_TOKEN_KEY,
 } from "@/lib/auth-session";
@@ -23,6 +27,7 @@ import type { User } from "@/types/models";
 type AuthContextValue = {
   user: User | null;
   loading: boolean;
+  sessionVersion: number;
   authNotice: AuthFailureKind | "signed-out" | null;
 
   signIn: (gmail: string, password: string) => Promise<void>;
@@ -53,6 +58,11 @@ export function AuthProvider({
 
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [sessionVersion, setSessionVersion] = useState(0);
+  const refreshInFlightRef = useRef<{
+    token: string;
+    promise: Promise<void>;
+  } | null>(null);
 
   const [authNotice, setAuthNotice] = useState<
     AuthFailureKind | "signed-out" | null
@@ -61,6 +71,7 @@ export function AuthProvider({
   const clearState = useCallback(() => {
     clearUserSession();
     setUser(null);
+    setSessionVersion((version) => version + 1);
   }, []);
 
   useEffect(() => {
@@ -84,19 +95,91 @@ export function AuthProvider({
     };
   }, [clearState, router]);
 
-  const refresh = useCallback(async () => {
-    try {
-      const currentUser = await userApi.me();
-      setUser(currentUser);
-    } catch {
-      clearState();
+  const refresh = useCallback((): Promise<void> => {
+    const token = getUserToken();
+
+    if (!token) {
+      setUser(null);
+      return Promise.resolve();
     }
+
+    if (refreshInFlightRef.current?.token === token) {
+      return refreshInFlightRef.current.promise;
+    }
+
+    const promise = (async () => {
+      try {
+        const currentUser = await userApi.me();
+
+        if (!isCurrentUserToken(token)) return;
+
+        setUser((previous) => sameUser(previous, currentUser) ? previous : currentUser);
+      } catch {
+        // Do not let a response belonging to an older session clear a newer JWT.
+        if (isCurrentUserToken(token)) clearState();
+      }
+    })();
+
+    refreshInFlightRef.current = { token, promise };
+    void promise.finally(() => {
+      if (refreshInFlightRef.current?.promise === promise) {
+        refreshInFlightRef.current = null;
+      }
+    });
+
+    return promise;
   }, [clearState]);
+
+  const activateSession = useCallback(
+    async (accessToken: string) => {
+      const token = accessToken.trim();
+      setUserToken(token);
+
+      try {
+        const currentUser = await userApi.me();
+
+        if (!isCurrentUserToken(token)) {
+          throw new Error('Authentication session changed during sign-in');
+        }
+
+        setUser(currentUser);
+        setSessionVersion((version) => version + 1);
+      } catch (error) {
+        if (isCurrentUserToken(token)) clearState();
+        throw error;
+      }
+    },
+    [clearState],
+  );
 
   useEffect(() => {
     void Promise.resolve()
       .then(refresh)
       .finally(() => setLoading(false));
+  }, [refresh]);
+
+  useEffect(() => {
+    const synchronizeSession = () => {
+      if (!getUserToken()) {
+        setUser(null);
+        return;
+      }
+
+      void refresh();
+    };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === USER_TOKEN_KEY) synchronizeSession();
+    };
+
+    window.addEventListener('storage', onStorage);
+    window.addEventListener('focus', synchronizeSession);
+    window.addEventListener('pageshow', synchronizeSession);
+
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('focus', synchronizeSession);
+      window.removeEventListener('pageshow', synchronizeSession);
+    };
   }, [refresh]);
 
   const signIn = async (gmail: string, password: string) => {
@@ -106,12 +189,7 @@ export function AuthProvider({
         password,
       });
 
-      localStorage.setItem(
-        USER_TOKEN_KEY,
-        data.accessToken,
-      );
-
-      await refresh();
+      await activateSession(data.accessToken);
       setAuthNotice(null);
     } catch (error) {
       const failure = getAuthFailureKind(error);
@@ -133,12 +211,7 @@ export function AuthProvider({
   }) => {
     const result = await authApi.register(data);
 
-    localStorage.setItem(
-      USER_TOKEN_KEY,
-      result.accessToken,
-    );
-
-    await refresh();
+    await activateSession(result.accessToken);
     setAuthNotice(null);
   };
 
@@ -152,18 +225,9 @@ export function AuthProvider({
     }
 
     try {
-      localStorage.setItem(
-        USER_TOKEN_KEY,
-        accessToken,
-      );
-
-      const currentUser = await userApi.me();
-
-      setUser(currentUser);
+      await activateSession(accessToken);
       setAuthNotice(null);
     } catch (error) {
-      clearState();
-
       const failure = getAuthFailureKind(error);
 
       if (failure === "account-blocked") {
@@ -175,7 +239,7 @@ export function AuthProvider({
   };
 
   const signOut = async () => {
-    const token = localStorage.getItem(USER_TOKEN_KEY);
+    const token = getUserToken();
 
     try {
       if (token) {
@@ -200,6 +264,7 @@ export function AuthProvider({
       value={{
         user,
         loading,
+        sessionVersion,
         authNotice,
         signIn,
         signUp,
@@ -212,6 +277,10 @@ export function AuthProvider({
       {children}
     </AuthContext.Provider>
   );
+}
+
+function sameUser(first: User | null, second: User) {
+  return first !== null && JSON.stringify(first) === JSON.stringify(second);
 }
 
 export function useAuth() {

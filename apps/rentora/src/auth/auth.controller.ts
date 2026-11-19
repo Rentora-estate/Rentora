@@ -37,7 +37,7 @@ export class AuthController {
   constructor(
     private readonly authservice: AuthService,
     private readonly redis: RedisService,
-  ) {}
+  ) { }
 
   @Post('register')
   @Throttle({ default: { limit: 5, ttl: 60000 } })
@@ -56,7 +56,15 @@ export class AuthController {
     return this.authservice.sendVerifyCode(body);
   }
 
+
   @Post('Verify')
+  @UseGuards(AuthGuard)
+  @Throttle({
+    default: {
+      limit: 5,
+      ttl: 60000,
+    },
+  })
   async verifyEMail(
     @Body() body: VerifyEmailDto,
     @AuthUser('id') userId: number,
@@ -64,15 +72,30 @@ export class AuthController {
     return this.authservice.VerifyEmail(body, userId);
   }
 
+
+
   @Post('forget')
+  @Throttle({
+    default: {
+      limit: 3,
+      ttl: 60000,
+    },
+  })
   async forget(@Body() body: forgetPasswordDto) {
     return this.authservice.forgetPassword(body);
   }
 
   @Post('NewPassword')
+  @Throttle({
+    default: {
+      limit: 5,
+      ttl: 60000,
+    },
+  })
   async newPassword(@Body() body: ChangedPassword) {
     return this.authservice.acceptChangePassword(body);
   }
+
 
   @Post('logout')
   @UseGuards(AuthGuard)
@@ -85,7 +108,7 @@ export class AuthController {
 
   @Get('google')
   @UseGuards(googleAuthGuard)
-  googlelogin(): void {}
+  googlelogin(): void { }
 
   @Get('google/callback')
   @UseGuards(googleAuthGuard)

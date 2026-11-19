@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   Param,
+  ParseIntPipe,
   Patch,
   Post,
   Query,
@@ -20,14 +21,26 @@ import { changePropertyDto } from './dto/change-property.dto';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { CreateReportDto } from './dto/create-report.dto';
 import { PropertyMapDto } from './dto/property-map.dto';
+import { CatalogPaginationDto } from './dto/catalog-pagination.dto';
 
 @Controller('properties')
 export class PropertiesController {
-  constructor(private readonly propertyservice: PropertiesService) {}
+  constructor(private readonly propertyservice: PropertiesService) { }
 
   @Post('create')
   @UseGuards(AuthGuard)
-  @UseInterceptors(FilesInterceptor('photos', 10))
+
+  @UseInterceptors(
+    FilesInterceptor('photos', 10, {
+      limits: {
+        files: 10,
+        fileSize: 8 * 1024 * 1024,
+        fields: 40,
+        fieldSize: 64 * 1024,
+        parts: 50,
+      },
+    }),
+  )
   createProperty(
     @Body() body: CreatePropertyDto,
     @AuthUser('id') userid: number,
@@ -39,7 +52,7 @@ export class PropertiesController {
   @Patch(':id')
   @UseGuards(AuthGuard)
   updateProperty(
-    @Param('id') propId: number,
+    @Param('id', ParseIntPipe) propId: number,
     @Body() body: changePropertyDto,
     @AuthUser('id') userId: number,
   ) {
@@ -53,24 +66,29 @@ export class PropertiesController {
   }
 
   @Get(':id/price-history')
-  viewPriceHistory(@Param('id') propId: number) {
+  viewPriceHistory(@Param('id', ParseIntPipe) propId: number) {
     return this.propertyservice.viewPriceHistory(propId);
   }
 
   @Delete(':id')
   @UseGuards(AuthGuard)
-  deleteProperty(@Param('id') propId: number, @AuthUser('id') userId: number) {
+  deleteProperty(@Param('id', ParseIntPipe) propId: number, @AuthUser('id') userId: number) {
     return this.propertyservice.deleteProperty(userId, propId);
   }
 
   @Post('find/:id')
-  findeProperty(@Param('id') propId: number) {
+  findeProperty(@Param('id', ParseIntPipe) propId: number) {
     return this.propertyservice.findProperty(propId);
   }
 
   @Get('map')
   viewPropertiesOnMap(@Query() dto: PropertyMapDto) {
     return this.propertyservice.viewPropertiesOnMap(dto);
+  }
+
+  @Get('featured')
+  featuredProperties() {
+    return this.propertyservice.featuredProperties();
   }
 
   @Get()
@@ -80,13 +98,13 @@ export class PropertiesController {
 
   @Post('archive/:id')
   @UseGuards(AuthGuard)
-  archiveProperty(@AuthUser('id') userId: number, @Param('id') propId: number) {
+  archiveProperty(@AuthUser('id') userId: number, @Param('id', ParseIntPipe) propId: number) {
     return this.propertyservice.achiveProperty(propId, userId);
   }
 
   @Post('restore/:id')
   @UseGuards(AuthGuard)
-  restoreProperty(@AuthUser('id') userId: number, @Param('id') propId: number) {
+  restoreProperty(@AuthUser('id') userId: number, @Param('id', ParseIntPipe) propId: number) {
     return this.propertyservice.restoreProperty(propId, userId);
   }
 
@@ -94,8 +112,8 @@ export class PropertiesController {
   @UseGuards(AuthGuard)
   propertyCompare(
     @AuthUser('id') userId: number,
-    @Param('id1') propId1: number,
-    @Param('id2') propId2: number,
+    @Param('id1', ParseIntPipe) propId1: number,
+    @Param('id2', ParseIntPipe) propId2: number,
   ) {
     return this.propertyservice.compareProperties(userId, propId1, propId2);
   }
@@ -105,7 +123,7 @@ export class PropertiesController {
   reportProperty(
     @Body() body: CreateReportDto,
     @AuthUser('id') userId: number,
-    @Param('id') propId: number,
+    @Param('id', ParseIntPipe) propId: number,
   ) {
     return this.propertyservice.createPropertyReport(body, userId, propId);
   }
@@ -127,7 +145,17 @@ export class PropertiesController {
 
   @Post('boops/:id')
   @UseGuards(AuthGuard)
-  activateBoops(@AuthUser('id') userId: number, @Param('id') propId: number) {
+  activateBoops(@AuthUser('id') userId: number, @Param('id', ParseIntPipe) propId: number) {
     return this.propertyservice.activateBoops(userId, propId);
+  }
+
+
+  @Get('catalog')
+  getPaginatedCatalog(
+    @Query() pagination: CatalogPaginationDto,
+  ) {
+    return this.propertyservice.paginatedProperties(
+      pagination,
+    );
   }
 }

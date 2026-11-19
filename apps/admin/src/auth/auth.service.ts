@@ -3,6 +3,7 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -18,9 +19,10 @@ import { LoginAdminDto } from './dto/login.dto';
 import { SenderService } from '@app/common-rentora/smtp';
 import { changeAdminPasswordDto } from './dto/change-password.dto';
 import { SendCodeChangePasswordDto } from './dto/send-code-change-password';
-import { randomCode } from '@app/common-rentora/helpers';
 import { NewPassowrdDto } from './dto/new-password.dto';
 import { I18nContext, I18nService } from 'nestjs-i18n';
+import { RedisService } from '@app/common-rentora';
+import { createHmac, randomInt, randomUUID } from 'crypto';
 
 @Injectable()
 export class AdminAuthService {
@@ -37,9 +39,37 @@ export class AdminAuthService {
     private readonly configService: ConfigService,
     private readonly senderservice: SenderService,
     private readonly i18n: I18nService,
+    private readonly redisService: RedisService,
   ) {
     this.jwtconfig = this.configService.get('JWTCONFIG') as IJwtconfig;
   }
+
+
+  private adminResetEmailKey(gmail: string): string {
+    const email = gmail.trim().toLowerCase();
+
+    return createHmac(
+      'sha256',
+      this.jwtconfig.JWT_SECRET2,
+    )
+      .update(`admin-reset-email:${email}`)
+      .digest('hex');
+  }
+
+  private adminResetCodeHash(
+    gmail: string,
+    code: string,
+  ): string {
+    const email = gmail.trim().toLowerCase();
+
+    return createHmac(
+      'sha256',
+      this.jwtconfig.JWT_SECRET2,
+    )
+      .update(`admin-reset-code:${email}:${code}`)
+      .digest('hex');
+  }
+
 
   private t(key: string, args?: Record<string, any>): string {
     return this.i18n.t(key, {
@@ -48,12 +78,20 @@ export class AdminAuthService {
     });
   }
 
+
   private async generateToken(admin: Admin) {
+    const sessionVersion =
+      await this.redisService.get(
+        `admin:session-version:${admin.id}`,
+      );
+
     const token = await this.jwtservice.signAsync({
       sub: admin.id,
       gmail: admin.gmail,
       role: admin.adminRole,
       type: 'ADMIN',
+      jti: randomUUID(),
+      sv: sessionVersion ?? undefined,
     });
 
     return {
@@ -61,28 +99,58 @@ export class AdminAuthService {
     };
   }
 
+
   async loginAdmin(dto: LoginAdminDto) {
-    const admin = await this.adminrepo.findOne({
-      where: {
-        gmail: dto.gmail,
-      },
-    });
+    const gmail = dto.gmail.trim().toLowerCase();
 
-    if (!admin) {
-      throw new NotFoundException(this.t('adminAuth.ADMIN_NOT_FOUND'));
+    const accountKey = createHmac(
+      'sha256',
+      this.jwtconfig.JWT_SECRET2,
+    )
+      .update(`admin-login:${gmail}`)
+      .digest('hex');
+
+    const attemptsKey = `admin:login:attempts:${accountKey}`;
+
+    const attempts = await this.redisService.get(attemptsKey);
+
+    if (attempts && Number(attempts) >= 5) {
+      throw new UnauthorizedException(
+        'Invalid email or password',
+      );
     }
 
-    const isMatch = await bcrypt.compare(dto.password, admin.password);
+    const admin = await this.adminrepo
+      .createQueryBuilder('admin')
+      .addSelect('admin.password')
+      .where('LOWER(admin.gmail) = :gmail', { gmail })
+      .getOne();
 
-    if (!isMatch) {
-      throw new BadRequestException(this.t('adminAuth.INCORRECT_CREDENTIALS'));
+    const passwordValid =
+      admin?.password
+        ? await bcrypt.compare(dto.password, admin.password)
+        : false;
+
+    if (!admin || !passwordValid) {
+      await this.redisService.incrementWithExpiry(
+        attemptsKey,
+        15 * 60,
+      );
+
+      throw new UnauthorizedException(
+        'Invalid email or password',
+      );
     }
+
+    await this.redisService.delete(attemptsKey);
 
     if (admin.gmail) {
-      try {
-        void this.senderservice.sendEmail({
+      void this.senderservice
+        .sendEmail({
           to: admin.gmail,
-          from: process.env.SMTP_FROM || 'no-reply@rentora.am',
+          from:
+            process.env.SMTP_FROM ||
+            'no-reply@rentora.am',
           subject: 'Admin Sign-In Notification — Rentora',
           template: 'admin-login-message',
           context: {
@@ -92,14 +160,15 @@ export class AdminAuthService {
             loginTime: new Date().toLocaleString(),
             year: new Date().getFullYear(),
           },
+        })
+        .catch(() => {
+          // Login remains successful even if email fails.
         });
-      } catch (error) {
-        throw new BadRequestException('Please try again later');
-      }
     }
 
-    return await this.generateToken(admin);
+    return this.generateToken(admin);
   }
+
 
   async createAdmin(dto: CreateAdminDto, adminId: number) {
     const superAdmin = await this.adminrepo.findOne({
@@ -129,8 +198,10 @@ export class AdminAuthService {
     const password = await bcrypt.hash(dto.password, 10);
 
     const newAdmin = this.adminrepo.create({
-      ...dto,
+      name: dto.name,
+      gmail: dto.gmail.trim().toLowerCase(),
       password,
+      adminRole: adminRoleEnum.admin,
     });
 
     await this.adminrepo.save(newAdmin);
@@ -169,7 +240,18 @@ export class AdminAuthService {
       );
     }
 
-    admin.password = await bcrypt.hash(dto.newPassword, 10);
+    const newPasswordHash = await bcrypt.hash(
+      dto.newPassword,
+      10,
+    );
+
+    // Revoke existing admin JWTs before saving.
+    await this.redisService.set(
+      `admin:session-version:${admin.id}`,
+      randomUUID(),
+    );
+
+    admin.password = newPasswordHash;
 
     await this.adminrepo.save(admin);
 
@@ -214,113 +296,178 @@ export class AdminAuthService {
     };
   }
 
-  async SendCodeforgetPassword(dto: SendCodeChangePasswordDto) {
-    const admin = await this.adminrepo.findOne({ where: { gmail: dto.gmail } });
+  async SendCodeforgetPassword(
+    dto: SendCodeChangePasswordDto,
+  ) {
+    const gmail = dto.gmail.trim().toLowerCase();
 
-    if (!admin) {
-      throw new BadRequestException(this.t('adminAuth.TRY_AGAIN_LATER'));
+    const emailKey = this.adminResetEmailKey(gmail);
+
+    const genericResponse = {
+      message:
+        'If the administrator account exists, a verification code will be sent.',
+    };
+
+    const rate =
+      await this.redisService.incrementWithExpiry(
+        `admin:reset:requests:${emailKey}`,
+        3600,
+      );
+
+    if (rate.count > 3) {
+      return genericResponse;
     }
 
-    await this.secretCodeRepo.delete({
-      admin: { id: admin.id },
+    const admin = await this.adminrepo.findOne({
+      where: { gmail },
     });
 
-    const generated = this.secretCodeRepo.create({
-      code: randomCode().toString(),
-      admin: admin,
-      expiresAt: new Date(Date.now() + 10 * 60 * 1000),
-    });
-    await this.secretCodeRepo.save(generated);
+    if (!admin) {
+      return genericResponse;
+    }
 
-    if (admin.gmail) {
-      void this.senderservice.sendEmail({
+    const code = randomInt(
+      1_000_000,
+      10_000_000,
+    ).toString();
+
+    const challengeKey =
+      `admin:reset:challenge:${emailKey}`;
+
+    const codeHash = this.adminResetCodeHash(
+      gmail,
+      code,
+    );
+
+    await this.redisService.set(
+      challengeKey,
+      codeHash,
+      600,
+    );
+
+    try {
+      const sent = await this.senderservice.sendEmail({
         to: admin.gmail,
-        from: process.env.SMTP_FROM || 'no-reply@rentora.am',
-        subject: 'Admin Verification Code — Rentora',
+        from:
+          process.env.SMTP_FROM ||
+          'no-reply@rentora.am',
+        subject: 'Admin Password Reset — Rentora',
         template: 'forget-password',
         context: {
           name: admin.name || admin.gmail,
-          code: generated.code,
+          code,
           year: new Date().getFullYear(),
         },
       });
+
+      if (sent === false) {
+        await this.redisService.delete(challengeKey);
+      }
+    } catch {
+      await this.redisService.delete(challengeKey);
     }
 
-    return {
-      message: this.t('adminAuth.SECRET_CODE_SENT', { email: admin.gmail }),
-    };
+    return genericResponse;
   }
 
+
   async acceptNewpassword(dto: NewPassowrdDto) {
-    const secret = await this.secretCodeRepo.findOne({
-      where: { code: dto.code },
-      relations: { admin: true },
-    });
+    const gmail = dto.gmail.trim().toLowerCase();
 
-    if (!secret || !secret.admin) {
-      throw new BadRequestException(this.t('adminAuth.INVALID_CREDENTIALS'));
-    }
+    const emailKey =
+      this.adminResetEmailKey(gmail);
 
-    if (secret.expiresAt < new Date()) {
-      await this.secretCodeRepo.remove(secret);
+    const challengeKey =
+      `admin:reset:challenge:${emailKey}`;
 
+    const attemptsKey =
+      `admin:reset:attempts:${emailKey}`;
+
+    const expectedHash =
+      this.adminResetCodeHash(
+        gmail,
+        dto.code,
+      );
+
+    const result =
+      await this.redisService.consumePasswordResetCode(
+        challengeKey,
+        attemptsKey,
+        expectedHash,
+      );
+
+    if (result === 'blocked') {
       throw new BadRequestException(
-        this.t('adminAuth.VERIFICATION_CODE_EXPIRED'),
+        'Too many attempts. Please try again later.',
       );
     }
 
-    const admin = secret.admin;
+    if (result !== 'valid') {
+      throw new BadRequestException(
+        'Invalid or expired verification code',
+      );
+    }
 
-    const hashPassword = await bcrypt.hash(dto.newPassword, 10);
-    admin.password = hashPassword;
+    const admin = await this.adminrepo.findOne({
+      where: { gmail },
+    });
 
-    const samePassword = await bcrypt.compare(dto.newPassword, admin.password);
+    if (!admin) {
+      throw new BadRequestException(
+        'Invalid verification code',
+      );
+    }
+
+    const samePassword = await bcrypt.compare(
+      dto.newPassword,
+      admin.password,
+    );
 
     if (samePassword) {
       throw new BadRequestException(
-        this.t('adminAuth.NEW_PASSWORD_MUST_BE_DIFFERENT_PREVIOUS'),
+        this.t(
+          'adminAuth.NEW_PASSWORD_MUST_BE_DIFFERENT_PREVIOUS',
+        ),
       );
     }
 
+    const hashPassword = await bcrypt.hash(
+      dto.newPassword,
+      10,
+    );
+
+    // Revoke existing admin JWTs.
+    await this.redisService.set(
+      `admin:session-version:${admin.id}`,
+      randomUUID(),
+    );
+
+    admin.password = hashPassword;
     await this.adminrepo.save(admin);
-    await this.secretCodeRepo.remove(secret);
 
     if (admin.gmail) {
-      void this.senderservice.sendEmail({
-        to: admin.gmail,
-        from: process.env.SMTP_FROM || 'no-reply@rentora.am',
-        subject: 'Admin Password Changed — Rentora',
-        template: 'admin-password',
-        context: {
-          name: admin.name || admin.gmail,
-          gmail: admin.gmail,
-          role: admin.adminRole,
-          changedAt: new Date().toLocaleString(),
-          year: new Date().getFullYear(),
-        },
-      });
+      void this.senderservice
+        .sendEmail({
+          to: admin.gmail,
+          from:
+            process.env.SMTP_FROM ||
+            'no-reply@rentora.am',
+          subject: 'Admin Password Changed — Rentora',
+          template: 'admin-password',
+          context: {
+            name: admin.name || admin.gmail,
+            gmail: admin.gmail,
+            role: admin.adminRole,
+            changedAt: new Date().toLocaleString(),
+            year: new Date().getFullYear(),
+          },
+        })
+        .catch(() => { });
     }
 
-    const SuperGmail = process.env.SUPER_ADMIN;
-
-    if (SuperGmail) {
-      void this.senderservice.sendEmail({
-        to: SuperGmail,
-        from: process.env.SMTP_FROM || 'no-reply@rentora.am',
-        subject: 'Rentora Admin Password Changed',
-        template: 'admin-password',
-        context: {
-          name: admin.name || admin.gmail,
-          gmail: admin.gmail,
-          adminName: admin.name,
-          adminEmail: admin.gmail,
-          role: admin.adminRole,
-          changedAt: new Date().toLocaleString(),
-          year: new Date().getFullYear(),
-        },
-      });
-    }
-
-    return { message: this.t('adminAuth.PASSWORD_CHANGED') };
+    return {
+      message: this.t('adminAuth.PASSWORD_CHANGED'),
+    };
   }
+
 }

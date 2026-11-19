@@ -20,6 +20,7 @@ import {
   UserRound,
   UserPlus,
   X,
+  ShieldCheck,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -34,8 +35,8 @@ import { RentoraLogo } from "./rentora-logo";
 const isActive = (path: string, href: string) =>
   href === "/properties"
     ? path === "/properties" ||
-      path.startsWith("/properties/") ||
-      path === "/search"
+    path.startsWith("/properties/") ||
+    path === "/search"
     : path === href || path.startsWith(`${href}/`);
 
 type AgencyMenuState = "checking" | "exists" | "missing" | "error";
@@ -103,9 +104,8 @@ function LanguageSelector({ compact = false }: { compact?: boolean }) {
   return (
     <div
       ref={root}
-      className={`language-selector ${
-        compact ? "language-selector-mobile" : ""
-      }`}
+      className={`language-selector ${compact ? "language-selector-mobile" : ""
+        }`}
     >
       <button
         type="button"
@@ -383,8 +383,8 @@ export function Header() {
 
   const agencyRefreshKey =
     pathname === "/my-agency" ||
-    pathname === "/agency/create" ||
-    pathname === "/profile"
+      pathname === "/agency/create" ||
+      pathname === "/profile"
       ? pathname
       : "";
 
@@ -393,7 +393,6 @@ export function Header() {
     let active = true;
 
     if (!user) return;
-
     const userId = user.id;
 
     agencyApi
@@ -422,7 +421,7 @@ export function Header() {
     return () => {
       active = false;
     };
-  }, [user, agencyRefreshKey]);
+  }, [user?.id, agencyRefreshKey]);
 
   const filters = queryWithSearchParams(params).toString();
 
@@ -487,6 +486,11 @@ export function Header() {
       icon: CircleHelp,
     },
     {
+      href: "/trust",
+      label: t("navigation.trust"),
+      icon: ShieldCheck,
+    },
+    {
       href: "/subscription",
       label: t("subscription.managePlan"),
       icon: CreditCard,
@@ -532,16 +536,15 @@ export function Header() {
                 <Link
                   key={link.section}
                   href={link.href}
-                  className={`nav-link ${
-                    isActive(
-                      pathname,
-                      link.section === "explore"
-                        ? "/properties"
-                        : link.href,
-                    )
-                      ? "is-active"
-                      : ""
-                  }`}
+                  className={`nav-link ${isActive(
+                    pathname,
+                    link.section === "explore"
+                      ? "/properties"
+                      : link.href,
+                  )
+                    ? "is-active"
+                    : ""
+                    }`}
                 >
                   <Icon size={15} />
                   {link.label}
@@ -578,9 +581,8 @@ export function Header() {
                   onClick={() =>
                     setAccountOpen((value) => !value)
                   }
-                  className={`account-menu-trigger ${
-                    accountOpen ? "is-open" : ""
-                  }`}
+                  className={`account-menu-trigger ${accountOpen ? "is-open" : ""
+                    }`}
                   aria-label={
                     user.name || t("navigation.profile")
                   }
@@ -628,7 +630,7 @@ export function Header() {
                       onClick={() => setAccountOpen(false)}
                       aria-current={
                         pathname === "/my-agency" ||
-                        pathname === "/agency/create"
+                          pathname === "/agency/create"
                           ? "page"
                           : undefined
                       }
@@ -882,21 +884,59 @@ export function Header() {
                     </div>
                   </section>
 
-                  <section className="mobile-navigation-group" aria-labelledby="mobile-account-title">
+
+                  <section
+                    className="mobile-navigation-group"
+                    aria-labelledby="mobile-account-title"
+                  >
                     <p id="mobile-account-title">{t("navigation.account")}</p>
+
                     <div className="mobile-navigation-list">
-                      <Link href="/profile" onClick={() => setOpen(false)} className={`mobile-navigation-link ${isActive(pathname, "/profile") ? "is-active" : ""}`}>
-                        <span className="mobile-navigation-link-icon"><UserRound size={18} /></span>
+                      <Link
+                        href="/profile"
+                        onClick={() => setOpen(false)}
+                        className={`mobile-navigation-link ${isActive(pathname, "/profile") ? "is-active" : ""}`}
+                      >
+                        <span className="mobile-navigation-link-icon">
+                          <UserRound size={18} />
+                        </span>
                         <span>{t("navigation.profile")}</span>
-                        <ChevronRight size={15} className="mobile-navigation-link-arrow" aria-hidden="true" />
+                        <ChevronRight size={15} className="mobile-navigation-link-arrow" />
                       </Link>
-                      <Link href="/support" onClick={() => setOpen(false)} className={`mobile-navigation-link ${isActive(pathname, "/support") ? "is-active" : ""}`}>
-                        <span className="mobile-navigation-link-icon"><CircleHelp size={18} /></span>
+
+                      <Link
+                        href="/support"
+                        onClick={() => setOpen(false)}
+                        className={`mobile-navigation-link ${isActive(pathname, "/support") ? "is-active" : ""}`}
+                      >
+                        <span className="mobile-navigation-link-icon">
+                          <CircleHelp size={18} />
+                        </span>
                         <span>{t("navigation.support")}</span>
-                        <ChevronRight size={15} className="mobile-navigation-link-arrow" aria-hidden="true" />
+                        <ChevronRight size={15} className="mobile-navigation-link-arrow" />
                       </Link>
-                      <button type="button" className="mobile-navigation-link mobile-navigation-logout" onClick={handleSignOut}>
-                        <span className="mobile-navigation-link-icon"><LogOut size={18} /></span>
+
+                      <Link
+                        href="/trust"
+                        onClick={() => setOpen(false)}
+                        className={`mobile-navigation-link ${isActive(pathname, "/trust") ? "is-active" : ""}`}
+                        aria-current={isActive(pathname, "/trust") ? "page" : undefined}
+                      >
+                        <span className="mobile-navigation-link-icon">
+                          <ShieldCheck size={18} />
+                        </span>
+                        <span>{t("navigation.trust")}</span>
+                        <ChevronRight size={15} className="mobile-navigation-link-arrow" />
+                      </Link>
+
+                      <button
+                        type="button"
+                        className="mobile-navigation-link mobile-navigation-logout"
+                        onClick={handleSignOut}
+                      >
+                        <span className="mobile-navigation-link-icon">
+                          <LogOut size={18} />
+                        </span>
                         <span>{t("navigation.logOut")}</span>
                       </button>
                     </div>
@@ -919,46 +959,63 @@ export function Header() {
                 </section>
               )}
             </div>
-          </nav>
-        </div>
-      )}
+          </nav >
+        </div >
+      )
+      }
     </>
   );
 }
 
 export function Footer() {
   const { t } = useI18n();
+  const year = new Date().getFullYear();
 
   return (
-    <footer className="mt-auto border-t border-[#e7dfd4] bg-[#fbf9f5]">
-      <div className="shell flex flex-col gap-5 py-12 text-sm text-stone-500 md:flex-row md:items-center md:justify-between">
-        <Link
-          href="/"
-          aria-label={t("navigation.homeLabel")}
-          className="site-brand-link"
-        >
-          <RentoraLogo size="footer" />
-        </Link>
-
-        <p>{t("navigation.rentoraTagline")}</p>
-
-        <div className="flex gap-5">
-          <Link href="/properties">
-            {t("navigation.homes")}
-          </Link>
-
-          <Link href="/messages">
-            {t("navigation.messages")}
-          </Link>
-
+    <footer className="site-footer">
+      <div className="shell site-footer__main">
+        <div className="site-footer__brand">
           <Link
-            href="/favorites"
-            className="flex items-center gap-1"
+            href="/"
+            aria-label={t("navigation.homeLabel")}
+            className="site-footer__brand-link"
           >
-            <Heart size={14} />
-            {t("navigation.saved")}
+            <RentoraLogo variant="light" size="footer" />
           </Link>
+          <p>{t("navigation.rentoraTagline")}</p>
         </div>
+
+        <nav
+          className="site-footer__navigation"
+          aria-label={t("footer.navigationLabel")}
+        >
+          <div className="site-footer__group">
+            <p>{t("footer.discover")}</p>
+            <Link href="/properties">{t("footer.exploreHomes")}</Link>
+            <Link href="/map">{t("navigation.map")}</Link>
+            <Link href="/agencies">{t("footer.agencies")}</Link>
+            <Link href="/trust">{t("navigation.trust")}</Link>
+          </div>
+
+          <div className="site-footer__group">
+            <p>{t("footer.decide")}</p>
+            <Link href="/favorites">{t("navigation.savedHomes")}</Link>
+            <Link href="/compare">{t("footer.compare")}</Link>
+            <Link href="/messages">{t("navigation.messages")}</Link>
+          </div>
+
+          <div className="site-footer__group">
+            <p>{t("footer.owners")}</p>
+            <Link href="/properties/create">{t("navigation.addListing")}</Link>
+            <Link href="/subscription">{t("footer.plans")}</Link>
+            <Link href="/support">{t("navigation.support")}</Link>
+          </div>
+        </nav>
+      </div>
+
+      <div className="shell site-footer__bottom">
+        <p>© {year} Rentora. {t("footer.rights")}</p>
+        <p>{t("footer.armenia")}</p>
       </div>
     </footer>
   );

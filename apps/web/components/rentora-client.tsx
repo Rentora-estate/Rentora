@@ -41,6 +41,7 @@ import {
   MyAgencyPage,
 } from "./agency-pages";
 import { getStoredLocale } from "@/lib/i18n";
+import { TrustView } from "./trust-view";
 
 export function RentoraClient() {
   return (
@@ -108,6 +109,8 @@ function LocalizedRentoraClient() {
               </NeedLogin>
             ) : path === "/compare" ? (
               <CompareView />
+            ) : path === "/trust" ? (
+              <TrustView />
             ) : path === "/support" ? (
               <NeedLogin>
                 <SupportView />

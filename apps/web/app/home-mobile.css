@@ -705,21 +705,6 @@
     display: none;
   }
 
-  body:has(.rentora-home--redesign) footer .shell {
-    gap: 17px;
-    padding-top: 31px;
-    padding-bottom: max(34px, calc(24px + env(safe-area-inset-bottom)));
-  }
-
-  body:has(.rentora-home--redesign) footer .shell > p {
-    font-size: 0.78rem;
-  }
-
-  body:has(.rentora-home--redesign) footer .shell > div a {
-    min-height: 42px;
-    border-bottom: 1px solid #eee4d9;
-  }
-
   html[lang="ru"] .rentora-home--redesign .rentora-home-hero h1 {
     max-width: 13.5ch;
     font-size: clamp(2.25rem, 9.7vw, 3rem);

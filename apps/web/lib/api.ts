@@ -26,9 +26,10 @@ import type {
 import { getStoredLocale, t } from '@/lib/i18n';
 
 import {
+  authFailureBelongsToSession,
   emitAuthFailure,
   getAuthFailureKind,
-  USER_TOKEN_KEY,
+  getUserToken,
 } from '@/lib/auth-session';
 
 type MessageResponse = {
@@ -64,6 +65,16 @@ type ChatRoomApiResponse = {
   client?: User | null;
   createdAt?: string;
 };
+
+export interface PaginatedProperties {
+  data: Property[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+}
 
 function normalizeChatRoom(room: ChatRoomApiResponse): ChatRoom {
   const propertyId = room.propertyId ?? room.property?.id;
@@ -115,9 +126,6 @@ export function getSocketServerUrl(): string {
     const configuredIsLocal =
       /^(localhost|127\.0\.0\.1|192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3})$/.test(socketUrl.hostname);
 
-    const currentIsLocal =
-      currentHost === 'localhost' || currentHost === '127.0.0.1';
-
     if (configuredIsLocal && socketUrl.hostname !== currentHost) {
       socketUrl.hostname = currentHost;
     }
@@ -134,7 +142,7 @@ export const api = axios.create({
 
 api.interceptors.request.use((config) => {
   if (typeof window !== 'undefined') {
-    const token = localStorage.getItem(USER_TOKEN_KEY);
+    const token = getUserToken();
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
@@ -156,8 +164,20 @@ api.interceptors.response.use(
 
       const isPublicAuthRequest = requestUrl.startsWith('/auth/');
       const failure = isPublicAuthRequest ? null : getAuthFailureKind(error);
+      const requestHeaders = axios.isAxiosError(error)
+        ? error.config?.headers
+        : undefined;
+      const requestAuthorization = requestHeaders?.get
+        ? requestHeaders.get('Authorization')
+        : requestHeaders?.Authorization;
+      const currentToken = getUserToken();
 
-      if (failure && localStorage.getItem(USER_TOKEN_KEY)) {
+      // A late 401 from a request made before login (or with an older token)
+      // must never invalidate the newly established session.
+      if (
+        failure &&
+        authFailureBelongsToSession(requestAuthorization, currentToken)
+      ) {
         emitAuthFailure(failure);
       }
     }
@@ -261,7 +281,7 @@ export const authApi = {
       .post<MessageResponse>('/auth/forget', { gmail })
       .then((response) => response.data),
 
-  newPassword: (data: { code: string; newPassword: string }) =>
+  newPassword: (data: { gmail: string; code: string; newPassword: string }) =>
     api
       .post<MessageResponse>('/auth/NewPassword', data)
       .then((response) => response.data),
@@ -328,27 +348,53 @@ export const subscriptionApi = {
  * ============================================================
  */
 
+// Concurrent React consumers share public property reads. This is intentionally
+// an in-flight cache only: navigation still receives fresh server data, while a
+// development remount cannot increment property views twice.
+const propertyReadRequests = new Map<string, Promise<unknown>>();
+
+export const isCanceledRequest = (reason: unknown) => axios.isCancel(reason);
+
 export const propertiesApi = {
+  getPaginated: (
+    page: number = 1,
+    limit: number = 20,
+    signal?: AbortSignal,
+  ): Promise<PaginatedProperties> =>
+    api
+      .get<PaginatedProperties>('/properties/catalog', {
+        params: { page, limit },
+        signal,
+      })
+      .then((response) => response.data),
+  
   all: () =>
     api.get<Property[]>('/properties').then((response) => response.data),
 
-  map: (bounds: PropertyMapBounds, filters: SearchParams = {}) =>
+  featured: (signal?: AbortSignal) =>
+    api
+      .get<Property[]>('/properties/featured', { signal })
+      .then((response) => response.data),
+
+  map: (bounds: PropertyMapBounds, filters: SearchParams = {}, signal?: AbortSignal) =>
     api
       .get<Property[]>('/properties/map', {
         params: {
           ...bounds,
           ...filters,
         },
+        signal,
       })
       .then((response) => response.data),
 
-  myMap: (bounds: PropertyMapBounds, filters: SearchParams = {}) =>
+  myMap: (bounds: PropertyMapBounds, filters: SearchParams = {}, signal?: AbortSignal) =>
     api
       .get<Property[]>('/properties/my/map', {
         params: {
           ...bounds,
           ...filters,
         },
+        signal,
       })
       .then((response) => response.data),
 
@@ -359,19 +405,36 @@ export const propertiesApi = {
       return Promise.reject(new Error('Invalid property id'));
     }
 
-    return api
+    const key = `property:${propertyId}`;
+    const pending = propertyReadRequests.get(key);
+    if (pending) return pending as Promise<Property>;
+
+    const request = api
       .post<Property>(`/properties/find/${propertyId}`)
-      .then((response) => response.data);
+      .then((response) => response.data)
+      .finally(() => propertyReadRequests.delete(key));
+
+    propertyReadRequests.set(key, request);
+    return request;
   },
 
-  priceHistory: (id: string | number) =>
-    api
-      .get<PropertyPriceHistoryEntry[]>(`/properties/${id}/price-history`)
-      .then((response) => response.data),
+  priceHistory: (id: string | number) => {
+    const key = `price-history:${id}`;
+    const pending = propertyReadRequests.get(key);
+    if (pending) return pending as Promise<PropertyPriceHistoryEntry[]>;
 
-  search: (params: SearchParams) =>
+    const request = api
+      .get<PropertyPriceHistoryEntry[]>(`/properties/${id}/price-history`)
+      .then((response) => response.data)
+      .finally(() => propertyReadRequests.delete(key));
+
+    propertyReadRequests.set(key, request);
+    return request;
+  },
+
+  search: (params: SearchParams, signal?: AbortSignal) =>
     api
-      .get<Property[]>('/search', { params })
+      .get<Property[]>('/search', { params, signal })
       .then((response) => response.data),
 
   mine: () =>
@@ -473,13 +536,13 @@ export const userApi = {
   update: (data: FormData) =>
     api.post<User>('/user/change', data).then((response) => response.data),
 
-  favorites: () =>
+  favorites: (signal?: AbortSignal) =>
     api
       .get<
         Array<{
           property: Property;
         }>
-      >('/user/fav')
+      >('/user/fav', { signal })
       .then((response) => response.data),
 
   toggleFavorite: (id: number) =>

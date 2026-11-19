@@ -1,8 +1,17 @@
-import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 
 import { ChatService } from './chat.service';
 import { AuthGuard } from '@app/common-rentora/guard';
 import { AuthUser } from '@app/common-rentora/decorators';
+import { CreateChatRoomDto } from './dto/create-chat-room.dto';
 
 @Controller('chat')
 export class ChatController {
@@ -11,7 +20,7 @@ export class ChatController {
   @Post('room')
   @UseGuards(AuthGuard)
   async createRoom(
-    @Body() data: { propertyId: number },
+    @Body() data: CreateChatRoomDto,
     @AuthUser('id') clientId: number,
   ) {
     return await this.chatService.createRoom({
@@ -29,7 +38,7 @@ export class ChatController {
   @Get(':roomId/messages')
   @UseGuards(AuthGuard)
   async getMessages(
-    @Param('roomId') roomId: number,
+    @Param('roomId', ParseIntPipe) roomId: number,
     @AuthUser('id') userId: number,
   ) {
     await this.chatService.checkRoomAccess(roomId, userId);

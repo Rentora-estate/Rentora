@@ -80,7 +80,17 @@ export function ProfilePage() {
     agencyApi
       .mine()
       .then(setAgency)
-      .catch(() => setAgency(null))
+      .catch((error) => {
+        const status = (
+          error as { response?: { status?: number } }
+        ).response?.status;
+
+        if (status === 404) {
+          setAgency(null);
+        } else {
+          console.error("Failed to load agency");
+        }
+      })
       .finally(() => setAgencyLoading(false));
 
     propertiesApi
@@ -508,11 +518,11 @@ export function ProfilePage() {
                         {subscription.expiresAt && subscription.plan !== "FREE"
                           ? subscription.autoRenew
                             ? t("subscription.renewsOn", {
-                                date: formatDate(subscription.expiresAt),
-                              })
+                              date: formatDate(subscription.expiresAt),
+                            })
                             : t("subscription.validUntil", {
-                                date: formatDate(subscription.expiresAt),
-                              })
+                              date: formatDate(subscription.expiresAt),
+                            })
                           : t("subscription.currentPlan")}
                       </p>
                     </div>

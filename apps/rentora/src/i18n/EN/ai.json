@@ -1,0 +1,7 @@
+{
+  "OFF_TOPIC": "I can help only with real estate and Rentora. Ask me about finding, comparing or publishing a home.",
+  "DAILY_LIMIT": "You have reached today’s Rentora AI limit. Please try again after the daily reset.",
+  "RATE_LIMIT": "You are sending requests too quickly. Please wait a moment and try again.",
+  "TEMPORARILY_UNAVAILABLE": "Rentora AI is temporarily unavailable. Please try again shortly.",
+  "UNSUPPORTED_TOOL": "I could not complete that property request. Please try rephrasing it."
+}

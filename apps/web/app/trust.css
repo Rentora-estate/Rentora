@@ -1,0 +1,358 @@
+
+/* Rentora Trust & Safety — EN/RU/AM */
+
+.trust-page {
+  background: #f7f3ed;
+  color: #33251e;
+  padding: clamp(40px, 6vw, 90px) 20px;
+}
+
+.trust-page__container {
+  width: 100%;
+  max-width: 1160px;
+  margin-inline: auto;
+  min-width: 0;
+}
+
+/* Hero */
+
+.trust-page__hero {
+  max-width: 760px;
+  margin-bottom: 48px;
+}
+
+.trust-page__eyebrow {
+  color: #a77b4b;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.6;
+}
+
+.trust-page__hero h1 {
+  margin: 18px 0;
+  font-size: clamp(32px, 5vw, 64px);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+
+.trust-page__hero > p {
+  max-width: 660px;
+  margin: 0;
+  color: #74675d;
+  font-size: clamp(15px, 1.5vw, 18px);
+  line-height: 1.75;
+}
+
+/* Overview cards */
+
+.trust-page__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.trust-page__card {
+  min-width: 0;
+  padding: clamp(24px, 3vw, 38px);
+  background: #fffdfa;
+  border: 1px solid #e9dfd3;
+  border-radius: 22px;
+  box-shadow: 0 12px 35px rgba(51, 37, 30, 0.035);
+}
+
+.trust-page__number {
+  display: inline-flex;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #f0e5d8;
+  color: #73513a;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.trust-page__card h2 {
+  margin: 22px 0 12px;
+  font-size: clamp(21px, 2vw, 27px);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.trust-page__card > p {
+  margin: 0;
+  color: #76685e;
+  font-size: 15px;
+  line-height: 1.85;
+  overflow-wrap: break-word;
+}
+
+/* Detailed rules */
+
+.trust-details {
+  min-width: 0;
+  margin-top: clamp(48px, 6vw, 76px);
+}
+
+.trust-details__heading {
+  max-width: 760px;
+  margin-bottom: 28px;
+}
+
+.trust-details__heading h2 {
+  margin: 0 0 12px;
+  font-size: clamp(28px, 3.2vw, 42px);
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+
+.trust-details__heading > p {
+  margin: 0;
+  color: #847367;
+  line-height: 1.75;
+}
+
+/* Accordion categories */
+
+.trust-details__groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.trust-details__category {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid #e7d9ca;
+  border-radius: 20px;
+  background: #fffdfa;
+  box-shadow: 0 8px 28px rgba(48, 31, 19, 0.045);
+  overflow: hidden;
+}
+
+.trust-details__category[open] {
+  border-color: #c8a47d;
+}
+
+.trust-details__category-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 25px 30px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.trust-details__category-summary::-webkit-details-marker,
+.trust-details__item > summary::-webkit-details-marker {
+  display: none;
+}
+
+.trust-details__category-summary::marker,
+.trust-details__item > summary::marker {
+  content: "";
+}
+
+.trust-details__category-summary:focus-visible,
+.trust-details__item > summary:focus-visible,
+.trust-page__contact a:focus-visible {
+  outline: 2px solid #a67c51;
+  outline-offset: -3px;
+}
+
+.trust-details__category-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.trust-details__category-content strong {
+  display: block;
+  color: #37271f;
+  font-size: clamp(18px, 2vw, 23px);
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.trust-details__category-content > span {
+  display: block;
+  color: #89786a;
+  font-size: 14px;
+  line-height: 1.65;
+  overflow-wrap: break-word;
+}
+
+.trust-details__category-arrow {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  border-radius: 12px;
+  background: #f1e4d5;
+  color: #65442f;
+  font-size: 23px;
+  transition: transform 180ms ease;
+}
+
+.trust-details__category[open]
+.trust-details__category-arrow {
+  transform: rotate(45deg);
+}
+
+/* Questions inside categories */
+
+.trust-details__category-body {
+  display: grid;
+  gap: 10px;
+  padding: 0 30px 28px;
+}
+
+.trust-details__item {
+  min-width: 0;
+  border: 1px solid #eee2d6;
+  border-radius: 12px;
+  background: #faf6f0;
+  overflow: hidden;
+}
+
+.trust-details__item[open] {
+  background: #fffaf3;
+  border-color: #d8b995;
+}
+
+.trust-details__item > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 17px 20px;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.6;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.trust-details__item > summary::before {
+  content: "+";
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: #ede0d2;
+  color: #5b3c29;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.trust-details__item[open] > summary::before {
+  content: "−";
+}
+
+.trust-details__item > summary:hover {
+  background: #f2e8dc;
+}
+
+.trust-details__answer {
+  padding: 0 20px 20px;
+}
+
+.trust-details__answer p {
+  max-width: 850px;
+  margin: 0;
+  color: #706054;
+  font-size: 14px;
+  line-height: 1.85;
+  overflow-wrap: break-word;
+}
+
+/* Contact support */
+
+.trust-page__contact {
+  display: flex;
+  justify-content: center;
+  margin-top: 32px;
+}
+
+.trust-page__contact a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 14px 26px;
+  border-radius: 14px;
+  background: #422d22;
+  color: #fff9f0;
+  text-decoration: none;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.trust-page__contact a:hover {
+  background: #604333;
+}
+
+/* Tablet and mobile */
+
+@media (max-width: 700px) {
+  .trust-page {
+    padding: 42px 16px 60px;
+  }
+
+  .trust-page__hero {
+    margin-bottom: 28px;
+  }
+
+  .trust-page__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .trust-page__card {
+    border-radius: 18px;
+  }
+
+  .trust-page__contact a {
+    width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .trust-details__category-summary {
+    gap: 12px;
+    padding: 20px 17px;
+  }
+
+  .trust-details__category-arrow {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
+
+  .trust-details__category-body {
+    padding: 0 15px 18px;
+  }
+
+  .trust-details__item > summary {
+    padding: 16px;
+  }
+
+  .trust-details__answer {
+    padding: 0 16px 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trust-details__category-arrow {
+    transition: none;
+  }
+}

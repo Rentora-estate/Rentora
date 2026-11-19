@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowUpRight, Building2, CircleDot, LoaderCircle, MessageCir
 import { useEffect, useMemo, useRef, useState } from "react";
 import { io, Socket } from "socket.io-client";
 import { apiMessage, chatApi, getSocketServerUrl, propertiesApi } from "@/lib/api";
+import { getUserToken } from "@/lib/auth-session";
 import { useAuth } from "@/context/auth-context";
 import type { ChatMessage, ChatRoom, Property } from "@/types/models";
 import { useI18n } from "@/context/i18n-context";
@@ -37,7 +38,7 @@ function DateSeparator({ value }: { value: string }) {
 }
 
 export function ChatPanel({ selectedRoomId }: { selectedRoomId?: number }) {
-  const { user } = useAuth();
+  const { user, refresh, sessionVersion } = useAuth();
   const { t, formatDate } = useI18n();
   const [rooms, setRooms] = useState<ChatRoom[]>([]);
   const [active, setActive] = useState<number | undefined>(selectedRoomId);
@@ -47,6 +48,7 @@ export function ChatPanel({ selectedRoomId }: { selectedRoomId?: number }) {
   const [text, setText] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [messagesLoading, setMessagesLoading] = useState(false);
   const [socketReady, setSocketReady] = useState(false);
   const [sending, setSending] = useState(false);
   const [loadVersion, setLoadVersion] = useState(0);
@@ -61,7 +63,23 @@ export function ChatPanel({ selectedRoomId }: { selectedRoomId?: number }) {
 
   useEffect(() => {
     let mounted = true;
-    const errorTimer = window.setTimeout(() => setError(""), 0);
+    const token = getUserToken();
+
+    if (!user || !token) {
+      const authTimer = window.setTimeout(() => {
+        setLoading(false);
+        void refresh();
+      }, 0);
+      return () => {
+        mounted = false;
+        window.clearTimeout(authTimer);
+      };
+    }
+
+    const loadingTimer = window.setTimeout(() => {
+      setLoading(true);
+      setError("");
+    }, 0);
     chatApi.rooms().then((data) => {
       if (!mounted) return;
       setRooms(data);
@@ -81,23 +99,36 @@ export function ChatPanel({ selectedRoomId }: { selectedRoomId?: number }) {
       })).then((entries) => {
         if (mounted) setContext(Object.fromEntries(entries));
       });
-    }).catch((reason) => mounted && setError(apiMessage(reason))).finally(() => mounted && setLoading(false));
+    }).catch((reason) => mounted && setError(apiMessage(reason))).finally(() => {
+      window.clearTimeout(loadingTimer);
+      if (mounted) setLoading(false);
+    });
     return () => {
       mounted = false;
-      window.clearTimeout(errorTimer);
+      window.clearTimeout(loadingTimer);
     };
-  }, [loadVersion, selectedRoomId]);
+  }, [loadVersion, refresh, selectedRoomId, sessionVersion, user]);
 
   useEffect(() => {
     if (!active) {
-      const timer = window.setTimeout(() => setMessages([]), 0);
+      const timer = window.setTimeout(() => {
+        setMessages([]);
+        setMessagesLoading(false);
+      }, 0);
       return () => window.clearTimeout(timer);
     }
     let mounted = true;
-    const errorTimer = window.setTimeout(() => setError(""), 0);
+    const loadingTimer = window.setTimeout(() => {
+      setMessagesLoading(true);
+      setError("");
+    }, 0);
     chatApi.messages(active)
       .then((items) => { if (mounted) setMessages(items); })
-      .catch((reason) => mounted && setError(apiMessage(reason)));
+      .catch((reason) => mounted && setError(apiMessage(reason)))
+      .finally(() => {
+        window.clearTimeout(loadingTimer);
+        if (mounted) setMessagesLoading(false);
+      });
     const unreadTimer = window.setTimeout(() => setUnread((current) => ({ ...current, [active]: 0 })), 0);
     const socket = socketRef.current;
     if (socket?.connected) {
@@ -110,7 +141,7 @@ export function ChatPanel({ selectedRoomId }: { selectedRoomId?: number }) {
     }
     return () => {
       mounted = false;
-      window.clearTimeout(errorTimer);
+      window.clearTimeout(loadingTimer);
       window.clearTimeout(unreadTimer);
     };
   }, [active, t]);
@@ -118,7 +149,11 @@ export function ChatPanel({ selectedRoomId }: { selectedRoomId?: number }) {
   useEffect(() => {
     if (!rooms.length) return;
     let mounted = true;
-    const token = localStorage.getItem("rentora_token");
+    const token = getUserToken();
+    if (!token) {
+      void refresh();
+      return;
+    }
     const socket = io(getSocketServerUrl(), {
       auth: { token },
       transports: ["websocket", "polling"],
@@ -185,7 +220,7 @@ export function ChatPanel({ selectedRoomId }: { selectedRoomId?: number }) {
       socket.disconnect();
       if (socketRef.current === socket) socketRef.current = null;
     };
-  }, [rooms, t]);
+  }, [refresh, rooms, sessionVersion, t, user?.id]);
 
   useEffect(() => {
     const textarea = composerRef.current;
@@ -253,9 +288,17 @@ export function ChatPanel({ selectedRoomId }: { selectedRoomId?: number }) {
     setError("");
     setUnread((current) => ({ ...current, [roomId]: 0 }));
   };
-  const retryRooms = () => {
+  const retryRooms = async () => {
     setLoading(true);
     setError("");
+
+    await refresh();
+
+    if (!getUserToken()) {
+      setLoading(false);
+      return;
+    }
+
     setLoadVersion((version) => version + 1);
   };
   const send = (event: React.FormEvent) => {
@@ -324,7 +367,7 @@ export function ChatPanel({ selectedRoomId }: { selectedRoomId?: number }) {
           </button>;
         })}
       </div>
-      {!loading && error && !active && <div className="chat-sidebar-error" role="alert"><p>{error}</p><button type="button" onClick={retryRooms}><RefreshCw size={14}/>{t("common.tryAgain")}</button></div>}
+      {!loading && error && !active && <div className="chat-sidebar-error" role="alert"><p>{error}</p><button type="button" onClick={() => void retryRooms()}><RefreshCw size={14}/>{t("common.tryAgain")}</button></div>}
       {!loading && !rooms.length && !error && <div className="chat-empty-list"><MessageCircle size={24}/><strong>{t("messages.noConversations")}</strong><p>{t("messages.noConversationsCopy")}</p></div>}
     </aside>
 
@@ -347,7 +390,8 @@ export function ChatPanel({ selectedRoomId }: { selectedRoomId?: number }) {
       <div ref={feedRef} onScroll={handleFeedScroll} className="chat-messages" aria-live="polite">
         {error && <p className="chat-error">{error}</p>}
         {!active && !error && <div className="chat-empty-state"><MessageCircle size={30}/><h2>{t("messages.title")}</h2><p>{t("messages.selectConversation")}</p></div>}
-        {active && !messages.length && !error && <div className="chat-empty-state"><CircleDot size={27}/><h2>{t("messages.noMessages")}</h2><p>{t("messages.messageOwner")}</p></div>}
+        {active && messagesLoading && <div className="chat-empty-state" role="status"><LoaderCircle className="chat-send-spinner" size={24}/><p>{t("common.loading")}</p></div>}
+        {active && !messagesLoading && !messages.length && !error && <div className="chat-empty-state"><CircleDot size={27}/><h2>{t("messages.noMessages")}</h2><p>{t("messages.messageOwner")}</p></div>}
         {messages.map((message, index) => {
           const mine = message.senderId === user?.id;
           const previous = messages[index - 1];
