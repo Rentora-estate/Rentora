@@ -227,6 +227,8 @@
 .locationMapTop span { display: inline-flex; align-items: center; gap: 5px; font-weight: 760; }
 .locationMapTop small { color: #948274; font-size: 9px; }
 .locationMap { width: 100%; height: 320px; }
+.locationMapPlaceholder { display: grid; place-items: center; align-content: center; gap: 9px; background: linear-gradient(135deg, #eee5dc, #f7f0e8); color: #80654f; font-size: 12px; font-weight: 720; }
+.locationMapPlaceholder svg { color: #a77b52; }
 .locationFallback { display: flex; align-items: center; gap: 12px; margin-top: 17px; border-radius: 14px; background: #f7f0e7; padding: 16px; color: #715c4c; }
 .locationFallback > span { display: grid; width: 42px; height: 42px; flex: 0 0 auto; place-items: center; border-radius: 13px; background: #ead9c5; color: #936544; }
 .locationFallback strong { font-size: 12px; } .locationFallback p { margin: 4px 0 0; color: #8b7869; font-size: 11px; }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, ArrowUpRight, Building2, CircleDot, LoaderCircle, MessageCircle, RefreshCw, Send, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Building2, CircleDot, LoaderCircle, MessageCircle, RefreshCw, Search, Send, UserRound, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { io, Socket } from "socket.io-client";
 import { apiMessage, chatApi, getSocketServerUrl, propertiesApi } from "@/lib/api";
@@ -52,6 +52,7 @@ export function ChatPanel({ selectedRoomId }: { selectedRoomId?: number }) {
   const [socketReady, setSocketReady] = useState(false);
   const [sending, setSending] = useState(false);
   const [loadVersion, setLoadVersion] = useState(0);
+  const [search, setSearch] = useState("");
   const socketRef = useRef<Socket | null>(null);
   const activeRef = useRef<number | undefined>(undefined);
   const feedRef = useRef<HTMLDivElement>(null);
@@ -83,19 +84,16 @@ export function ChatPanel({ selectedRoomId }: { selectedRoomId?: number }) {
     chatApi.rooms().then((data) => {
       if (!mounted) return;
       setRooms(data);
-      setActive((current) => {
-        if (current && data.some((room) => room.id === current)) return current;
-        if (selectedRoomId && data.some((room) => room.id === selectedRoomId)) return selectedRoomId;
-        return window.matchMedia("(max-width: 767px)").matches ? undefined : data[0]?.id;
-      });
+      const requestedRoom = selectedRoomId && data.some((room) => room.id === selectedRoomId)
+        ? selectedRoomId
+        : undefined;
+      const initialRoom = requestedRoom ?? (window.matchMedia("(max-width: 767px)").matches ? undefined : data[0]?.id);
+      setActive(initialRoom);
       void Promise.all(data.map(async (room) => {
-        const [property, roomMessages] = await Promise.all([
-          room.property
-            ? Promise.resolve(room.property)
-            : propertiesApi.one(room.propertyId).catch(() => undefined),
-          chatApi.messages(room.id).catch(() => []),
-        ]);
-        return [room.id, { property, lastMessage: roomMessages.at(-1) }] as const;
+        const property = room.property
+          ? room.property
+          : await propertiesApi.one(room.propertyId).catch(() => undefined);
+        return [room.id, { property, lastMessage: room.lastMessage }] as const;
       })).then((entries) => {
         if (mounted) setContext(Object.fromEntries(entries));
       });
@@ -123,7 +121,14 @@ export function ChatPanel({ selectedRoomId }: { selectedRoomId?: number }) {
       setError("");
     }, 0);
     chatApi.messages(active)
-      .then((items) => { if (mounted) setMessages(items); })
+      .then((items) => {
+        if (!mounted) return;
+        setMessages(items);
+        setContext((current) => ({
+          ...current,
+          [active]: { ...current[active], lastMessage: items.at(-1) },
+        }));
+      })
       .catch((reason) => mounted && setError(apiMessage(reason)))
       .finally(() => {
         window.clearTimeout(loadingTimer);
@@ -163,7 +168,10 @@ export function ChatPanel({ selectedRoomId }: { selectedRoomId?: number }) {
     });
     socketRef.current = socket;
     const joinRooms = () => {
-      rooms.forEach((room) => socket.emit("joinRoom", room.id));
+      const currentRoom = activeRef.current;
+      rooms.forEach((room) => {
+        if (room.id !== currentRoom) socket.emit("joinRoom", room.id);
+      });
     };
     const joinActiveRoom = () => {
       const currentRoom = activeRef.current;
@@ -272,6 +280,16 @@ export function ChatPanel({ selectedRoomId }: { selectedRoomId?: number }) {
     }),
     [context, rooms],
   );
+  const filteredRooms = useMemo(() => {
+    const needle = search.trim().toLocaleLowerCase();
+    if (!needle) return orderedRooms;
+    return orderedRooms.filter((room) => {
+      const roomContext = context[room.id];
+      const peer = room.ownerId === user?.id ? room.client : room.owner;
+      return [peer?.name, roomContext?.property?.title, roomContext?.lastMessage?.text]
+        .some((value) => value?.toLocaleLowerCase().includes(needle));
+    });
+  }, [context, orderedRooms, search, user?.id]);
   const activeRoom = useMemo(() => rooms.find((room) => room.id === active), [active, rooms]);
   const activeContext = active ? context[active] : undefined;
   const activeTitle = activeContext?.property?.title || (activeRoom ? `#${activeRoom.propertyId}` : "");
@@ -344,9 +362,15 @@ export function ChatPanel({ selectedRoomId }: { selectedRoomId?: number }) {
         <div><p className="eyebrow">{t("messages.conversations")}</p><h1>{t("messages.title")}</h1><p className="chat-sidebar-copy">{t("messages.conversationCount", { count: rooms.length })}</p></div>
         <span className="chat-room-count" aria-label={t("messages.conversationCount", { count: rooms.length })}>{rooms.length}</span>
       </div>
+      {!loading && rooms.length > 0 && <label className="chat-search">
+        <Search size={16} aria-hidden="true"/>
+        <span className="sr-only">{t("messages.searchConversations")}</span>
+        <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("messages.searchConversations")}/>
+        {search && <button type="button" onClick={() => setSearch("")} aria-label={t("messages.clearSearch")}><X size={15}/></button>}
+      </label>}
       <div className="chat-room-list" aria-label={t("messages.conversations")}>
         {loading && [1, 2, 3].map((item) => <div className="chat-room-skeleton" key={item}/>) }
-        {!loading && orderedRooms.map((room) => {
+        {!loading && filteredRooms.map((room) => {
           const roomContext = context[room.id];
           const propertyImage = roomContext?.property?.images?.[0]?.url;
           const propertyTitle = roomContext?.property?.title || `#${room.propertyId}`;
@@ -366,6 +390,7 @@ export function ChatPanel({ selectedRoomId }: { selectedRoomId?: number }) {
             {unread[room.id] ? <b className="chat-unread">{unread[room.id]}</b> : null}
           </button>;
         })}
+        {!loading && rooms.length > 0 && filteredRooms.length === 0 && <div className="chat-search-empty"><Search size={21}/><strong>{t("messages.noSearchResults")}</strong></div>}
       </div>
       {!loading && error && !active && <div className="chat-sidebar-error" role="alert"><p>{error}</p><button type="button" onClick={() => void retryRooms()}><RefreshCw size={14}/>{t("common.tryAgain")}</button></div>}
       {!loading && !rooms.length && !error && <div className="chat-empty-list"><MessageCircle size={24}/><strong>{t("messages.noConversations")}</strong><p>{t("messages.noConversationsCopy")}</p></div>}

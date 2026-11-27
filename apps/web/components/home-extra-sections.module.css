@@ -60,9 +60,7 @@
 
   overflow: hidden;
 
-  padding:
-    clamp(6rem, 9vw, 8rem)
-    0;
+  padding: clamp(5rem, 7vw, 6.5rem) 0;
 
   background:
     radial-gradient(
@@ -128,26 +126,13 @@
 .whyLayout {
   display: grid;
 
-  grid-template-columns:
-    minmax(19rem, 0.75fr)
-    minmax(0, 1.25fr);
-
-  gap:
-    clamp(
-      4rem,
-      8vw,
-      9rem
-    );
+  gap: clamp(2.75rem, 5vw, 4.5rem);
 
   align-items: start;
 }
 
 .whyIntro {
-  position: sticky;
-
-  top: 8rem;
-
-  max-width: 31rem;
+  max-width: 47rem;
 }
 
 .lightEyebrow {
@@ -155,7 +140,7 @@
 }
 
 .whyTitle {
-  max-width: 10ch;
+  max-width: 16ch;
 
   margin:
     1rem
@@ -166,16 +151,16 @@
 
   font-size:
     clamp(
-      3rem,
-      4.8vw,
-      4.7rem
+      2.65rem,
+      3.7vw,
+      3.9rem
     );
 
-  font-weight: 670;
+  font-weight: 650;
 
-  letter-spacing: -0.07em;
+  letter-spacing: -0.05em;
 
-  line-height: 0.98;
+  line-height: 1.02;
 
   text-wrap: balance;
 }
@@ -213,6 +198,10 @@
 
 .whyReasons {
   display: grid;
+
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  gap: 1rem;
 }
 
 .whyReason {
@@ -221,72 +210,71 @@
   display: grid;
 
   grid-template-columns:
-    2rem
     3rem
-    minmax(0, 1fr)
-    auto;
+    minmax(0, 1fr);
 
   align-items: start;
 
-  gap: 1rem;
+  gap: 0.9rem;
 
-  min-height: 11.5rem;
+  min-height: 18rem;
 
-  border-top:
-    1px solid
-    rgba(98, 66, 44, 0.13);
+  overflow: hidden;
 
-  padding:
-    2rem
-    0;
+  border: 1px solid rgba(98, 66, 44, 0.13);
+
+  border-radius: 1.35rem;
+
+  background: rgba(255, 252, 247, 0.72);
+
+  padding: 1.5rem;
+
+  box-shadow: 0 1rem 2.5rem rgba(80, 52, 33, 0.055);
 
   transition:
-    padding-left 260ms ease,
-    background 260ms ease;
-}
-
-.whyReason:last-child {
-  border-bottom:
-    1px solid
-    rgba(98, 66, 44, 0.13);
+    transform 260ms ease,
+    border-color 260ms ease,
+    box-shadow 260ms ease;
 }
 
 .whyReason::before {
   position: absolute;
 
-  top: 0;
-  bottom: 0;
-  left: -1.5rem;
-
-  width: 0;
+  inset: 0;
 
   background:
     linear-gradient(
-      90deg,
-      rgba(193, 145, 95, 0.09),
+      145deg,
+      rgba(193, 145, 95, 0.12),
       transparent
     );
 
   content: "";
 
-  transition:
-    width 320ms ease;
+  opacity: 0;
+
+  transition: opacity 320ms ease;
 }
 
 .whyReason:hover::before {
-  width: calc(100% + 1.5rem);
+  opacity: 1;
 }
 
 .whyReason:hover {
-  padding-left: 0.7rem;
+  border-color: rgba(152, 105, 70, 0.28);
+
+  box-shadow: 0 1.4rem 3.2rem rgba(80, 52, 33, 0.1);
+
+  transform: translateY(-5px);
 }
 
 .whyNumber {
-  position: relative;
+  position: absolute;
 
   z-index: 1;
 
-  padding-top: 0.65rem;
+  top: 1.55rem;
+  right: 1.5rem;
 
   color:
     rgba(
@@ -347,11 +335,15 @@
 
   z-index: 1;
 
-  max-width: 35rem;
+  grid-column: 1 / -1;
+
+  max-width: 28rem;
+
+  margin-top: 1.25rem;
 }
 
 .whyReason h3 {
-  margin: 0.35rem 0 0;
+  margin: 0;
 
   color: #38271d;
 
@@ -385,11 +377,12 @@
 }
 
 .whyArrow {
-  position: relative;
+  position: absolute;
 
   z-index: 1;
 
-  margin-top: 0.8rem;
+  right: 1.5rem;
+  bottom: 1.5rem;
 
   color: #af825e;
 
@@ -1610,6 +1603,14 @@
     max-width: 40rem;
   }
 
+  .whyReasons {
+    grid-template-columns: 1fr;
+  }
+
+  .whyReason {
+    min-height: 0;
+  }
+
   .whyTitle,
   .ownerTitle,
   .armeniaTitle {
@@ -1672,20 +1673,18 @@
   .whyReason {
     grid-template-columns:
       auto
-      minmax(0, 1fr)
-      auto;
+      minmax(0, 1fr);
 
     gap: 0.75rem;
 
     min-height: 0;
 
-    padding:
-      1.4rem
-      0;
+    padding: 1.25rem;
   }
 
   .whyNumber {
-    display: none;
+    top: 1.25rem;
+    right: 1.25rem;
   }
 
   .whyIcon {
@@ -1695,6 +1694,15 @@
 
   .whyReason h3 {
     font-size: 1.2rem;
+  }
+
+  .whyReason > div {
+    margin-top: 0.65rem;
+  }
+
+  .whyArrow {
+    right: 1.25rem;
+    bottom: 1.25rem;
   }
 
   .whyReason p {
@@ -1832,7 +1840,7 @@
 :global(html[lang="am"]) .whyTitle,
 :global(html[lang="am"]) .ownerTitle,
 :global(html[lang="am"]) .armeniaTitle {
-  max-width: 15ch;
+  max-width: 19ch;
 
   font-weight: 630;
 

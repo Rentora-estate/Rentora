@@ -1,5 +1,8 @@
 "use client";
 
+import "mapbox-gl/dist/mapbox-gl.css";
+import "../app/maps.css";
+
 import { useEffect, useRef, useState } from "react";
 import {
   Box,

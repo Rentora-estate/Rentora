@@ -12,6 +12,47 @@ export type Currency = 'dollar' | 'rubli' | 'euro' | 'dram';
 
 export type PropertyListing = 'SALE' | 'RENT_LONG_TERM' | 'RENT_SHORT_TERM';
 
+export type MarketOperation = 'sale' | 'rent';
+
+export interface MarketPulseFilters {
+  operation: MarketOperation;
+  currency: Currency;
+  city?: ArmeniaCity;
+  category?: PropertyCategory;
+  period: 30 | 90 | 180;
+}
+
+export interface MarketPulseResponse {
+  filters: {
+    operation: MarketOperation;
+    currency: Currency;
+    city: ArmeniaCity | null;
+    category: PropertyCategory | null;
+    period: 30 | 90 | 180;
+  };
+  summary: {
+    activeListings: number;
+    medianPricePerSquareMeter: number | null;
+    priceChangePercent: number | null;
+  };
+  trend: Array<{
+    date: string;
+    medianPricePerSquareMeter: number;
+    sampleSize: number;
+  }>;
+  composition: Array<{ category: PropertyCategory; count: number }>;
+  cities: Array<{
+    city: ArmeniaCity;
+    count: number;
+    medianPricePerSquareMeter: number | null;
+  }>;
+  available: {
+    cities: ArmeniaCity[];
+    categories: PropertyCategory[];
+  };
+  historicalDataAvailable: boolean;
+}
+
 export type PropertyStatus =
   'active' | 'sold' | 'rented' | 'archived' | 'expired';
 
@@ -380,6 +421,7 @@ export interface ChatRoom {
   property?: Property;
   owner?: User;
   client?: User;
+  lastMessage?: ChatMessage;
   createdAt?: string;
 }
 

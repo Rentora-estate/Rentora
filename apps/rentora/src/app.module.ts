@@ -55,6 +55,7 @@ import { LoggerModule } from 'nestjs-pino';
 import { randomUUID } from 'crypto';
 import { HealthModule } from './health/health.module';
 import { APP_GUARD } from '@nestjs/core';
+import { MarketModule } from './market/market.module';
 
 @Module({
   imports: [
@@ -71,6 +72,7 @@ import { APP_GUARD } from '@nestjs/core';
     SubscriptionModule,
     AgencyModule,
     HealthModule,
+    MarketModule,
 
     ScheduleModule.forRoot(),
 

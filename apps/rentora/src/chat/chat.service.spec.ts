@@ -13,6 +13,7 @@ describe('ChatService access isolation', () => {
     create: jest.fn(),
     save: jest.fn(),
     find: jest.fn(),
+    createQueryBuilder: jest.fn(),
   };
   const chatRoomRepository = {
     find: jest.fn(),
@@ -34,6 +35,16 @@ describe('ChatService access isolation', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    messageRepository.createQueryBuilder.mockReturnValue({
+      innerJoin: jest.fn().mockReturnThis(),
+      select: jest.fn().mockReturnThis(),
+      addSelect: jest.fn().mockReturnThis(),
+      where: jest.fn().mockReturnThis(),
+      distinctOn: jest.fn().mockReturnThis(),
+      orderBy: jest.fn().mockReturnThis(),
+      addOrderBy: jest.fn().mockReturnThis(),
+      getRawMany: jest.fn().mockResolvedValue([]),
+    });
   });
 
   it('loads only rooms where the current user is owner or client', async () => {
@@ -46,6 +57,30 @@ describe('ChatService access isolation', () => {
         where: [{ owner: { id: 17 } }, { client: { id: 17 } }],
       }),
     );
+  });
+
+  it('returns the latest message with each room without per-room history queries', async () => {
+    chatRoomRepository.find.mockResolvedValue([
+      {
+        id: 5,
+        owner: { id: 17, name: 'Owner', phone: '+374' },
+        client: { id: 23, name: 'Client', phone: '+374' },
+      },
+    ]);
+    const query = messageRepository.createQueryBuilder();
+    query.getRawMany.mockResolvedValue([
+      { id: '9', roomId: '5', senderId: '23', text: 'Hello', createdAt: new Date() },
+    ]);
+
+    const result = await service.getUserRooms(17);
+
+    expect(result[0].lastMessage).toEqual(expect.objectContaining({
+      id: 9,
+      roomId: 5,
+      senderId: 23,
+      text: 'Hello',
+    }));
+    expect(messageRepository.find).not.toHaveBeenCalled();
   });
 
   it('allows a room participant to read message history', async () => {

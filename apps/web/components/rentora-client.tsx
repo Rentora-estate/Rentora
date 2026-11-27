@@ -1,66 +1,61 @@
 "use client";
 
-import { Suspense, useEffect } from "react";
+import dynamic from "next/dynamic";
+import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 
-import { CompareProvider } from "@/context/compare-context";
 import { AdminAuthProvider } from "@/context/admin-auth-context";
-import { I18nProvider, useI18n } from "@/context/i18n-context";
-import { RentoraAiProvider } from "@/context/rentora-ai-context";
-import { SubscriptionProvider } from "@/context/subscription-context";
+import { useI18n } from "@/context/i18n-context";
+import { useRentoraAi } from "@/context/rentora-ai-context";
+import { useCompare } from "@/context/compare-context";
 
 import { AppShell } from "./site-chrome";
 import { HomeView } from "./home-view";
-
-import {
-  AuthView,
-  CreatePropertyView,
-  DetailView,
-  EditPropertyView,
-  MessagesView,
-  NeedLogin,
-  ProfileView,
-} from "./views";
-
-import { ListingsView } from "./listings-view";
-import { CompareBar } from "./compare-bar";
-import { CompareView } from "./compare-view";
-import { MapSearchView } from "./map-search-view";
-import { AdminPanel } from "./admin-panel";
-import { SupportView } from "./support-view";
-import { AccountBlockedPage } from "./account-blocked-page";
-import { RentoraAiPanel } from "./rentora-ai-panel";
 import { RentoraAiFloatingButton } from "./rentora-ai-floating-button";
-import { PropertyAnalyticsView } from "./property-analytics-view";
-import { SubscriptionPage } from "./subscription-page";
-
-import {
-  AgenciesPage,
-  AgencyPublicPage,
-  CreateAgencyPage,
-  MyAgencyPage,
-} from "./agency-pages";
 import { getStoredLocale } from "@/lib/i18n";
-import { TrustView } from "./trust-view";
+
+const dynamicExport = <Props extends object>(
+  loader: () => Promise<Record<string, unknown>>,
+  name: string,
+) => dynamic<Props>(() => loader().then((module) => module[name] as React.ComponentType<Props>));
+
+const AuthView = dynamicExport<{ mode: string }>(() => import("./views"), "AuthView");
+const CreatePropertyView = dynamicExport(() => import("./views"), "CreatePropertyView");
+const DetailView = dynamicExport<{ id: string }>(() => import("./views"), "DetailView");
+const EditPropertyView = dynamicExport<{ id: string }>(() => import("./views"), "EditPropertyView");
+const MessagesView = dynamicExport(() => import("./views"), "MessagesView");
+const NeedLogin = dynamicExport<{ children: React.ReactNode }>(() => import("./views"), "NeedLogin");
+const ProfileView = dynamicExport(() => import("./views"), "ProfileView");
+const ListingsView = dynamicExport<{ kind: string }>(() => import("./listings-view"), "ListingsView");
+const CompareView = dynamicExport(() => import("./compare-view"), "CompareView");
+const MapSearchView = dynamicExport<{ scope?: "public" | "mine" }>(() => import("./map-search-view"), "MapSearchView");
+const AdminPanel = dynamicExport(() => import("./admin-panel"), "AdminPanel");
+const SupportView = dynamicExport(() => import("./support-view"), "SupportView");
+const AccountBlockedPage = dynamicExport(() => import("./account-blocked-page"), "AccountBlockedPage");
+const PropertyAnalyticsView = dynamicExport<{ id: string }>(() => import("./property-analytics-view"), "PropertyAnalyticsView");
+const SubscriptionPage = dynamicExport(() => import("./subscription-page"), "SubscriptionPage");
+const AgenciesPage = dynamicExport(() => import("./agency-pages"), "AgenciesPage");
+const AgencyPublicPage = dynamicExport<{ id: string }>(() => import("./agency-pages"), "AgencyPublicPage");
+const CreateAgencyPage = dynamicExport(() => import("./agency-pages"), "CreateAgencyPage");
+const MyAgencyPage = dynamicExport(() => import("./agency-pages"), "MyAgencyPage");
+const TrustView = dynamicExport(() => import("./trust-view"), "TrustView");
+const CompareBar = dynamicExport(() => import("./compare-bar"), "CompareBar");
+const RentoraAiPanel = dynamicExport(() => import("./rentora-ai-panel"), "RentoraAiPanel");
+const MarketView = dynamicExport(() => import("./market-view"), "MarketView");
 
 export function RentoraClient() {
-  return (
-    <I18nProvider>
-      <Suspense fallback={null}>
-        <LocalizedRentoraClient />
-      </Suspense>
-    </I18nProvider>
-  );
+  return <LocalizedRentoraClient />;
 }
 
 function LocalizedRentoraClient() {
-  const { t, setLocale } = useI18n();
+  const { locale, t, setLocale } = useI18n();
   const path = usePathname();
 
   // Restore saved language only after this component mounts.
   useEffect(() => {
-    setLocale(getStoredLocale());
-  }, [setLocale]);
+    const storedLocale = getStoredLocale();
+    if (storedLocale !== locale) setLocale(storedLocale);
+  }, [locale, setLocale]);
   const segments = path.split("/");
 
   if (path === "/admin" || path.startsWith("/admin/")) {
@@ -84,9 +79,7 @@ function LocalizedRentoraClient() {
         : null;
 
   return (
-    <SubscriptionProvider>
-      <CompareProvider>
-        <RentoraAiProvider>
+    <>
           <AppShell>
             {path === "/" ? (
               <HomeView />
@@ -117,6 +110,8 @@ function LocalizedRentoraClient() {
               </NeedLogin>
             ) : path === "/subscription" ? (
               <SubscriptionPage />
+            ) : path === "/market" ? (
+              <MarketView />
             ) : path === "/agency/create" ? (
               <NeedLogin>
                 <CreateAgencyPage />
@@ -162,13 +157,21 @@ function LocalizedRentoraClient() {
             )}
 
             {path !== "/compare" &&
-              path !== "/account-blocked" && <CompareBar />}
+              path !== "/account-blocked" && <CompareBarSlot />}
           </AppShell>
 
-          <RentoraAiPanel />
+          <RentoraAiPanelSlot />
           <RentoraAiFloatingButton />
-        </RentoraAiProvider>
-      </CompareProvider>
-    </SubscriptionProvider>
+    </>
   );
+}
+
+function CompareBarSlot() {
+  const { selectedIds } = useCompare();
+  return selectedIds.length > 0 ? <CompareBar /> : null;
+}
+
+function RentoraAiPanelSlot() {
+  const { isOpen } = useRentoraAi();
+  return isOpen ? <RentoraAiPanel /> : null;
 }

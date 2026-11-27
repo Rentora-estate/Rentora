@@ -46,6 +46,7 @@ app.yaml
 .pnpm-store/
 .agents/
 BACKEND_AUDIT.md
+**/.next-backup/
 
 # temp directory
 .temp
@@ -62,3 +63,4 @@ report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 
 # Next.js generated backups
 **/.next-backup/
+

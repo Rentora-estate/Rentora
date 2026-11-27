@@ -1,5 +1,7 @@
 "use client";
 
+import "../app/admin-workspace.css";
+
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";

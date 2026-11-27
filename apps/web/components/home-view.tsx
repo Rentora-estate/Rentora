@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 
 import {
@@ -17,13 +18,12 @@ import {
   Sparkles,
 } from "lucide-react";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { useI18n } from "@/context/i18n-context";
 import { apiMessage, isCanceledRequest, propertiesApi } from "@/lib/api";
 import type { Property } from "@/types/models";
 
-import { RentoraMap } from "./rentora-map";
 import { RentoraAiHeroSearch } from "./rentora-ai-hero-search";
 import { SearchForm } from "./search-form";
 import { PropertyCard, PropertySkeleton } from "./property-card";
@@ -33,6 +33,25 @@ import decisionStyles from "./home-decision-showcase.module.css";
 import extraStyles from "./home-extra-sections.module.css";
 
 type DiscoveryMode = "ai" | "manual";
+
+const DeferredRentoraMap = dynamic(
+  () => import("./rentora-map").then((module) => module.RentoraMap),
+  { ssr: false },
+);
+
+const DeferredMarketPulse = dynamic(
+  () => import("./market-pulse").then((module) => module.MarketPulse),
+  { ssr: false },
+);
+
+const mobileFeaturedQuery = "(max-width: 1023px)";
+const subscribeMobileFeatured = (callback: () => void) => {
+  const query = window.matchMedia(mobileFeaturedQuery);
+  query.addEventListener("change", callback);
+  return () => query.removeEventListener("change", callback);
+};
+const getMobileFeaturedSnapshot = () => window.matchMedia(mobileFeaturedQuery).matches;
+const getMobileFeaturedServerSnapshot = () => false;
 
 export function HomeView() {
   const { t } = useI18n();
@@ -538,19 +557,7 @@ export function HomeView() {
                 </div>
               </div>
 
-              <div className={`${mapStyles.mapViewport} home-mobile-map-viewport`}>
-                <RentoraMap
-                  preview
-                  highlightArmenia
-                  initialBounds={{
-                    west: 43.55,
-                    south: 38.85,
-                    east: 46.55,
-                    north: 41.25,
-                  }}
-                  className={mapStyles.map}
-                />
-              </div>
+              <HomeMapPreview />
             </div>
 
             <div
@@ -1004,9 +1011,12 @@ export function HomeView() {
       </section>
 
       {/* =====================================================
-          06 — RENTORA / SPACE, REIMAGINED
+          06 — RENTORA PULSE
       ===================================================== */}
-      <section className="home-mobile-space-section relative isolate overflow-hidden bg-[#2c2019] pb-16 pt-16 text-[#fff4e7] sm:pb-16 sm:pt-20 lg:pb-16 lg:pt-24">
+      <DeferredMarketPulse defer />
+
+      {false && (
+      <section className="home-mobile-space-section relative isolate overflow-hidden bg-[#2c2019] py-16 text-[#fff4e7] sm:py-20 lg:py-20">
         {/* Atmospheric background */}
         <div
           aria-hidden="true"
@@ -1026,7 +1036,7 @@ export function HomeView() {
           }}
         />
 
-        <div className="home-mobile-space-layout shell relative grid items-center gap-8 lg:grid-cols-[0.78fr_1.22fr] lg:gap-8">
+        <div className="home-mobile-space-layout shell relative grid items-center gap-9 lg:grid-cols-[0.88fr_1.12fr] lg:gap-12">
           {/* Editorial text */}
           <div className="home-mobile-space-copy relative z-10 max-w-xl">
             <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#d0a87e]/30 bg-white/[0.04] px-3.5 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#dfbd94]">
@@ -1034,7 +1044,7 @@ export function HomeView() {
               {t("home.architectureEyebrow")}
             </p>
 
-            <h2 className="max-w-[530px] text-[40px] font-bold leading-[0.98] tracking-[-0.065em] sm:text-[52px] lg:text-[62px]">
+            <h2 className="max-w-[590px] text-[38px] font-semibold leading-[1.06] tracking-[-0.045em] sm:text-[46px] lg:text-[54px]">
               {t("home.architectureTitle")}
             </h2>
 
@@ -1421,6 +1431,7 @@ export function HomeView() {
           </div>
         </div>
       </section>
+      )}
       </main>
       )
     }
@@ -1432,12 +1443,19 @@ export function HomeView() {
 
 function MobileFeaturedHomes() {
   const { t } = useI18n();
+  const enabled = useSyncExternalStore(
+    subscribeMobileFeatured,
+    getMobileFeaturedSnapshot,
+    getMobileFeaturedServerSnapshot,
+  );
   const [properties, setProperties] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [requestVersion, setRequestVersion] = useState(0);
 
   useEffect(() => {
+    if (!enabled) return;
+
     const controller = new AbortController();
 
     propertiesApi
@@ -1455,7 +1473,9 @@ function MobileFeaturedHomes() {
       });
 
     return () => controller.abort();
-  }, [requestVersion]);
+  }, [enabled, requestVersion]);
+
+  if (!enabled) return null;
 
   if (!loading && !error && properties.length === 0) {
     return null;
@@ -1521,6 +1541,56 @@ function MobileFeaturedHomes() {
         )}
       </div>
     </section>
+  );
+}
+
+function HomeMapPreview() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    if (!("IntersectionObserver" in window)) {
+      const frame = requestAnimationFrame(() => setVisible(true));
+      return () => cancelAnimationFrame(frame);
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setVisible(true);
+        observer.disconnect();
+      },
+      { rootMargin: "240px 0px" },
+    );
+
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={containerRef}
+      className={`${mapStyles.mapViewport} home-mobile-map-viewport`}
+    >
+      {visible ? (
+        <DeferredRentoraMap
+          preview
+          highlightArmenia
+          initialBounds={{
+            west: 43.55,
+            south: 38.85,
+            east: 46.55,
+            north: 41.25,
+          }}
+          className={mapStyles.map}
+        />
+      ) : (
+        <div className={mapStyles.map} aria-hidden="true" />
+      )}
+    </div>
   );
 }
 

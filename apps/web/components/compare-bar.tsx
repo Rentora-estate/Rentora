@@ -1,5 +1,7 @@
 "use client";
 
+import "../app/compare.css";
+
 import Link from "next/link";
 import Image from "next/image";
 import { GitCompare, ImageOff, X } from "lucide-react";

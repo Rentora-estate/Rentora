@@ -35,9 +35,9 @@ export class PropertiesController {
       limits: {
         files: 10,
         fileSize: 8 * 1024 * 1024,
-        fields: 40,
+        fields: 100,
         fieldSize: 64 * 1024,
-        parts: 50,
+        parts: 110,
       },
     }),
   )

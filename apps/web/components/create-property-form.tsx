@@ -705,24 +705,35 @@ export function CreatePropertyForm() {
         </section>
 
         <section className="create-section !p-4 sm:!p-6">
-          <div className="mb-5">
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <span className="eyebrow">{t("create.basic")}</span>
-              <span className="text-xs font-semibold text-stone-500">
-                {step + 1} / {steps.length}
+          <div className={styles.progressSection}>
+            <div className={styles.progressSummary}>
+              <div>
+                <span className="eyebrow">{t("create.stepsLabel")}</span>
+                <strong>{steps[step]?.label}</strong>
+              </div>
+              <span className={styles.stepCount} aria-label={`${step + 1} / ${steps.length}`}>
+                <b>{step + 1}</b>
+                <span>/</span>
+                {steps.length}
               </span>
             </div>
 
-            <div className="mb-5 h-1.5 overflow-hidden rounded-full bg-[#eadfd2]">
+            <div
+              className={styles.progressTrack}
+              role="progressbar"
+              aria-valuemin={1}
+              aria-valuemax={steps.length}
+              aria-valuenow={step + 1}
+            >
               <div
-                className="h-full rounded-full bg-[#624630] transition-[width] duration-300"
+                className={styles.progressFill}
                 style={{ width: `${((step + 1) / steps.length) * 100}%` }}
               />
             </div>
 
             <nav
               aria-label={t("create.stepsLabel")}
-              className={`${styles.stepNav} grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6`}
+              className={styles.stepNav}
             >
               {steps.map((item, index) => {
                 const reached = index <= step;
@@ -735,29 +746,27 @@ export function CreatePropertyForm() {
                     onClick={() => goToStep(index)}
                     aria-current={active ? "step" : undefined}
                     className={[
-                      "flex min-h-[68px] items-start gap-2 rounded-xl border p-3 text-left transition",
+                      styles.stepButton,
                       active
-                        ? "border-[#765638] bg-[#4b3628] text-white shadow-sm"
+                        ? styles.stepButtonActive
                         : reached
-                          ? "border-[#d9c7b3] bg-[#fbf5ed] text-[#5f4836] hover:border-[#b78b60]"
-                          : "cursor-not-allowed border-[#eee5db] bg-[#faf7f2] text-[#aa9b8e]",
+                          ? styles.stepButtonReached
+                          : styles.stepButtonLocked,
                     ].join(" ")}
                   >
                     <span
                       className={[
-                        "grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-extrabold",
+                        styles.stepNumber,
                         active
-                          ? "bg-white/15 text-white"
+                          ? styles.stepNumberActive
                           : reached
-                            ? "bg-[#ead8c1] text-[#65482f]"
-                            : "bg-[#eee7df] text-[#a99a8c]",
+                            ? styles.stepNumberReached
+                            : styles.stepNumberLocked,
                       ].join(" ")}
                     >
                       {index + 1}
                     </span>
-                    <span className="min-w-0">
-                      <span className="block text-xs font-bold leading-4">{item.label}</span>
-                    </span>
+                    <span className={styles.stepLabel}>{item.label}</span>
                   </button>
                 );
               })}

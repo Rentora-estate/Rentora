@@ -29,12 +29,141 @@
   min-width: 0;
 }
 
-.stepNav {
-  scrollbar-width: none;
+.progressSection {
+  margin-bottom: 1.35rem;
 }
 
-.stepNav::-webkit-scrollbar {
-  display: none;
+.progressSummary {
+  display: flex;
+  min-width: 0;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: .85rem;
+}
+
+.progressSummary > div {
+  display: grid;
+  min-width: 0;
+  gap: .3rem;
+}
+
+.progressSummary strong {
+  color: #3e2c20;
+  font-size: 1.02rem;
+  font-weight: 720;
+  letter-spacing: -.018em;
+  line-height: 1.3;
+}
+
+.stepCount {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: baseline;
+  gap: .28rem;
+  color: #9a8877;
+  font-size: .76rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.stepCount b {
+  color: #563e2c;
+  font-size: 1rem;
+}
+
+.progressTrack {
+  height: .34rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #eadfd2;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #624630, #a87851);
+  transition: width 300ms ease;
+}
+
+.stepNav {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: .55rem;
+  margin-top: 1rem;
+}
+
+.stepButton {
+  display: flex;
+  min-width: 0;
+  min-height: 3.6rem;
+  align-items: center;
+  gap: .55rem;
+  border: 1px solid;
+  border-radius: .9rem;
+  padding: .72rem;
+  text-align: left;
+  transition: border-color 180ms ease, background 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.stepButtonActive {
+  border-color: #765638;
+  background: #4b3628;
+  color: #fff;
+  box-shadow: 0 7px 18px rgba(75, 54, 40, .16);
+}
+
+.stepButtonReached {
+  border-color: #d9c7b3;
+  background: #fbf5ed;
+  color: #5f4836;
+}
+
+.stepButtonReached:hover {
+  border-color: #b78b60;
+  background: #fffaf4;
+  transform: translateY(-1px);
+}
+
+.stepButtonLocked {
+  cursor: not-allowed;
+  border-color: #eee5db;
+  background: #faf7f2;
+  color: #aa9b8e;
+}
+
+.stepNumber {
+  display: grid;
+  width: 1.55rem;
+  height: 1.55rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 999px;
+  font-size: .65rem;
+  font-weight: 800;
+}
+
+.stepNumberActive {
+  background: rgba(255, 255, 255, .16);
+  color: #fff;
+}
+
+.stepNumberReached {
+  background: #ead8c1;
+  color: #65482f;
+}
+
+.stepNumberLocked {
+  background: #eee7df;
+  color: #a99a8c;
+}
+
+.stepLabel {
+  min-width: 0;
+  font-size: .7rem;
+  font-weight: 720;
+  line-height: 1.3;
+  overflow-wrap: break-word;
 }
 
 .actions {
@@ -192,32 +321,24 @@
     padding: .75rem;
   }
 
+  .progressSection {
+    margin-bottom: 1rem;
+  }
+
+  .progressSummary {
+    align-items: center;
+  }
+
+  .progressSummary strong {
+    font-size: .95rem;
+    overflow-wrap: break-word;
+  }
+
+  .progressTrack {
+    height: .3rem;
+  }
+
   .stepNav {
-    display: flex !important;
-    grid-template-columns: none !important;
-    gap: .45rem !important;
-    margin-inline: -.15rem;
-    overflow-x: auto;
-    overscroll-behavior-inline: contain;
-    scroll-snap-type: x proximity;
-    padding: .15rem .15rem .35rem;
-  }
-
-  .stepNav > button {
-    flex: 0 0 3.15rem;
-    min-height: 3rem !important;
-    align-items: center !important;
-    justify-content: center;
-    scroll-snap-align: start;
-    padding: .55rem !important;
-  }
-
-  .stepNav > button[aria-current="step"] {
-    flex-basis: min(11.5rem, 58vw);
-    justify-content: flex-start;
-  }
-
-  .stepNav > button:not([aria-current="step"]) > span:last-child {
     display: none;
   }
 

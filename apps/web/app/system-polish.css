@@ -1,4 +1,13 @@
 /* Rentora visual foundation: shared tokens and safe cross-page refinements. */
+@font-face {
+  font-family: "Noto Sans Armenian";
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62.5% 100%;
+  font-display: swap;
+  src: url("/fonts/noto-sans-armenian.woff2") format("woff2");
+  unicode-range: U+0308, U+0530-058F, U+2010, U+2024, U+25CC, U+FB13-FB17;
+}
 :root {
   --rt-canvas: #f7f4ef;
   --rt-surface: #fffdf9;
@@ -39,6 +48,18 @@ body {
 html[lang="am"] body {
   font-family: "Noto Sans Armenian", "Noto Sans", "Segoe UI", Arial, sans-serif;
   letter-spacing: 0;
+  line-height: 1.55;
+}
+
+html[lang="am"] :where(h1, h2, h3, h4, p, a, button, label, legend, input, textarea, select, option, span, strong, small) {
+  word-break: normal;
+  hyphens: none;
+}
+
+html[lang="am"] :where(h1, h2, h3, h4) {
+  letter-spacing: -0.018em;
+  line-height: 1.16;
+  text-wrap: balance;
 }
 
 html[lang="ru"] body { font-family: "Noto Sans", "Segoe UI", Inter, Arial, sans-serif; }
@@ -78,7 +99,7 @@ html[lang="am"] .eyebrow { letter-spacing: 0.03em; text-transform: none; }
   line-height: 1.2;
   text-align: center;
   white-space: normal;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
 }
 .btn-primary {

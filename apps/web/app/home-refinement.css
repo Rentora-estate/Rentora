@@ -178,5 +178,5 @@ html[lang="am"] .rentora-home-discovery-tabs button { padding-inline: 0.5rem; fo
     font-size: clamp(2.35rem, 10.2vw, 3.35rem);
     line-height: 1.13;
   }
-  html[lang="am"] .rentora-home-hero h1 { overflow-wrap: anywhere; }
+  html[lang="am"] .rentora-home-hero h1 { overflow-wrap: break-word; }
 }

@@ -1,6 +1,8 @@
 
 "use client";
 
+import "../app/trust.css";
+
 import Link from "next/link";
 import { useI18n } from "@/context/i18n-context";
 import { TrustDetails } from "./trust-details";

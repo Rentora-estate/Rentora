@@ -30,7 +30,6 @@ import {
 import {
   apiMessage,
   propertiesApi,
-  subscriptionApi,
 } from "@/lib/api";
 
 import type {
@@ -48,6 +47,7 @@ import {
 import {
   useI18n,
 } from "@/context/i18n-context";
+import { useSubscription } from "@/context/subscription-context";
 import styles from "./stage-seven-mobile.module.css";
 
 type OwnerFilter =
@@ -425,6 +425,11 @@ function OwnerPropertyCard({
 
 export function OwnerListingsPage() {
   const { t } = useI18n();
+  const {
+    subscription,
+    loading: subscriptionLoading,
+    refresh: refreshSubscription,
+  } = useSubscription();
 
   const [items, setItems] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
@@ -453,18 +458,6 @@ export function OwnerListingsPage() {
   const [boostBusyId, setBoostBusyId] =
     useState<number | null>(null);
 
-  const loadBoopsBalance = async () => {
-    try {
-      const current = await subscriptionApi.me();
-
-      setBoopsBalance(
-        Math.max(0, Number(current.boopsCount ?? 0)),
-      );
-    } catch {
-      setBoopsBalance(null);
-    }
-  };
-
   const load = () => {
     setLoading(true);
     setError("");
@@ -480,11 +473,19 @@ export function OwnerListingsPage() {
   useEffect(() => {
     const timer = window.setTimeout(() => {
       load();
-      void loadBoopsBalance();
     }, 0);
 
     return () => window.clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    if (subscriptionLoading) return;
+    setBoopsBalance(
+      subscription
+        ? Math.max(0, Number(subscription.boopsCount ?? 0))
+        : null,
+    );
+  }, [subscription, subscriptionLoading]);
 
   const counts = useMemo(
     () => ({
@@ -641,6 +642,7 @@ export function OwnerListingsPage() {
       setBoopsBalance(
         Math.max(0, Number(result.boopsRemaining)),
       );
+      void refreshSubscription();
 
       setNotice(
         t("myListings.boostActivated", { title: target.title }),
@@ -650,7 +652,7 @@ export function OwnerListingsPage() {
     } catch (reason) {
       setError(apiMessage(reason));
       setBoostTarget(null);
-      void loadBoopsBalance();
+      void refreshSubscription();
     } finally {
       setBoostBusyId(null);
     }

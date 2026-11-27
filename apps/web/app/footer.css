@@ -63,10 +63,13 @@
 
 .site-footer__group a {
   position: relative;
+  max-width: 100%;
+  min-width: 0;
   color: #f4e9dd;
   font-size: 0.83rem;
   font-weight: 570;
   line-height: 1.45;
+  overflow-wrap: break-word;
   text-decoration: none;
   transition: color 160ms ease, transform 160ms ease;
 }

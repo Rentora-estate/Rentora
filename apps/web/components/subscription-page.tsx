@@ -1,8 +1,10 @@
 "use client";
 
+import "../app/subscription.css";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type PointerEvent } from "react";
 import {
   ArrowRight,
   BarChart3,
@@ -35,6 +37,14 @@ type PlanFeature = {
 
 function planOrder(plan: SubscriptionPlan) {
   return { FREE: 0, PLUS: 1, PRO: 2 }[plan.plan];
+}
+
+function updateCardSpotlight(event: PointerEvent<HTMLElement>) {
+  if (event.pointerType !== "mouse") return;
+
+  const bounds = event.currentTarget.getBoundingClientRect();
+  event.currentTarget.style.setProperty("--spot-x", `${event.clientX - bounds.left}px`);
+  event.currentTarget.style.setProperty("--spot-y", `${event.clientY - bounds.top}px`);
 }
 
 function PlanCard({
@@ -82,8 +92,9 @@ function PlanCard({
 
   const cardClasses = [
     styles.planCard,
-    isPlus ? styles.featured : "",
-    isPro ? styles.premium : "",
+    plan.plan === "FREE" ? styles.planFree : "",
+    isPlus ? styles.planPlus : "",
+    isPro ? styles.planPro : "",
     isCurrent ? styles.current : "",
   ]
     .filter(Boolean)
@@ -94,13 +105,17 @@ function PlanCard({
       className={cardClasses}
       aria-label={t(`subscription.planNames.${plan.plan}`)}
       aria-current={isCurrent ? "true" : undefined}
+      onPointerMove={updateCardSpotlight}
     >
-      {isPlus && (
-        <span className={styles.planTag}>
-          <Sparkles size={12} aria-hidden="true" />
-          {t("subscription.recommended")}
-        </span>
-      )}
+      <div className={styles.planBadges}>
+        {isPlus && (
+          <span className={styles.planTag}>
+            <Sparkles size={12} aria-hidden="true" />
+            {t("subscription.recommended")}
+          </span>
+        )}
+        {isCurrent && <span className={styles.currentTag}>{t("subscription.currentPlan")}</span>}
+      </div>
 
       <div className={styles.planHeading}>
         <div>
@@ -311,125 +326,109 @@ export function SubscriptionPage() {
   return (
     <main className={styles.page}>
       <div className={styles.shell}>
-        <header className={styles.hero}>
-          <div className={styles.heroCopy}>
-            <p className={styles.heroEyebrow}>
-              <Sparkles size={13} aria-hidden="true" />
-              {t("subscription.eyebrow")}
-            </p>
+        <header className={styles.pageHeader}>
+          <p className={styles.eyebrow}>
+            <Sparkles size={13} aria-hidden="true" />
+            {t("subscription.eyebrow")}
+          </p>
+          <div className={styles.headingRow}>
             <h1>{t("subscription.title")}</h1>
-            <p className={styles.heroDescription}>{t("subscription.copy")}</p>
+            <p>{t("subscription.copy")}</p>
           </div>
-
-          {subscriptionLoading ? (
-            <div className={`${styles.statusSkeleton} ${styles.skeletonCard}`} />
-          ) : currentConfig ? (
-            <aside
-              className={styles.currentSummary}
-              aria-label={t("subscription.currentPlan")}
-            >
-              <div className={styles.summaryHeader}>
-                <div className={styles.summaryIdentity}>
-                  <span className={styles.summaryIcon} aria-hidden="true">
-                    {subscription.plan === "PRO" ? (
-                      <Crown size={18} />
-                    ) : subscription.plan === "PLUS" ? (
-                      <Sparkles size={18} />
-                    ) : (
-                      <HousePlus size={18} />
-                    )}
-                  </span>
-                  <div>
-                    <span>{t("subscription.currentPlan")}</span>
-                    <strong>{t(`subscription.planNames.${subscription.plan}`)}</strong>
-                  </div>
-                </div>
-                <span className={styles.statusBadge}>{currentStatus}</span>
-              </div>
-
-              {currentSummary && (
-                <p className={styles.summaryDate}>
-                  <CalendarDays aria-hidden="true" size={14} />
-                  {currentSummary}
-                </p>
-              )}
-
-              <div className={styles.usageBlock}>
-                <div className={styles.usageLabels}>
-                  <span>
-                    {t("subscription.listingsUsed", {
-                      used: activeListingsCount,
-                      max: maxAllowedListings,
-                    })}
-                  </span>
-                  <span>
-                    {activeListingsCount}/{maxAllowedListings}
-                  </span>
-                </div>
-                <div
-                  className={styles.progressTrack}
-                  role="progressbar"
-                  aria-valuenow={usedListingsRatio}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                >
-                  <div
-                    className={styles.progressFill}
-                    style={{ width: `${Math.max(usedListingsRatio, activeListingsCount > 0 ? 8 : 0)}%` }}
-                  />
-                </div>
-              </div>
-
-              <div className={styles.summaryMetrics}>
-                <div className={styles.boostBalance}>
-                  <Sparkles size={17} aria-hidden="true" />
-                  <strong>{subscription.boopsCount ?? 0}</strong>
-                  <span>{t("subscription.boopsAvailable")}</span>
-                </div>
-
-                <div className={styles.summaryCapabilities}>
-                  <span data-included={currentConfig.advancedAnalytics}>
-                    <BarChart3 size={14} aria-hidden="true" />
-                    {t("subscription.advancedAnalyticsShort")}
-                  </span>
-                  <span data-included={currentConfig.prioritySearch}>
-                    <SearchCheck size={14} aria-hidden="true" />
-                    {t("subscription.prioritySearchShort")}
-                  </span>
-                </div>
-              </div>
-
-              <Link href="/my-properties" className={styles.summaryAction}>
-                {t("subscription.manageBoosts")}
-                <ArrowRight size={15} aria-hidden="true" />
-              </Link>
-            </aside>
-          ) : user ? (
-            <aside className={styles.subscriptionError} role="alert">
-              <CircleAlert size={21} aria-hidden="true" />
-              <div>
-                <strong>{t("subscription.currentUnavailable")}</strong>
-                <p>{t("subscription.currentUnavailableCopy")}</p>
-              </div>
-              <button type="button" onClick={() => void refresh()}>
-                <RefreshCw size={15} aria-hidden="true" />
-                {t("common.tryAgain")}
-              </button>
-            </aside>
-          ) : (
-            <aside className={styles.guestSummary}>
-              <span><LogIn size={20} aria-hidden="true" /></span>
-              <div>
-                <strong>{t("subscription.signInToChoose")}</strong>
-                <p>{t("subscription.guestPlanCopy")}</p>
-              </div>
-              <Link href="/login">
-                {t("navigation.logIn")}
-                <ArrowRight size={15} aria-hidden="true" />
-              </Link>
-            </aside>
-          )}
         </header>
+
+        {subscriptionLoading ? (
+          <div className={`${styles.statusSkeleton} ${styles.skeletonCard}`} />
+        ) : currentConfig ? (
+          <section className={styles.currentSummary} aria-label={t("subscription.currentPlan")}>
+            <div className={styles.summaryIdentity}>
+              <span className={styles.summaryIcon} aria-hidden="true">
+                {subscription.plan === "PRO" ? (
+                  <Crown size={19} />
+                ) : subscription.plan === "PLUS" ? (
+                  <Sparkles size={19} />
+                ) : (
+                  <HousePlus size={19} />
+                )}
+              </span>
+              <div>
+                <span>{t("subscription.currentPlan")}</span>
+                <strong>{t(`subscription.planNames.${subscription.plan}`)}</strong>
+              </div>
+              <span className={styles.statusBadge}>{currentStatus}</span>
+            </div>
+
+            <div className={styles.summaryTerm}>
+              <span>{t("subscription.subscriptionTerm")}</span>
+              <strong>
+                <CalendarDays aria-hidden="true" size={15} />
+                {currentSummary ?? t("subscription.noExpiry")}
+              </strong>
+            </div>
+
+            <div className={styles.usageBlock}>
+              <div className={styles.usageLabels}>
+                <span>{t("subscription.listingUsage")}</span>
+                <strong>
+                  {activeListingsCount}/{maxAllowedListings}
+                </strong>
+              </div>
+              <div
+                className={styles.progressTrack}
+                role="progressbar"
+                aria-label={t("subscription.listingsUsed", {
+                  used: activeListingsCount,
+                  max: maxAllowedListings,
+                })}
+                aria-valuenow={usedListingsRatio}
+                aria-valuemin={0}
+                aria-valuemax={100}
+              >
+                <div
+                  className={styles.progressFill}
+                  style={{ width: `${Math.max(usedListingsRatio, activeListingsCount > 0 ? 8 : 0)}%` }}
+                />
+              </div>
+            </div>
+
+            <div className={styles.summaryBoost}>
+              <span>{t("subscription.boostBalance")}</span>
+              <strong>
+                <Sparkles size={16} aria-hidden="true" />
+                {subscription.boopsCount ?? 0}
+              </strong>
+            </div>
+
+            <Link href="/my-properties" className={styles.summaryAction}>
+              {t("subscription.manageBoosts")}
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </section>
+        ) : user ? (
+          <aside className={styles.subscriptionError} role="alert">
+            <CircleAlert size={21} aria-hidden="true" />
+            <div>
+              <strong>{t("subscription.currentUnavailable")}</strong>
+              <p>{t("subscription.currentUnavailableCopy")}</p>
+            </div>
+            <button type="button" onClick={() => void refresh()}>
+              <RefreshCw size={15} aria-hidden="true" />
+              {t("common.tryAgain")}
+            </button>
+          </aside>
+        ) : (
+          <aside className={styles.guestSummary}>
+            <span className={styles.guestIcon}><LogIn size={20} aria-hidden="true" /></span>
+            <div>
+              <strong>{t("subscription.signInToChoose")}</strong>
+              <p>{t("subscription.guestPlanCopy")}</p>
+            </div>
+            <Link href="/login">
+              {t("navigation.logIn")}
+              <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          </aside>
+        )}
 
         {notice && (
           <aside
@@ -441,58 +440,6 @@ export function SubscriptionPage() {
             {notice.tone === "success" && <CheckCircle2 aria-hidden="true" size={18} />}
             <p>{notice.text}</p>
           </aside>
-        )}
-
-        {user && (
-          <section className={styles.boostSection}>
-            <header className={styles.boostHeader}>
-              <span className={styles.boostIcon}><Sparkles size={20} aria-hidden="true" /></span>
-              <div>
-                <p className={styles.sectionEyebrow}>{t("subscription.boostEyebrow")}</p>
-                <h2>{t("subscription.boostTitle")}</h2>
-                <p>{t("subscription.boostCopy")}</p>
-              </div>
-              <div className={styles.boostCount}>
-                <strong>{subscriptionLoading ? "—" : subscription?.boopsCount ?? 0}</strong>
-                <span>{t("subscription.boopsAvailable")}</span>
-              </div>
-            </header>
-
-            <div className={styles.boostListings} aria-live="polite">
-              {propertiesLoading ? (
-                <div className={styles.boostLoading}>{t("common.loading")}</div>
-              ) : activeBoosts.length ? (
-                activeBoosts.map((property) => (
-                  <Link href={`/properties/${property.id}`} key={property.id}>
-                    <span className={styles.activeBoostMark}><Sparkles size={14} /></span>
-                    <span className={styles.boostListingCopy}>
-                      <strong>{property.title}</strong>
-                      <small>
-                        {property.boopsExpiredAt
-                          ? t("subscription.boostValidUntil", {
-                              date: formatDate(property.boopsExpiredAt),
-                            })
-                          : t("subscription.boostActive")}
-                      </small>
-                    </span>
-                    <ArrowRight size={16} aria-hidden="true" />
-                  </Link>
-                ))
-              ) : (
-                <div className={styles.boostEmpty}>
-                  <div>
-                    <strong>{t("subscription.noActiveBoosts")}</strong>
-                    <p>{t("subscription.noActiveBoostsCopy")}</p>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <Link href="/my-properties" className={styles.boostAction}>
-              {t("subscription.manageBoosts")}
-              <ArrowRight size={15} aria-hidden="true" />
-            </Link>
-          </section>
         )}
 
         <section className={styles.plansSection}>
@@ -537,13 +484,54 @@ export function SubscriptionPage() {
           )}
         </section>
 
-        <section className={styles.footnote}>
-          <span className={styles.footnoteIcon}>
-            <BarChart3 size={17} aria-hidden="true" />
-          </span>
-          <p>{t("subscription.analyticsFootnote")}</p>
-          {!user && <Link href="/login">{t("subscription.signInToChoose")}</Link>}
-        </section>
+        {user && (
+          <section className={styles.boostSection}>
+            <header className={styles.boostHeader}>
+              <span className={styles.boostIcon}><Sparkles size={20} aria-hidden="true" /></span>
+              <div>
+                <p className={styles.sectionEyebrow}>{t("subscription.boostEyebrow")}</p>
+                <h2>{t("subscription.boostTitle")}</h2>
+                <p>{t("subscription.boostCopy")}</p>
+              </div>
+              <div className={styles.boostCount}>
+                <strong>{subscriptionLoading ? "—" : subscription?.boopsCount ?? 0}</strong>
+                <span>{t("subscription.boostsAvailable")}</span>
+              </div>
+              <Link href="/my-properties" className={styles.boostAction}>
+                {t("subscription.manageBoosts")}
+                <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+            </header>
+
+            <div className={styles.boostListings} aria-live="polite">
+              {propertiesLoading ? (
+                <div className={styles.boostLoading}>{t("common.loading")}</div>
+              ) : activeBoosts.length ? (
+                activeBoosts.map((property) => (
+                  <Link href={`/properties/${property.id}`} key={property.id}>
+                    <span className={styles.activeBoostMark}><Sparkles size={14} /></span>
+                    <span className={styles.boostListingCopy}>
+                      <strong>{property.title}</strong>
+                      <small>
+                        {property.boopsExpiredAt
+                          ? t("subscription.boostValidUntil", {
+                              date: formatDate(property.boopsExpiredAt),
+                            })
+                          : t("subscription.boostActive")}
+                      </small>
+                    </span>
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </Link>
+                ))
+              ) : (
+                <div className={styles.boostEmpty}>
+                  <strong>{t("subscription.noActiveBoosts")}</strong>
+                  <p>{t("subscription.noActiveBoostsCopy")}</p>
+                </div>
+              )}
+            </div>
+          </section>
+        )}
       </div>
     </main>
   );

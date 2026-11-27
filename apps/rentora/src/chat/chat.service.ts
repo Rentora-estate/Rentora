@@ -14,7 +14,8 @@ import {
 } from '@app/common-rentora/database/entity';
 
 import { AnalyticService } from '../analytic/analytic.service';
-import { PropertyStatus, PropertyPublishing } from '@app/common-rentora';
+import { PropertyPublishing } from '@app/common-rentora/enums/property-admin';
+import { PropertyStatus } from '@app/common-rentora/enums/property-status';
 
 export type ChatMessageResponse = {
   id: number;
@@ -219,7 +220,38 @@ export class ChatService {
       },
     });
 
-    return rooms.map((room) => this.toSafeRoom(room));
+    if (!rooms.length) return [];
+
+    const latestMessages = await this.messageRepository
+      .createQueryBuilder('message')
+      .innerJoin('message.chatRomms', 'room')
+      .innerJoin('message.user', 'sender')
+      .select('room.id', 'roomId')
+      .addSelect('message.id', 'id')
+      .addSelect('sender.id', 'senderId')
+      .addSelect('message.text', 'text')
+      .addSelect('message.createdAt', 'createdAt')
+      .where('room.id IN (:...roomIds)', {
+        roomIds: rooms.map((room) => room.id),
+      })
+      .distinctOn(['room.id'])
+      .orderBy('room.id', 'ASC')
+      .addOrderBy('message.createdAt', 'DESC')
+      .getRawMany<ChatMessageResponse>();
+
+    const latestMessageByRoom = new Map(
+      latestMessages.map((message) => [Number(message.roomId), {
+        ...message,
+        id: Number(message.id),
+        roomId: Number(message.roomId),
+        senderId: Number(message.senderId),
+      }]),
+    );
+
+    return rooms.map((room) => ({
+      ...this.toSafeRoom(room),
+      lastMessage: latestMessageByRoom.get(room.id) ?? null,
+    }));
   }
 
 

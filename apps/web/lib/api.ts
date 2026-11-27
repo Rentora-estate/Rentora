@@ -8,6 +8,8 @@ import type {
   AuthResponse,
   ChatMessage,
   ChatRoom,
+  MarketPulseFilters,
+  MarketPulseResponse,
   CompareResponse,
   Property,
   PropertyMapBounds,
@@ -63,6 +65,7 @@ type ChatRoomApiResponse = {
   property?: Property | null;
   owner?: User | null;
   client?: User | null;
+  lastMessage?: ChatMessage | null;
   createdAt?: string;
 };
 
@@ -100,6 +103,7 @@ function normalizeChatRoom(room: ChatRoomApiResponse): ChatRoom {
     property: room.property ?? undefined,
     owner: room.owner ?? undefined,
     client: room.client ?? undefined,
+    lastMessage: room.lastMessage ?? undefined,
     createdAt: room.createdAt,
   };
 }
@@ -354,6 +358,16 @@ export const subscriptionApi = {
 const propertyReadRequests = new Map<string, Promise<unknown>>();
 
 export const isCanceledRequest = (reason: unknown) => axios.isCancel(reason);
+
+export const marketApi = {
+  pulse: (filters: MarketPulseFilters, signal?: AbortSignal) =>
+    api
+      .get<MarketPulseResponse>('/market/pulse', {
+        params: filters,
+        signal,
+      })
+      .then((response) => response.data),
+};
 
 export const propertiesApi = {
   getPaginated: (

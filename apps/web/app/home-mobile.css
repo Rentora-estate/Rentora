@@ -718,7 +718,7 @@
     font-weight: 640;
     letter-spacing: -0.025em;
     line-height: 1.16;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 
   html[lang="am"] .home-mobile-city-heading h2,
@@ -731,7 +731,7 @@
     font-weight: 640 !important;
     letter-spacing: -0.02em !important;
     line-height: 1.16 !important;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     word-break: normal;
   }
 
