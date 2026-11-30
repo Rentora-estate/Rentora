@@ -142,16 +142,21 @@ export class PropertiesService {
     };
   }
 
-  async createProperty(
-    userId: number,
-    dto: CreatePropertyDto,
-    files: Express.Multer.File[] = [],
-  ) {
-    if (files !== undefined && files !== null && !Array.isArray(files)) {
-      throw new BadRequestException('Invalid files payload');
-    }
+async createProperty(
+  userId: number,
+  dto: CreatePropertyDto,
+  files: Express.Multer.File[] = [],
+) {
+  if (files != null && !Array.isArray(files)) {
+    throw new BadRequestException('Invalid files payload');
+  }
 
-    const safeFiles = Array.isArray(files) ? files : [];
+  const safeFiles = Array.isArray(files) ? files : [];
+
+  // 1. Verify user.
+  const user = await this.userRepo.findOne({
+    where: { id: userId },
+  });
 
     // 1. Verify user.
     const user = await this.userRepo.findOne({

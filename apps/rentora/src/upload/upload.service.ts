@@ -109,15 +109,20 @@ export class UploadService {
     files: Express.Multer.File[],
   ): Promise<UploadApiResponse[]> {
     if (!Array.isArray(files)) {
-      throw new BadRequestException('Invalid files payload');
-    }
+if (!Array.isArray(files)) {
+  throw new BadRequestException('Неверный формат файлов');
+}
 
-    if (!files.length) {
+const safeFiles = files;
+
+if (!safeFiles.length) {
+  return [];
+}
       return [];
     }
 
     const uploaded: Array<UploadApiResponse | undefined> = new Array(
-      files.length,
+      safeFiles.length,
     );
 
     let nextIndex = 0;
@@ -129,13 +134,13 @@ export class UploadService {
         const currentIndex = nextIndex;
         nextIndex++;
 
-        if (currentIndex >= files.length) {
+        if (currentIndex >= safeFiles.length) {
           return;
         }
 
         try {
           uploaded[currentIndex] = await this.uploadImage(
-            files[currentIndex],
+            safeFiles[currentIndex],
             currentIndex,
           );
         } catch (error: unknown) {
@@ -147,7 +152,7 @@ export class UploadService {
       }
     };
 
-    const workersCount = Math.min(this.maxParallelUploads, files.length);
+    const workersCount = Math.min(this.maxParallelUploads, safeFiles.length);
 
     await Promise.all(Array.from({ length: workersCount }, () => worker()));
 
