@@ -147,7 +147,11 @@ export class PropertiesService {
     dto: CreatePropertyDto,
     files: Express.Multer.File[] = [],
   ) {
-    const safeFiles = files ?? [];
+    if (files !== undefined && files !== null && !Array.isArray(files)) {
+      throw new BadRequestException('Invalid files payload');
+    }
+
+    const safeFiles = Array.isArray(files) ? files : [];
 
     // 1. Verify user.
     const user = await this.userRepo.findOne({

@@ -108,6 +108,10 @@ export class UploadService {
   async uploadImages(
     files: Express.Multer.File[],
   ): Promise<UploadApiResponse[]> {
+    if (!Array.isArray(files)) {
+      throw new BadRequestException('Invalid files payload');
+    }
+
     if (!files.length) {
       return [];
     }
