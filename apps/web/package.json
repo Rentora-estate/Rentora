@@ -10,7 +10,7 @@
     "i18n:check": "node scripts/check-i18n.mjs"
   },
   "dependencies": {
-    "axios": "^1.19.0",
+    "axios": "^1.20.0",
     "clsx": "^2.1.1",
     "lucide-react": "^1.30.0",
     "mapbox-gl": "^3.28.1",
