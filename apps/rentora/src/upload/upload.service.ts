@@ -109,12 +109,15 @@ export class UploadService {
     files: Express.Multer.File[],
   ): Promise<UploadApiResponse[]> {
     if (!Array.isArray(files)) {
-      throw new BadRequestException('Неверный формат файлов');
-    }
+if (!Array.isArray(files)) {
+  throw new BadRequestException('Неверный формат файлов');
+}
 
-    const safeFiles = files;
+const safeFiles = files;
 
-    if (!safeFiles.length) {
+if (!safeFiles.length) {
+  return [];
+}
       return [];
     }
 
