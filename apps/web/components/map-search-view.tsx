@@ -10,7 +10,7 @@ import type { Property, PropertyMapBounds } from "@/types/models";
 import { cityOf, labels, priceOf } from "./property-card";
 import { RentoraMap } from "./rentora-map";
 import { MapFilterPanel } from "./map-filter-panel";
-import { applySearchState, blankSearchState, searchRequestFromState, searchStateFromParams, type SearchFormState } from "@/lib/property-search";
+import { applySearchState, blankSearchState, hasValidAreaRange, searchRequestFromState, searchStateFromParams, type SearchFormState } from "@/lib/property-search";
 import { StatusBadge } from "./status-badge";
 import { useI18n } from "@/context/i18n-context";
 
@@ -161,6 +161,11 @@ export function MapSearchView({ scope = "public" }: { scope?: "public" | "mine" 
 
   const searchArea = useCallback(async (nextBounds: PropertyMapBounds, filters: SearchFormState) => {
     requestAbortRef.current?.abort();
+    if (!hasValidAreaRange(filters)) {
+      setHasError(true);
+      setLoading(false);
+      return;
+    }
     const controller = new AbortController();
     requestAbortRef.current = controller;
     setLoading(true);

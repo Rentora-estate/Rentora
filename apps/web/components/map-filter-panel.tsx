@@ -1,9 +1,11 @@
 "use client";
 
 import { Search, X } from "lucide-react";
-import type { Currency, PropertyFeature, PropertyListing, PropertySort } from "@/types/models";
+import { useState } from "react";
+import type { Currency, PropertyListing, PropertySort } from "@/types/models";
 import type { SearchFormState } from "@/lib/property-search";
 import { CustomSelect } from "./custom-select";
+import { PropertyFeatureMultiSelect } from "./property-feature-multiselect";
 import { categoryLabels, cityOf, getFeatureLabel, getSortOptions } from "./property-presentation";
 import { currencyOptions, getFeatureGroups, getListingOptions } from "./property-form-options";
 import { useI18n } from "@/context/i18n-context";
@@ -12,9 +14,10 @@ const cities = ["YEREVAN", "GYUMRI", "VANADZOR", "DILIJAN", "TSAGHKADZOR", "SEVA
 
 export function MapFilterPanel({ state, onChange, onApply, onReset, onClose }: { state: SearchFormState; onChange: <Key extends keyof SearchFormState>(key: Key, value: SearchFormState[Key]) => void; onApply: () => void; onReset: () => void; onClose: () => void }) {
   const { t } = useI18n();
-  const numberField = <Key extends "minPrice" | "maxPrice" | "bedrooms" | "floor" | "constructionYear" | "area">(key: Key, label: string) => <label className="field search-number"><span>{label}</span><input value={state[key]} onChange={(event) => onChange(key, event.target.value.replace(/\D/g, ""))} inputMode="numeric" placeholder={t("common.any")}/></label>;
+  const [rangeError, setRangeError] = useState(false);
+  const numberField = <Key extends "minPrice" | "maxPrice" | "bedrooms" | "floor" | "constructionYear" | "minArea" | "maxArea">(key: Key, label: string) => <label className="field search-number"><span>{label}</span><input value={state[key]} onChange={(event) => { setRangeError(false); onChange(key, event.target.value.replace(/[^\d.]/g, "")); }} inputMode={key === "minArea" || key === "maxArea" ? "decimal" : "numeric"} placeholder={t("common.any")}/></label>;
   const featureOptions = getFeatureGroups((id) => t(`property.${id}`)).flatMap((group) => group.options.map((option) => ({ value: option.value, label: getFeatureLabel(option.value) })));
-  return <form onSubmit={(event) => { event.preventDefault(); onApply(); }} className="map-filter-panel">
+  return <form onSubmit={(event) => { event.preventDefault(); if (state.minArea && state.maxArea && Number(state.minArea) > Number(state.maxArea)) { setRangeError(true); return; } setRangeError(false); onApply(); }} className="map-filter-panel">
     <div className="map-filter-panel-head"><div><b>{t("map.filterTitle")}</b><span>{t("map.filterCopy")}</span></div><button type="button" onClick={onClose} aria-label={t("common.close")}><X size={17}/></button></div>
     <div className="map-filter-groups">
       <fieldset className="map-filter-group"><legend>{t("map.locationAndType")}</legend><div className="map-filter-grid">
@@ -28,11 +31,12 @@ export function MapFilterPanel({ state, onChange, onApply, onReset, onClose }: {
         {numberField("minPrice", t("search.priceFrom"))}{numberField("maxPrice", t("search.priceTo"))}
       </div></fieldset>
       <fieldset className="map-filter-group"><legend>{t("map.details")}</legend><div className="map-filter-grid">
-        {numberField("bedrooms", t("property.bedrooms"))}{numberField("floor", t("property.floor"))}{numberField("constructionYear", t("search.constructionYear"))}{numberField("area", t("search.exactArea"))}
-        <CustomSelect value={state.features} onChange={(value) => onChange("features", value as PropertyFeature | "")} placeholder={t("search.anyFeature")} options={featureOptions}/>
+        {numberField("bedrooms", t("property.bedrooms"))}{numberField("floor", t("property.floor"))}{numberField("constructionYear", t("search.constructionYear"))}{numberField("minArea", t("search.areaFrom"))}{numberField("maxArea", t("search.areaTo"))}
+        <PropertyFeatureMultiSelect value={state.features} onChange={(value) => onChange("features", value)} placeholder={t("search.anyFeature")} ariaLabel={t("search.anyFeature")} options={featureOptions}/>
         <CustomSelect value={state.sort} onChange={(value) => onChange("sort", value as PropertySort | "")} placeholder={t("search.sortListings")} options={getSortOptions()}/>
       </div></fieldset>
     </div>
+    {rangeError && <p className="map-filter-range-error" role="alert">{t("search.areaRangeError")}</p>}
     <div className="map-filter-panel-actions"><button type="button" className="btn-secondary" onClick={onReset}>{t("common.clearAll")}</button><button className="btn-primary"><Search size={16}/> {t("map.applyToMap")}</button></div>
   </form>;
 }

@@ -1,4 +1,6 @@
 import axios from 'axios';
+import { serializeSearchRequest } from './property-search';
+import { createUserRequestCache } from './user-request-cache';
 
 import type {
   Admin,
@@ -392,24 +394,12 @@ export const propertiesApi = {
 
   map: (bounds: PropertyMapBounds, filters: SearchParams = {}, signal?: AbortSignal) =>
     api
-      .get<Property[]>('/properties/map', {
-        params: {
-          ...bounds,
-          ...filters,
-        },
-        signal,
-      })
+      .get<Property[]>(`/properties/map?${serializeSearchRequest({ ...bounds, ...filters })}`, { signal })
       .then((response) => response.data),
 
   myMap: (bounds: PropertyMapBounds, filters: SearchParams = {}, signal?: AbortSignal) =>
     api
-      .get<Property[]>('/properties/my/map', {
-        params: {
-          ...bounds,
-          ...filters,
-        },
-        signal,
-      })
+      .get<Property[]>(`/properties/my/map?${serializeSearchRequest({ ...bounds, ...filters })}`, { signal })
       .then((response) => response.data),
 
   one: (id: string | number) => {
@@ -446,10 +436,12 @@ export const propertiesApi = {
     return request;
   },
 
-  search: (params: SearchParams, signal?: AbortSignal) =>
-    api
-      .get<Property[]>('/search', { params, signal })
-      .then((response) => response.data),
+  search: (params: SearchParams, signal?: AbortSignal) => {
+    const query = serializeSearchRequest(params);
+    return api
+      .get<Property[]>(`/search?${query}`, { signal })
+      .then((response) => response.data);
+  },
 
   mine: () =>
     api.get<Property[]>('/properties/my').then((response) => response.data),
@@ -514,7 +506,8 @@ export const agencyApi = {
       .post<MessageResponse>('/agency/create', data)
       .then((response) => response.data),
 
-  mine: () => api.get<Agency>('/agency/my').then((response) => response.data),
+  mine: () =>
+    api.get<Agency | null>('/agency/my').then((response) => response.data),
 
   one: (id: string | number) =>
     api.get<Agency>(`/agency/one/${id}`).then((response) => response.data),
@@ -537,6 +530,19 @@ export const agencyApi = {
         Array.isArray(res.data) ? res.data : (res.data?.items ?? []),
       ),
 };
+
+// Share the current user's agency lookup across persistent chrome and page
+// consumers. `null` is a successful, cacheable result; errors are not cached.
+const myAgencyCache = createUserRequestCache<Agency | null>(
+  () => agencyApi.mine(),
+  (error) => {
+    const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+    return status === 404 ? null : undefined;
+  },
+);
+
+export const getMyAgency = myAgencyCache.get;
+export const invalidateMyAgency = myAgencyCache.invalidate;
 
 /*
  * ============================================================

@@ -584,6 +584,26 @@
   border-radius: 0.9rem;
   background: #fffaf4;
   box-shadow: 0 1rem 2.5rem rgba(55, 36, 23, 0.15);
+  opacity: 1;
+  backdrop-filter: none;
+}
+
+.sortControl :global(.custom-select-option) {
+  color: #493426;
+  background: #fffaf4;
+}
+
+.sortControl :global(.custom-select-option:hover),
+.sortControl :global(.custom-select-option:focus-visible) {
+  color: #2f2119;
+  background: #f2e5d7;
+  outline: 2px solid #a86e3d;
+  outline-offset: -2px;
+}
+
+.sortControl :global(.custom-select-option.is-selected) {
+  color: #fffaf4;
+  background: #60432f;
 }
 
 .resetButton,

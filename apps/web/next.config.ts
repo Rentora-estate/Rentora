@@ -19,6 +19,7 @@ function collectAllowedDevOrigins(): string[] {
     '192.168.10.63',
     '192.168.10.65',
     '192.168.3.122',
+    '192.168.10.67'
   ]);
 
   const candidates = [

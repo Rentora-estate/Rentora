@@ -410,6 +410,14 @@
   }
 }
 
+.rangeError {
+  margin: 0.35rem 0;
+  color: #8c3025;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
 /* =========================================================
    MOBILE-FIRST COMPACT SEARCH + FILTER BOTTOM SHEET
    ========================================================= */

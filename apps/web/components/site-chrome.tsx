@@ -27,7 +27,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 
 import { useAuth } from "@/context/auth-context";
 import { useI18n } from "@/context/i18n-context";
-import { agencyApi } from "@/lib/api";
+import { getMyAgency, invalidateMyAgency } from "@/lib/api";
 import { queryWithSearchParams } from "@/lib/property-search";
 
 import { RentoraLogo } from "./rentora-logo";
@@ -224,6 +224,7 @@ export function Header() {
     userId: number | null;
     state: AgencyMenuState;
   }>({ userId: null, state: "checking" });
+  const agencyUserId = user?.id;
   const agencyState = !user
     ? "missing"
     : agencyResult.userId === user.id
@@ -381,47 +382,37 @@ export function Header() {
     };
   }, [open, setOpen]);
 
-  const agencyRefreshKey =
-    pathname === "/my-agency" ||
-      pathname === "/agency/create" ||
-      pathname === "/profile"
-      ? pathname
-      : "";
-
-  // Determine whether the current user already has an agency.
+  // Site chrome persists across client navigation. The API-level cache also
+  // deduplicates StrictMode and any other consumers; navigation is not invalidation.
   useEffect(() => {
+    if (agencyUserId == null) {
+      invalidateMyAgency();
+      return;
+    }
+
     let active = true;
+    getMyAgency(agencyUserId)
+      .then((agency) => {
+        if (!active) return;
 
-    if (!user) return;
-    const userId = user.id;
-
-    agencyApi
-      .mine()
-      .then(() => {
-        if (active) {
-          setAgencyResult({ userId, state: "exists" });
-        }
+        setAgencyResult({
+          userId: agencyUserId,
+          state: agency ? "exists" : "missing",
+        });
       })
-      .catch((reason) => {
-        if (!active) {
-          return;
-        }
+      .catch(() => {
+        if (!active) return;
 
-        const status = (
-          reason as { response?: { status?: number } }
-        ).response?.status;
-
-        if (status === 404) {
-          setAgencyResult({ userId, state: "missing" });
-        } else {
-          setAgencyResult({ userId, state: "error" });
-        }
+        setAgencyResult({
+          userId: agencyUserId,
+          state: "error",
+        });
       });
 
     return () => {
       active = false;
     };
-  }, [user?.id, agencyRefreshKey]);
+  }, [agencyUserId, pathname]);
 
   const filters = queryWithSearchParams(params).toString();
 

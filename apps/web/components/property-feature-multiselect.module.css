@@ -1,0 +1,72 @@
+.root {
+  position: relative;
+  min-width: 0;
+  color: #493426;
+}
+
+.root summary {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  overflow: hidden;
+  border: 1px solid #ddcbb7;
+  border-radius: 0.85rem;
+  background: #fffaf4;
+  padding: 0.7rem 0.85rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.root summary::-webkit-details-marker { display: none; }
+.root summary::after { content: "⌄"; flex: 0 0 auto; font-size: 1rem; }
+.root[open] summary::after { content: "⌃"; }
+.root summary > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.root summary:focus-visible { outline: 2px solid #a86e3d; outline-offset: 2px; }
+
+.count {
+  display: grid;
+  width: 1.45rem;
+  height: 1.45rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: #60432f;
+  color: #fffaf4;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.options {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  left: 0;
+  max-height: min(19rem, 48dvh);
+  overflow: auto;
+  border: 1px solid #ddcbb7;
+  border-radius: 0.85rem;
+  background: #fffaf4;
+  padding: 0.4rem;
+  box-shadow: 0 1rem 2rem rgb(55 36 23 / 18%);
+}
+
+.option {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.65rem;
+  border-radius: 0.6rem;
+  padding: 0.45rem 0.6rem;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.option:hover { background: #f2e5d7; }
+.option input { width: 1rem; height: 1rem; flex: 0 0 auto; accent-color: #60432f; }
+
+@media (max-width: 600px) {
+  .options { position: static; max-height: 12rem; margin-top: 0.4rem; box-shadow: none; }
+}

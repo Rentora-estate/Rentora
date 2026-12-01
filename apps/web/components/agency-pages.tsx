@@ -24,9 +24,10 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import { agencyApi, apiMessage, propertiesApi } from "@/lib/api";
+import { agencyApi, apiMessage, getMyAgency, invalidateMyAgency, propertiesApi } from "@/lib/api";
 import type { Agency, Property } from "@/types/models";
 import { useI18n } from "@/context/i18n-context";
+import { useAuth } from "@/context/auth-context";
 
 import { PropertyCard } from "./property-card";
 import { AgencyLogo, AgencyVerified } from "./agency-brand";
@@ -95,6 +96,43 @@ function AgencyErrorState({
   );
 }
 
+function AgencyEmptyState() {
+  const { t } = useI18n();
+
+  return (
+    <section className={styles.emptyState}>
+      <span className={styles.emptyStateIcon} aria-hidden="true">
+        <Building2 size={30} />
+      </span>
+      <div>
+        <p className={styles.emptyStateEyebrow}>{t("agency.eyebrow")}</p>
+        <h1>{t("agency.emptyTitle")}</h1>
+        <p className={styles.emptyStateCopy}>{t("agency.emptyCopy")}</p>
+      </div>
+      <Link href="/agency/create" className="btn-primary">
+        <Plus size={17} aria-hidden="true" />
+        {t("agency.create")}
+        <ArrowUpRight size={16} aria-hidden="true" />
+      </Link>
+    </section>
+  );
+}
+
+function AgencySignInState() {
+  const { t } = useI18n();
+  return (
+    <section className={styles.emptyState}>
+      <span className={styles.emptyStateIcon} aria-hidden="true"><Building2 size={30} /></span>
+      <div>
+        <p className={styles.emptyStateEyebrow}>{t("agency.eyebrow")}</p>
+        <h1>{t("auth.signIn")}</h1>
+        <p className={styles.emptyStateCopy}>{t("auth.signInCopy")}</p>
+      </div>
+      <Link href="/login?next=%2Fmy-agency" className="btn-primary">{t("auth.signIn")}</Link>
+    </section>
+  );
+}
+
 function AgencyForm({
   agency,
   onSaved,
@@ -105,6 +143,7 @@ function AgencyForm({
   showHeading?: boolean;
 }) {
   const { t } = useI18n();
+  const { user } = useAuth();
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
 
@@ -188,9 +227,17 @@ function AgencyForm({
 
       if (agency) {
         await agencyApi.change(data);
-        onSaved?.(await agencyApi.mine());
+        invalidateMyAgency();
+        const updatedAgency = user ? await getMyAgency(user.id) : null;
+
+        if (!updatedAgency) {
+          throw new Error(t("agency.loadErrorTitle"));
+        }
+
+        onSaved?.(updatedAgency);
       } else {
         await agencyApi.create(data);
+        invalidateMyAgency();
         router.replace("/my-agency?created=1");
       }
     } catch (reason) {
@@ -419,6 +466,7 @@ export function CreateAgencyPage() {
 
 export function MyAgencyPage() {
   const { t } = useI18n();
+  const { user, loading: authLoading } = useAuth();
   const router = useRouter();
   const [agency, setAgency] = useState<Agency | null>(null);
   const [properties, setProperties] = useState<Property[]>([]);
@@ -429,28 +477,36 @@ export function MyAgencyPage() {
   const [success, setSuccess] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [loadVersion, setLoadVersion] = useState(0);
+  const [loadedForUser, setLoadedForUser] = useState<number | null>(null);
+  const userId = user?.id;
 
   useEffect(() => {
+    if (authLoading || userId == null) return;
     let active = true;
 
-    Promise.all([agencyApi.mine(), propertiesApi.mine()])
-      .then(([current, mine]) => {
+    getMyAgency(userId)
+      .then(async (current) => {
         if (!active) return;
+
+        setLoadedForUser(userId);
         setAgency(current);
+
+        if (!current) {
+          setProperties([]);
+          return;
+        }
+
+        const mine = await propertiesApi.mine();
+
+        if (!active) return;
+
         setProperties(
           mine.filter((property) => property.agency?.id === current.id),
         );
       })
       .catch((reason) => {
         if (!active) return;
-        const status = (reason as { response?: { status?: number } }).response
-          ?.status;
-
-        if (status === 404) {
-          router.replace("/agency/create");
-        } else {
-          setError(apiMessage(reason));
-        }
+        setError(apiMessage(reason));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -459,7 +515,7 @@ export function MyAgencyPage() {
     return () => {
       active = false;
     };
-  }, [router, loadVersion]);
+  }, [authLoading, userId, loadVersion]);
 
   useEffect(() => {
     if (!confirmDelete) return;
@@ -486,6 +542,7 @@ export function MyAgencyPage() {
 
     try {
       await agencyApi.delete(agency.id);
+      invalidateMyAgency(user?.id);
       router.replace("/profile?agencyDeleted=1");
     } catch (reason) {
       setError(apiMessage(reason));
@@ -495,7 +552,7 @@ export function MyAgencyPage() {
     }
   };
 
-  if (loading) {
+  if (authLoading || (userId != null && (loading || loadedForUser !== userId))) {
     return (
       <main className={styles.page}>
         <div className={`shell ${styles.narrow}`}>
@@ -513,18 +570,38 @@ export function MyAgencyPage() {
     );
   }
 
-  if (!agency) {
+  if (!user) {
+    return (
+      <main className={styles.page}>
+        <div className={`shell ${styles.narrow}`}>
+          <AgencySignInState />
+        </div>
+      </main>
+    );
+  }
+
+  if (error) {
     return (
       <main className={styles.page}>
         <div className={`shell ${styles.narrow}`}>
           <AgencyErrorState
-            message={error || t("agency.loadErrorTitle")}
+            message={error}
             onRetry={() => {
               setError("");
               setLoading(true);
               setLoadVersion((version) => version + 1);
             }}
           />
+        </div>
+      </main>
+    );
+  }
+
+  if (!agency) {
+    return (
+      <main className={styles.page}>
+        <div className={`shell ${styles.narrow}`}>
+          <AgencyEmptyState />
         </div>
       </main>
     );

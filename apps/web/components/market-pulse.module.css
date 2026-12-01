@@ -180,12 +180,12 @@
 .cityCardExpanded { grid-column: 1 / 2; }
 .insight { grid-column: 2; grid-row: 2; padding: 1.25rem; color: #f8eee3; background: linear-gradient(145deg, #4b3325, #33241c); border-color: rgba(255,255,255,.08); }
 
-.chartHeading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: .7rem; }
+.chartHeading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: .7rem; min-width: 0; }
 .chartHeading h2 { margin: 0; font-size: 1rem; font-weight: 750; letter-spacing: -.025em; }
-.chartHeading p { max-width: 280px; margin: .1rem 0 0; color: var(--pulse-muted); font-size: .69rem; line-height: 1.45; text-align: right; }
+.chartHeading p { max-width: min(46%, 22rem); min-width: 0; margin: .1rem 0 0; color: var(--pulse-muted); font-size: .69rem; line-height: 1.55; text-align: right; overflow-wrap: anywhere; }
 
-.trendWrap { position: relative; padding-top: .65rem; }
-.tooltip { position: absolute; z-index: 2; top: -2rem; right: 0; display: flex; align-items: baseline; gap: .6rem; }
+.trendWrap { position: relative; padding-top: .65rem; min-width: 0; }
+.tooltip { position: static; z-index: 2; display: flex; align-items: baseline; justify-content: flex-end; flex-wrap: wrap; gap: .35rem .6rem; margin: 0 0 .5rem; }
 .tooltip span { color: var(--pulse-muted); font-size: .65rem; }
 .tooltip strong { font-size: .8rem; }
 .trendChart { display: block; width: 100%; height: 245px; overflow: visible; }
@@ -277,7 +277,9 @@
   .donut { width: 96px; }
   .cityRanking li { grid-template-columns: 22px minmax(0,1fr); }
   .cityRanking li > strong { grid-column: 2; margin-top: -.35rem; text-align: left; }
-  .tooltip { position: static; justify-content: space-between; margin-bottom: .3rem; }
+  .tooltip { position: static; justify-content: flex-start; margin-bottom: .3rem; }
+  .chartHeading { display: grid; }
+  .chartHeading p { max-width: none; text-align: left; }
 }
 
 @media (prefers-reduced-motion: reduce) {

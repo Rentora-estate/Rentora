@@ -7,6 +7,7 @@ import {
   ArrowRight,
   Bot,
   Check,
+  ChevronDown,
   Eye,
   GitCompare,
   Heart,
@@ -58,8 +59,7 @@ export function HomeView() {
 
   const [discoveryMode, setDiscoveryMode] =
     useState<DiscoveryMode>("ai");
-
-
+  const [expandedFeature, setExpandedFeature] = useState<number | null>(null);
 
   return (
     <main className="rentora-home rentora-home--redesign">
@@ -573,58 +573,75 @@ export function HomeView() {
       {/* =====================================================
           03 — WHY RENTORA
       ===================================================== */}
-      <section className={`${extraStyles.whySection} home-mobile-why-section`}>
-        <div
-          className={`${extraStyles.whyWord} home-mobile-why-word`}
-          aria-hidden="true"
-        >
-          RENTORA
-        </div>
-
-        <div className={`shell ${extraStyles.whyLayout} home-mobile-why-layout`}>
-          <div className={extraStyles.whyIntro}>
+      <section className={extraStyles.featureSection}>
+        <div className={`shell ${extraStyles.featureLayout}`}>
+          <div className={extraStyles.featureIntro}>
             <p className={extraStyles.lightEyebrow}>
               {t("home.approach")}
             </p>
 
-            <h2 className={extraStyles.whyTitle}>
-              {t("home.storyWhyTitle")}
+            <h2 className={extraStyles.featureTitle}>
+              {t("home.featureCardsTitle")}
             </h2>
 
-            <p className={extraStyles.whyCopy}>
-              {t("home.storyWhyCopy")}
+            <p className={extraStyles.featureCopy}>
+              {t("home.featureCardsCopy")}
             </p>
-
-            <Link
-              href="/properties"
-              className={extraStyles.textAction}
-            >
-              {t("home.exploreHomes")}
-
-              <ArrowRight size={16} />
-            </Link>
           </div>
 
-          <div className={`${extraStyles.whyReasons} home-mobile-why-reasons`}>
-            <WhyReason
+          <div className={extraStyles.featureGrid}>
+            <FeatureCard
               number="01"
               icon={Sparkles}
-              title={t("home.storyWhatTitle")}
-              copy={t("home.storyWhatCopy")}
+              title={t("home.featureAiTitle")}
+              summary={t("home.featureAiSummary")}
+              details={t("home.featureAiDetails")}
+              benefits={[
+                t("home.featureAiBenefitOne"),
+                t("home.featureAiBenefitTwo"),
+              ]}
+              cta={t("home.featureAiCta")}
+              href="#rentora-ai"
+              expanded={expandedFeature === 0}
+              onToggle={() =>
+                setExpandedFeature((current) => current === 0 ? null : 0)
+              }
             />
 
-            <WhyReason
+            <FeatureCard
               number="02"
-              icon={MapPin}
-              title={t("home.storyArmeniaTitle")}
-              copy={t("home.storyArmeniaCopy")}
+              icon={Map}
+              title={t("home.featureMapTitle")}
+              summary={t("home.featureMapSummary")}
+              details={t("home.featureMapDetails")}
+              benefits={[
+                t("home.featureMapBenefitOne"),
+                t("home.featureMapBenefitTwo"),
+              ]}
+              cta={t("home.featureMapCta")}
+              href="/map"
+              expanded={expandedFeature === 1}
+              onToggle={() =>
+                setExpandedFeature((current) => current === 1 ? null : 1)
+              }
             />
 
-            <WhyReason
+            <FeatureCard
               number="03"
-              icon={Heart}
-              title={t("home.storyAboutTitle")}
-              copy={t("home.storyAboutCopy")}
+              icon={GitCompare}
+              title={t("home.featureSavedTitle")}
+              summary={t("home.featureSavedSummary")}
+              details={t("home.featureSavedDetails")}
+              benefits={[
+                t("home.featureSavedBenefitOne"),
+                t("home.featureSavedBenefitTwo"),
+              ]}
+              cta={t("home.featureSavedCta")}
+              href="/favorites"
+              expanded={expandedFeature === 2}
+              onToggle={() =>
+                setExpandedFeature((current) => current === 2 ? null : 2)
+              }
             />
           </div>
         </div>
@@ -633,236 +650,41 @@ export function HomeView() {
       {/* =====================================================
           04 — DECISION WORKSPACE
       ===================================================== */}
-      <section className={`${decisionStyles.section} home-mobile-decision-section`}>
-        <div
-          className={decisionStyles.glow}
-          aria-hidden="true"
-        />
-
-        <div
-          className={decisionStyles.lines}
-          aria-hidden="true"
-        />
-
-        <div className={`shell ${decisionStyles.layout} home-mobile-decision-layout`}>
-          <div className={decisionStyles.copy}>
-            <p className={decisionStyles.eyebrow}>
-              <span />
-
-              {t("home.productToolsTitle")}
+      <section className={decisionStyles.journeySection}>
+        <div className={`shell ${decisionStyles.journeyInner}`}>
+          <header className={decisionStyles.journeyHeader}>
+            <p className={decisionStyles.journeyEyebrow}>
+              {t("home.decisionEyebrow")}
             </p>
+            <h2>{t("home.decisionTitle")}</h2>
+            <p>{t("home.decisionCopy")}</p>
+          </header>
 
-            <h2 className={decisionStyles.title}>
-              {t("home.savedTitle")}
-
-              <span> → </span>
-
-              {t("home.compareProperties")}
-
-              <span> → </span>
-
-              {t("home.messagesTitle")}
-            </h2>
-
-            <p className={decisionStyles.description}>
-              {t("home.toolsCopy")}
-            </p>
-
-            <div className={`${decisionStyles.steps} home-mobile-decision-steps`}>
-              <DecisionStep
-                number="01"
-                href="/favorites"
-                icon={Heart}
-                title={t("home.savedTitle")}
-                copy={t("home.savedCopy")}
-              />
-
-              <DecisionStep
-                number="02"
-                href="/compare"
-                icon={GitCompare}
-                title={t("home.compareProperties")}
-                copy={t("home.comparePropertiesCopy")}
-              />
-
-              <DecisionStep
-                number="03"
-                href="/messages"
-                icon={MessageCircle}
-                title={t("home.messagesTitle")}
-                copy={t("home.messagesCopy")}
-              />
-            </div>
-          </div>
-
-          <div className={`${decisionStyles.visual} home-mobile-decision-visual`}>
-            <div
-              className={decisionStyles.visualHalo}
-              aria-hidden="true"
+          <div className={decisionStyles.journeyGrid}>
+            <DecisionStep
+              number="01"
+              href="/favorites"
+              icon={Heart}
+              title={t("home.decisionSave")}
+              copy={t("home.decisionSaveCopy")}
+              action={t("home.decisionOpenSaved")}
             />
-
-            <div className={decisionStyles.workspace}>
-              <div className={decisionStyles.workspaceHeader}>
-                <div className={decisionStyles.workspaceBrand}>
-                  <span className={decisionStyles.workspaceMark}>
-                    R
-                  </span>
-
-                  <div>
-                    <strong>Rentora</strong>
-
-                    <small>
-                      {t("home.productToolsTitle")}
-                    </small>
-                  </div>
-                </div>
-
-                <div className={decisionStyles.workspaceStatus}>
-                  <i />
-
-                  <span>3</span>
-                </div>
-              </div>
-
-              <div
-                className={`${decisionStyles.panel} ${decisionStyles.savedPanel}`}
-              >
-                <div className={decisionStyles.panelHeader}>
-                  <span className={decisionStyles.panelIcon}>
-                    <Heart size={17} />
-                  </span>
-
-                  <div>
-                    <strong>
-                      {t("home.savedTitle")}
-                    </strong>
-
-                    <small>
-                      {t("home.savedCopy")}
-                    </small>
-                  </div>
-
-                  <span className={decisionStyles.count}>
-                    3
-                  </span>
-                </div>
-
-                <div className={decisionStyles.savedRows}>
-                  <SavedRow
-                    location={t("home.cityGyumri")}
-                    price="$72k"
-                    meta="68 m²"
-                  />
-
-                  <SavedRow
-                    location={t("home.cityYerevan")}
-                    price="$79k"
-                    meta="74 m²"
-                  />
-
-                  <SavedRow
-                    location={t("home.cityDilijan")}
-                    price="$68k"
-                    meta="71 m²"
-                  />
-                </div>
-              </div>
-
-              <div
-                className={decisionStyles.flowConnector}
-                aria-hidden="true"
-              >
-                <span />
-              </div>
-
-              <div
-                className={`${decisionStyles.panel} ${decisionStyles.comparePanel}`}
-              >
-                <div className={decisionStyles.panelHeader}>
-                  <span className={decisionStyles.panelIcon}>
-                    <GitCompare size={17} />
-                  </span>
-
-                  <div>
-                    <strong>
-                      {t("home.compareProperties")}
-                    </strong>
-
-                    <small>
-                      {t("home.comparePropertiesCopy")}
-                    </small>
-                  </div>
-                </div>
-
-                <div className={decisionStyles.compareGrid}>
-                  <div className={decisionStyles.compareColumn}>
-                    <span
-                      className={decisionStyles.compareLetter}
-                    >
-                      A
-                    </span>
-
-                    <strong>$72k</strong>
-                    <span>68 m²</span>
-                    <span>2</span>
-                  </div>
-
-                  <div className={decisionStyles.compareDivider}>
-                    <span>VS</span>
-                  </div>
-
-                  <div className={decisionStyles.compareColumn}>
-                    <span
-                      className={decisionStyles.compareLetter}
-                    >
-                      B
-                    </span>
-
-                    <strong>$79k</strong>
-                    <span>74 m²</span>
-                    <span>3</span>
-                  </div>
-                </div>
-
-                <Link
-                  href="/compare"
-                  className={decisionStyles.panelAction}
-                >
-                  {t("home.compareProperties")}
-
-                  <ArrowRight size={15} />
-                </Link>
-              </div>
-
-              <Link
-                href="/messages"
-                className={decisionStyles.messageCard}
-              >
-                <span className={decisionStyles.messageIcon}>
-                  <MessageCircle size={17} />
-                </span>
-
-                <div className={decisionStyles.messageContent}>
-                  <strong>
-                    {t("home.messagesTitle")}
-                  </strong>
-
-                  <div className={decisionStyles.chatLines}>
-                    <span />
-                    <span />
-                  </div>
-                </div>
-
-                <ArrowRight size={16} />
-              </Link>
-            </div>
-
-            <div
-              className={decisionStyles.watermark}
-              aria-hidden="true"
-            >
-              03
-            </div>
+            <DecisionStep
+              number="02"
+              href="/compare"
+              icon={GitCompare}
+              title={t("home.decisionCompare")}
+              copy={t("home.decisionCompareCopy")}
+              action={t("home.decisionOpenCompare")}
+            />
+            <DecisionStep
+              number="03"
+              href="/messages"
+              icon={MessageCircle}
+              title={t("home.decisionMessage")}
+              copy={t("home.decisionMessageCopy")}
+              action={t("home.decisionOpenMessages")}
+            />
           </div>
         </div>
       </section>
@@ -1687,39 +1509,77 @@ function HomeMapPreview() {
          WHY RENTORA
          ========================================================= */
 
-      function WhyReason({
+      function FeatureCard({
         number,
         icon: Icon,
-      title,
-      copy,
-}: {
+        title,
+        summary,
+        details,
+        benefits,
+        cta,
+        href,
+        expanded,
+        onToggle,
+      }: {
         number: string;
-      icon: typeof Sparkles;
-      title: string;
-      copy: string;
-}) {
-  return (
-      <article className={extraStyles.whyReason}>
-        <span className={extraStyles.whyNumber}>
-          {number}
-        </span>
+        icon: typeof Sparkles;
+        title: string;
+        summary: string;
+        details: string;
+        benefits: string[];
+        cta: string;
+        href: string;
+        expanded: boolean;
+        onToggle: () => void;
+      }) {
+        const panelId = `home-feature-${number}`;
 
-        <span className={extraStyles.whyIcon}>
-          <Icon size={18} />
-        </span>
+        return (
+          <article
+            className={`${extraStyles.featureCard} ${expanded ? extraStyles.featureCardExpanded : ""}`}
+          >
+            <button
+              type="button"
+              className={extraStyles.featureTrigger}
+              aria-expanded={expanded}
+              aria-controls={panelId}
+              onClick={onToggle}
+            >
+              <span className={extraStyles.featureNumber}>{number}</span>
+              <span className={extraStyles.featureIcon} aria-hidden="true">
+                <Icon size={19} />
+              </span>
+              <span className={extraStyles.featureHeading}>
+                <strong>{title}</strong>
+                <small>{summary}</small>
+              </span>
+              <ChevronDown
+                size={18}
+                className={extraStyles.featureChevron}
+                aria-hidden="true"
+              />
+            </button>
 
-        <div>
-          <h3>{title}</h3>
-          <p>{copy}</p>
-        </div>
-
-        <ArrowRight
-          size={17}
-          className={extraStyles.whyArrow}
-        />
-      </article>
-      );
-}
+            {expanded && (
+              <div id={panelId} className={extraStyles.featureDetails}>
+                <p>{details}</p>
+                <ul>
+                  {benefits.map((benefit) => (
+                    <li key={benefit}>
+                      <Check size={14} aria-hidden="true" />
+                      <span>{benefit}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Link href={href} className={extraStyles.featureAction}>
+                  {cta}
+                  <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              </div>
+            )}
+          </article>
+        );
+      }
 
       /* =========================================================
          DECISION
@@ -1729,67 +1589,34 @@ function HomeMapPreview() {
         number,
         href,
         icon: Icon,
-      title,
-      copy,
-}: {
+        title,
+        copy,
+        action,
+      }: {
         number: string;
-      href: string;
-      icon: typeof Heart;
-      title: string;
-      copy: string;
-}) {
-  return (
-      <Link
-        href={href}
-        className={`${decisionStyles.step} home-mobile-decision-step`}
-      >
-        <span className={decisionStyles.stepNumber}>
-          {number}
-        </span>
-
-        <span className={decisionStyles.stepIcon}>
-          <Icon size={17} />
-        </span>
-
-        <span className={decisionStyles.stepContent}>
-          <strong>{title}</strong>
-          <small>{copy}</small>
-        </span>
-
-        <ArrowRight
-          className={decisionStyles.stepArrow}
-          size={16}
-        />
-      </Link>
-      );
-}
-
-      function SavedRow({
-        location,
-        price,
-        meta,
-}: {
-        location: string;
-      price: string;
-      meta: string;
-}) {
-  return (
-      <div className={decisionStyles.savedRow}>
-        <span className={decisionStyles.propertyMark}>
-          <MapPin size={14} />
-        </span>
-
-        <div>
-          <strong>{location}</strong>
-          <small>{meta}</small>
-        </div>
-
-        <span className={decisionStyles.price}>
-          {price}
-        </span>
-      </div>
-      );
-}
+        href: string;
+        icon: typeof Heart;
+        title: string;
+        copy: string;
+        action: string;
+      }) {
+        return (
+          <Link href={href} className={decisionStyles.journeyCard}>
+            <span className={decisionStyles.journeyNumber}>{number}</span>
+            <span className={decisionStyles.journeyIcon} aria-hidden="true">
+              <Icon size={19} />
+            </span>
+            <span className={decisionStyles.journeyContent}>
+              <strong>{title}</strong>
+              <small>{copy}</small>
+            </span>
+            <span className={decisionStyles.journeyAction}>
+              {action}
+              <ArrowRight size={15} aria-hidden="true" />
+            </span>
+          </Link>
+        );
+      }
 
       /* =========================================================
          OWNER

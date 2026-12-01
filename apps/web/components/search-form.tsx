@@ -21,11 +21,7 @@ import {
   useState,
 } from "react";
 
-import type {
-  Currency,
-  PropertyFeature,
-  PropertyListing,
-} from "@/types/models";
+import type { Currency, PropertyListing } from "@/types/models";
 
 import {
   currencyOptions,
@@ -34,6 +30,7 @@ import {
 } from "./property-form-options";
 
 import { CustomSelect } from "./custom-select";
+import { PropertyFeatureMultiSelect } from "./property-feature-multiselect";
 
 import {
   categoryLabels,
@@ -120,6 +117,7 @@ export function SearchForm({
   ] = useState(false);
 
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [rangeError, setRangeError] = useState(false);
   const mobileFilterTitleId = useId();
   const mobileFilterDialogId = useId();
 
@@ -146,6 +144,7 @@ export function SearchForm({
     key: Key,
     value: SearchFormState[Key],
   ) => {
+    if (key === "minArea" || key === "maxArea") setRangeError(false);
     if (onChange) {
       onChange(key, value);
       return;
@@ -160,6 +159,11 @@ export function SearchForm({
   };
 
   const submitForm = () => {
+    if (form.minArea && form.maxArea && Number(form.minArea) > Number(form.maxArea)) {
+      setRangeError(true);
+      return;
+    }
+    setRangeError(false);
     setMobileFiltersOpen(false);
 
     if (onSubmit) {
@@ -193,7 +197,9 @@ export function SearchForm({
     setLocalForm(blankSearchState);
   };
 
-  const activeFiltersCount = Object.values(form).filter(Boolean).length;
+  const activeFiltersCount = Object.values(form).filter((value) =>
+    Array.isArray(value) ? value.length > 0 : Boolean(value),
+  ).length;
 
   useEffect(() => {
     if (!mobileFiltersOpen) {
@@ -514,10 +520,11 @@ export function SearchForm({
                     />
 
                     <AdvancedNumber
-                      value={form.area}
-                      placeholder={t("search.exactArea")}
-                      onChange={(value) => set("area", value)}
+                      value={form.minArea}
+                      placeholder={t("search.areaFrom")}
+                      onChange={(value) => set("minArea", value)}
                     />
+                    <AdvancedNumber value={form.maxArea} placeholder={t("search.areaTo")} onChange={(value) => set("maxArea", value)} />
                   </div>
                 </section>
 
@@ -527,11 +534,9 @@ export function SearchForm({
                   </h3>
 
                   <SearchSelect advanced>
-                    <CustomSelect
+                    <PropertyFeatureMultiSelect
                       value={form.features}
-                      onChange={(value) =>
-                        set("features", value as PropertyFeature | "")
-                      }
+                      onChange={(value) => set("features", value)}
                       placeholder={t("search.anyFeature")}
                       ariaLabel={t("search.anyFeature")}
                       options={featureOptions}
@@ -540,6 +545,7 @@ export function SearchForm({
                 </section>
               </div>
 
+              {rangeError && <p className={styles.rangeError} role="alert">{t("search.areaRangeError")}</p>}
               <footer className={styles.mobileSheetFooter}>
                 <button
                   type="button"
@@ -688,10 +694,11 @@ export function SearchForm({
               />
 
               <AdvancedNumber
-                value={form.area}
-                placeholder={t("search.exactArea")}
-                onChange={(value) => set("area", value)}
+                value={form.minArea}
+                placeholder={t("search.areaFrom")}
+                onChange={(value) => set("minArea", value)}
               />
+              <AdvancedNumber value={form.maxArea} placeholder={t("search.areaTo")} onChange={(value) => set("maxArea", value)} />
 
               <SearchSelect advanced>
                 <CustomSelect
@@ -706,11 +713,9 @@ export function SearchForm({
               </SearchSelect>
 
               <SearchSelect advanced>
-                <CustomSelect
+                <PropertyFeatureMultiSelect
                   value={form.features}
-                  onChange={(value) =>
-                    set("features", value as PropertyFeature | "")
-                  }
+                  onChange={(value) => set("features", value)}
                   placeholder={t("search.anyFeature")}
                   ariaLabel={t("search.anyFeature")}
                   options={featureOptions}
@@ -719,6 +724,7 @@ export function SearchForm({
             </div>
           </div>
         )}
+        {rangeError && <p className={styles.rangeError} role="alert">{t("search.areaRangeError")}</p>}
       </div>
 
       {/* Compact search entry point for phones. */}

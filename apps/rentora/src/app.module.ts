@@ -4,6 +4,7 @@ import { AppService } from './app.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
+import { createObserveModule } from '@nestjs/observe';
 
 import { AuthModule } from './auth/auth.module';
 import { validationSchema } from '@app/common-rentora/validation';
@@ -57,8 +58,16 @@ import { HealthModule } from './health/health.module';
 import { APP_GUARD } from '@nestjs/core';
 import { MarketModule } from './market/market.module';
 
+export const { ObserveModule, ObserveInstrument } = createObserveModule();
 @Module({
   imports: [
+
+    ObserveModule.forRoot({
+      appKey: process.env.OBSERVE_APP_KEY,
+      appSecret: process.env.OBSERVE_APP_SECRET,
+      serviceId: 'rentora-api',
+    }),
+    
     AuthModule,
     EmailModule,
     PropertiesModule,
@@ -117,6 +126,9 @@ import { MarketModule } from './market/market.module';
         },
       },
     }),
+
+
+
 
     I18nModule.forRoot({
       fallbackLanguage: 'en',

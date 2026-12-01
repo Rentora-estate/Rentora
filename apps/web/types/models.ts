@@ -492,11 +492,13 @@ export interface SearchParams {
   maxPrice?: number;
   rooms?: number;
   area?: number;
+  minArea?: number;
+  maxArea?: number;
   sort?: PropertySort;
   bedrooms?: number;
   floor?: number;
   constructionYear?: number;
-  features?: PropertyFeature;
+  features?: PropertyFeature[];
 }
 
 /*
