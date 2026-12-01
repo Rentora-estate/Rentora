@@ -158,11 +158,6 @@ async createProperty(
     where: { id: userId },
   });
 
-    // 1. Verify user.
-    const user = await this.userRepo.findOne({
-      where: { id: userId },
-    });
-
     if (!user) {
       throw new BadRequestException(
         this.t('property.USER_NOT_FOUND'),
