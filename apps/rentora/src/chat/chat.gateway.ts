@@ -207,6 +207,7 @@ export class ChatGateway implements OnModuleInit, OnModuleDestroy {
       // Reject unauthorized connections before
       // allowing the socket to use the messenger.
       await this.wsAuthGuard.authenticate(socket);
+      await socket.join(`user:${socket.user.id}`);
     } catch {
       socket.emit('authError', {
         message: 'Authentication required',
@@ -278,6 +279,10 @@ export class ChatGateway implements OnModuleInit, OnModuleDestroy {
     });
 
     this.server.to(roomId.toString()).emit('newMessage', message);
+    const participants = await this.chatService.getRoomParticipantIds(roomId);
+    participants.forEach((participantId) => {
+      this.server.to(`user:${participantId}`).emit('newMessage', message);
+    });
 
     return message;
   }

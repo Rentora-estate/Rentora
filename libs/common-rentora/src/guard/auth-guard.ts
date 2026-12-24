@@ -72,7 +72,7 @@ export class AuthGuard implements CanActivate {
         {
           secret:
             this.configService.getOrThrow<string>(
-              'JWT_SECRET',
+              'JWT_PRIMARY',
             ),
         },
       );
@@ -83,7 +83,7 @@ export class AuthGuard implements CanActivate {
           {
             secret:
               this.configService.getOrThrow<string>(
-                'JWT_SECRET1',
+                'JWT_PRIMARY',
               ),
           },
         );

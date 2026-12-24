@@ -73,7 +73,7 @@ export class AuthService {
 
     return createHmac(
       'sha256',
-      this.jwtconfig.JWT_SECRET1,
+      this.jwtconfig.JWT_PRIMARY,
     )
       .update(`password-reset-email:${email}`)
       .digest('hex');
@@ -87,7 +87,7 @@ export class AuthService {
 
     return createHmac(
       'sha256',
-      this.jwtconfig.JWT_SECRET1,
+      this.jwtconfig.JWT_PRIMARY,
     )
       .update(`password-reset-code:${email}:${code}`)
       .digest('hex');
@@ -110,7 +110,7 @@ export class AuthService {
         sv: sessionVersion ?? undefined,
       },
       {
-        secret: this.jwtconfig.JWT_SECRET1,
+        secret: this.jwtconfig.JWT_PRIMARY,
       },
     );
 

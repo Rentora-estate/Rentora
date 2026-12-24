@@ -456,7 +456,7 @@ function EnhancedCreateProperty() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const steps = ["Basic info", "Location", "Details", "Price", "Description", "Photos", "Review"];
-  const cities = ["YEREVAN", "GYUMRI", "VANADZOR", "DILIJAN", "TSAGHKADZOR", "SEVAN", "JERMUK"];
+  const cities = ["YEREVAN", "GYUMRI", "VANADZOR", "DILIJAN", "TSAGHKADZOR", "SEVAN", "IJEVAN", "JERMUK"];
   const update = (key: keyof typeof data, value: string) => setData({ ...data, [key]: value });
   const submit = async () => {
     if (!photos?.length) { setError("Add at least one photo before publishing."); return; }

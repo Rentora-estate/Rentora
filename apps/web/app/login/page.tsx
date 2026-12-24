@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "@/context/auth-context";
+import { RentoraLogo } from "@/components/rentora-logo";
 import { apiMessage, authApi } from "@/lib/api";
 
 type Mode = "login" | "register";
@@ -261,18 +262,8 @@ export default function LoginPage() {
 
           {/* Rentora logo */}
           <div className="mb-8 flex items-center justify-between">
-            <Link href="/" className="flex items-center gap-3">
-              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#f6f0e9]">
-                <img
-                  src="/brand/rentora-symbol.png"
-                  alt=""
-                  className="h-10 w-10 object-contain"
-                />
-              </span>
-
-              <span className="text-xl font-extrabold tracking-tight text-[#30231c]">
-                Rentora
-              </span>
+            <Link href="/" className="inline-flex" aria-label="Rentora">
+              <RentoraLogo size="auth" accessibleLabel="" />
             </Link>
 
             <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#e8d8c7] bg-[#f5e9dc] text-[#8b5b38]">

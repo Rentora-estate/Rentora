@@ -1,10 +1,12 @@
 import {
-  BadRequestException,
+  ConflictException,
   Injectable,
+  Logger,
   NotFoundException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { QueryFailedError, Repository } from 'typeorm';
 
 import { CreateAgencyDto } from './dto/create-agency.dto';
 import { UploadService } from '../upload/upload.service';
@@ -13,12 +15,15 @@ import {
   Property,
   PropertyPublishing,
   PropertyStatus,
+  User,
 } from '@app/common-rentora';
 import { AgencyImage, PhotoValidator } from '@app/common-rentora';
 import { ChangeAgencyDto } from './dto/change-agency.dto';
 
 @Injectable()
 export class AgencyService {
+  private readonly logger = new Logger(AgencyService.name);
+
   constructor(
     @InjectRepository(Agency)
     private readonly agencyRepo: Repository<Agency>,
@@ -42,29 +47,84 @@ export class AgencyService {
     });
 
     if (existingAgency) {
-      throw new BadRequestException('You already have an agency');
+      throw new ConflictException({
+        message: 'You already have an agency',
+        code: 'AGENCY_ALREADY_EXISTS',
+      });
     }
 
-    const agency = this.agencyRepo.create({
-      ...this.getAllowedAgencyFields(dto),
-      owner: { id: userId },
-    });
-
-    const savedAgency = await this.agencyRepo.save(agency);
-
+    // Validate and upload before persisting: a failed logo upload must not
+    // leave an agency that the client believes was never created.
+    let upload: { secure_url: string; public_id: string } | undefined;
     if (file) {
       PhotoValidator.validator(file);
+      try {
+        upload = await this.uploadservice.uploadImage(file);
+      } catch {
+        this.logger.warn('Agency logo upload failed');
+        throw new ServiceUnavailableException({
+          message: 'Logo upload is temporarily unavailable. Please try again.',
+          code: 'AGENCY_LOGO_UPLOAD_FAILED',
+        });
+      }
+    }
 
-      const upload = await this.uploadservice.uploadImage(file);
+    try {
+      await this.agencyRepo.manager.transaction(async (manager) => {
+        // Serialize creation for this owner, including simultaneous requests.
+        const owner = await manager
+          .getRepository(User)
+          .createQueryBuilder('user')
+          .setLock('pessimistic_write')
+          .where('user.id = :userId', { userId })
+          .getOne();
 
-      const image = this.agencyImageRepo.create({
-        url: upload.secure_url,
-        publicId: upload.public_id,
-        size: file.size,
-        agency: savedAgency,
+        if (!owner) throw new NotFoundException('User not found');
+
+        const agencies = manager.getRepository(Agency);
+        if (await agencies.findOne({ where: { owner: { id: userId } } })) {
+          throw new ConflictException({
+            message: 'You already have an agency',
+            code: 'AGENCY_ALREADY_EXISTS',
+          });
+        }
+
+        const savedAgency = await agencies.save(
+          agencies.create({
+            ...this.getAllowedAgencyFields(dto),
+            owner: { id: userId },
+          }),
+        );
+        if (upload && file) {
+          const images = manager.getRepository(AgencyImage);
+          await images.save(
+            images.create({
+              url: upload.secure_url,
+              publicId: upload.public_id,
+              size: file.size,
+              agency: savedAgency,
+            }),
+          );
+        }
       });
-
-      await this.agencyImageRepo.save(image);
+    } catch (error: unknown) {
+      if (upload) {
+        try {
+          await this.uploadservice.deleteImage(upload.public_id);
+        } catch {
+          this.logger.warn('Failed to clean up unlinked agency logo');
+        }
+      }
+      if (
+        error instanceof QueryFailedError &&
+        (error.driverError as { code?: string }).code === '23505'
+      ) {
+        throw new ConflictException({
+          message: 'An agency with this name or phone already exists',
+          code: 'AGENCY_DETAILS_CONFLICT',
+        });
+      }
+      throw error;
     }
 
     return { message: 'Agency successfully created' };
@@ -221,9 +281,6 @@ export class AgencyService {
       skip: (page - 1) * limit,
       order: { boops: 'DESC', createdAt: 'DESC' },
     });
-
-    const safePage = Math.max(1, Number(page) || 1);
-    const safeLimit = Math.min(50, Math.max(1, Number(limit) || 12));
 
     return { items, total, page, limit };
   }

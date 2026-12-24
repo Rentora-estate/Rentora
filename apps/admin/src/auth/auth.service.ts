@@ -50,7 +50,7 @@ export class AdminAuthService {
 
     return createHmac(
       'sha256',
-      this.jwtconfig.JWT_SECRET2,
+      this.jwtconfig.ADMIN_PRIMARY,
     )
       .update(`admin-reset-email:${email}`)
       .digest('hex');
@@ -64,7 +64,7 @@ export class AdminAuthService {
 
     return createHmac(
       'sha256',
-      this.jwtconfig.JWT_SECRET2,
+      this.jwtconfig.ADMIN_PRIMARY,
     )
       .update(`admin-reset-code:${email}:${code}`)
       .digest('hex');
@@ -105,7 +105,7 @@ export class AdminAuthService {
 
     const accountKey = createHmac(
       'sha256',
-      this.jwtconfig.JWT_SECRET2,
+      this.jwtconfig.ADMIN_PRIMARY,
     )
       .update(`admin-login:${gmail}`)
       .digest('hex');

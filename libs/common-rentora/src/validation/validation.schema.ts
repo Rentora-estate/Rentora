@@ -1,11 +1,11 @@
 import Joi from 'joi';
 
 export const validationSchema = Joi.object({
-  JWT_SECRET1: Joi.string().required(),
-  JWT_SECRET2: Joi.string().required(),
+  JWT_PRIMARY: Joi.string().required(),
+  JWT_SECONDARY: Joi.string().required(),
 
-  ADMIN_SECRET1: Joi.string().required(),
-  ADMIN_SECRET2: Joi.string().required(),
+  ADMIN_PRIMARY: Joi.string().required(),
+  ADMIN_SECONDARY: Joi.string().required(),
 
   PORT: Joi.number().required(),
 

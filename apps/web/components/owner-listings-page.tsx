@@ -182,6 +182,17 @@ function sortListings(
   });
 }
 
+function listingExpiry(createdAt?: string) {
+  if (!createdAt) return null;
+  const created = new Date(createdAt).getTime();
+  if (!Number.isFinite(created)) return null;
+  // Keep in lockstep with ListingExpirationserivce: 31 elapsed days, not a
+  // calendar-month approximation.
+  const expiresAt = created + 31 * 24 * 60 * 60 * 1000;
+  const remainingMs = expiresAt - Date.now();
+  return { expiresAt, remainingMs, days: Math.ceil(remainingMs / (24 * 60 * 60 * 1000)) };
+}
+
 function OwnerPropertyCard({
   property,
   onArchive,
@@ -199,7 +210,7 @@ function OwnerPropertyCard({
   boostBusy: boolean;
   boopsBalance: number | null;
 }) {
-  const { t } = useI18n();
+  const { t, formatDate, locale } = useI18n();
 
   const image = property.images?.[0]?.url;
 
@@ -211,6 +222,14 @@ function OwnerPropertyCard({
     property.area > 0
       ? Math.round(Number(property.price) / property.area)
       : undefined;
+  const expiry = property.status === "active" && property.publishing === "ACTIVE"
+    ? listingExpiry(property.createdAt)
+    : null;
+  const remainingDaysKey = expiry && locale === "ru"
+    ? (expiry.days % 10 === 1 && expiry.days % 100 !== 11 ? "myListings.daysRemainingOne" : expiry.days % 10 >= 2 && expiry.days % 10 <= 4 && (expiry.days % 100 < 12 || expiry.days % 100 > 14) ? "myListings.daysRemainingFew" : "myListings.daysRemainingMany")
+    : expiry && locale === "en" && expiry.days === 1
+      ? "myListings.daysRemainingOne"
+      : "myListings.daysRemaining";
 
   return (
     <article
@@ -318,6 +337,13 @@ function OwnerPropertyCard({
             {property.views} {t("common.views")}
           </span>
         </div>
+        {expiry && (
+          <p className={`${styles.listingExpiry}${expiry.days <= 3 ? ` ${styles.isWarning}` : ""}${expiry.remainingMs <= 0 ? ` ${styles.isExpired}` : ""}`}>
+            <Clock3 size={14} aria-hidden="true" />
+            <span>{t("myListings.expiresOn", { date: formatDate(new Date(expiry.expiresAt), { year: "numeric", month: "short", day: "numeric" }) })}</span>
+            <strong>{expiry.remainingMs <= 0 ? t("myListings.termExpired") : expiry.remainingMs < 24 * 60 * 60 * 1000 ? t("myListings.lessThanDay") : t(remainingDaysKey, { count: expiry.days })}</strong>
+          </p>
+        )}
       </div>
 
       <footer className="owner-property-actions">
@@ -436,6 +462,7 @@ export function OwnerListingsPage() {
   const [error, setError] = useState("");
   const [limitError, setLimitError] = useState(false);
   const [notice, setNotice] = useState("");
+  const [boostBalanceOverride, setBoostBalanceOverride] = useState<number | null>(null);
 
   const [filter, setFilter] =
     useState<OwnerFilter>("all");
@@ -449,8 +476,12 @@ export function OwnerListingsPage() {
   const [actionId, setActionId] =
     useState<number | null>(null);
 
-  const [boopsBalance, setBoopsBalance] =
-    useState<number | null>(null);
+  const subscriptionBoopsBalance = subscriptionLoading
+    ? null
+    : subscription
+      ? Math.max(0, Number(subscription.boopsCount ?? 0))
+      : null;
+  const boopsBalance = boostBalanceOverride ?? subscriptionBoopsBalance;
 
   const [boostTarget, setBoostTarget] =
     useState<Property | null>(null);
@@ -477,15 +508,6 @@ export function OwnerListingsPage() {
 
     return () => window.clearTimeout(timer);
   }, []);
-
-  useEffect(() => {
-    if (subscriptionLoading) return;
-    setBoopsBalance(
-      subscription
-        ? Math.max(0, Number(subscription.boopsCount ?? 0))
-        : null,
-    );
-  }, [subscription, subscriptionLoading]);
 
   const counts = useMemo(
     () => ({
@@ -639,10 +661,10 @@ export function OwnerListingsPage() {
         ),
       );
 
-      setBoopsBalance(
+      setBoostBalanceOverride(
         Math.max(0, Number(result.boopsRemaining)),
       );
-      void refreshSubscription();
+      void refreshSubscription().finally(() => setBoostBalanceOverride(null));
 
       setNotice(
         t("myListings.boostActivated", { title: target.title }),

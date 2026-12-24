@@ -4,6 +4,7 @@
 import "../app/trust.css";
 
 import Link from "next/link";
+import { ShieldCheck } from "lucide-react";
 import { useI18n } from "@/context/i18n-context";
 import { TrustDetails } from "./trust-details";
 
@@ -94,6 +95,9 @@ export function TrustView() {
                     <span className="trust-page__eyebrow">{copy.eyebrow}</span>
                     <h1>{copy.title}</h1>
                     <p>{copy.description}</p>
+                    <div className="trust-page__hero-art" aria-hidden="true">
+                        <div className="trust-page__shield"><ShieldCheck size={76} strokeWidth={1.25} /></div>
+                    </div>
                 </header>
 
                 <div className="trust-page__grid">
@@ -108,7 +112,7 @@ export function TrustView() {
                     ))}
                 </div>
 
-                <TrustDetails />
+                <TrustDetails summaries={copy.sections.map((section) => section.text)} supportLabel={copy.support} />
 
                 <div className="trust-page__contact">
                     <Link href="/support">{copy.support} →</Link>

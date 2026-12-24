@@ -287,6 +287,7 @@ const cityNames: Record<string, Localized> = {
   DILIJAN: localized('Dilijan', 'Дилижан', 'Դիլիջան'),
   TSAGHKADZOR: localized('Tsaghkadzor', 'Цахкадзор', 'Ծաղկաձոր'),
   SEVAN: localized('Sevan', 'Севан', 'Սևան'),
+  IJEVAN: localized('Ijevan', 'Иджеван', 'Իջևան'),
   JERMUK: localized('Jermuk', 'Джермук', 'Ջերմուկ'),
 };
 

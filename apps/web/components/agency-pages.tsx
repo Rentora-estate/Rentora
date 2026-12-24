@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import axios from "axios";
 import { useRouter } from "next/navigation";
 import {
   ArrowUpRight,
+  Check,
   Building2,
   ChevronRight,
   CircleAlert,
@@ -18,13 +20,14 @@ import {
   Plus,
   RefreshCw,
   ShieldCheck,
+  Settings2,
   Trash2,
   UploadCloud,
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import { agencyApi, apiMessage, getMyAgency, invalidateMyAgency, propertiesApi } from "@/lib/api";
+import { agencyApi, api, apiMessage, getMyAgency, invalidateMyAgency, propertiesApi } from "@/lib/api";
 import type { Agency, Property } from "@/types/models";
 import { useI18n } from "@/context/i18n-context";
 import { useAuth } from "@/context/auth-context";
@@ -61,6 +64,18 @@ const fromAgency = (agency: Agency): AgencyDraft => ({
 });
 
 const Verified = AgencyVerified;
+
+const studioCopy = {
+  en: { preview: "Public profile preview", previewHint: "Updates as you enter your agency details.", unnamed: "Agency name", noDescription: "Your agency description will appear here.", progress: "Required details", settings: "Agency settings", contacts: "Contact details" },
+  ru: { preview: "Предпросмотр публичного профиля", previewHint: "Обновляется при заполнении данных агентства.", unnamed: "Название агентства", noDescription: "Здесь появится описание агентства.", progress: "Обязательные данные", settings: "Настройки агентства", contacts: "Контактные данные" },
+  am: { preview: "Հանրային պրոֆիլի նախադիտում", previewHint: "Թարմացվում է գործակալության տվյալները լրացնելիս։", unnamed: "Գործակալության անվանում", noDescription: "Այստեղ կհայտնվի գործակալության նկարագրությունը։", progress: "Պարտադիր տվյալներ", settings: "Գործակալության կարգավորումներ", contacts: "Կոնտակտային տվյալներ" },
+};
+
+const creationErrors = {
+  en: { existing: "You already have an agency. Open your agency to manage it.", conflict: "An agency with this name or phone already exists. Check the details.", upload: "Logo upload is temporarily unavailable. Please try again." },
+  ru: { existing: "У вас уже есть агентство. Откройте его для управления.", conflict: "Агентство с таким названием или телефоном уже существует. Проверьте данные.", upload: "Загрузка логотипа временно недоступна. Попробуйте ещё раз." },
+  am: { existing: "Դուք արդեն ունեք գործակալություն։ Բացեք այն՝ կառավարելու համար։", conflict: "Այս անվանումով կամ հեռախոսահամարով գործակալություն արդեն կա։ Ստուգեք տվյալները։", upload: "Լոգոյի վերբեռնումը ժամանակավորապես անհասանելի է։ Փորձեք կրկին։" },
+};
 
 function ErrorNotice({ children }: { children: string }) {
   return children ? (
@@ -136,13 +151,15 @@ function AgencySignInState() {
 function AgencyForm({
   agency,
   onSaved,
+  onCancel,
   showHeading = Boolean(agency),
 }: {
   agency?: Agency;
   onSaved?: (agency: Agency) => void;
+  onCancel?: () => void;
   showHeading?: boolean;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { user } = useAuth();
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
@@ -157,6 +174,10 @@ function AgencyForm({
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [existingAgency, setExistingAgency] = useState(false);
+  const requiredCount = [draft.name, draft.description, draft.phone, draft.email, draft.address]
+    .filter((value, index) => value.trim() && (index !== 3 || /^[^\s@]+@[^\s@]+$/.test(value.trim()))).length;
+  const copy = studioCopy[locale];
 
   useEffect(() => {
     return () => {
@@ -181,6 +202,7 @@ function AgencyForm({
     setLogo(file);
     setPreview(URL.createObjectURL(file));
     setError("");
+    setExistingAgency(false);
   };
 
   const removeLogo = () => {
@@ -200,6 +222,7 @@ function AgencyForm({
     if (busy) return;
 
     setError("");
+    setExistingAgency(false);
 
     if (
       !draft.name.trim() ||
@@ -241,7 +264,16 @@ function AgencyForm({
         router.replace("/my-agency?created=1");
       }
     } catch (reason) {
-      setError(apiMessage(reason));
+      const code = axios.isAxiosError<{ code?: string }>(reason)
+        ? reason.response?.data?.code
+        : undefined;
+      const messages = creationErrors[locale];
+      setExistingAgency(code === "AGENCY_ALREADY_EXISTS");
+      setError(
+        code === "AGENCY_ALREADY_EXISTS" ? messages.existing :
+        code === "AGENCY_DETAILS_CONFLICT" ? messages.conflict :
+        code === "AGENCY_LOGO_UPLOAD_FAILED" ? messages.upload : apiMessage(reason)
+      );
     } finally {
       setBusy(false);
     }
@@ -263,7 +295,7 @@ function AgencyForm({
     : undefined;
 
   return (
-    <form className={styles.form} onSubmit={submit}>
+    <form className={`${styles.form} ${!agency ? styles.studioForm : ""}`} onSubmit={submit}>
       {showHeading && (
         <div className={styles.formTop}>
           <div>
@@ -278,6 +310,11 @@ function AgencyForm({
         </div>
       )}
 
+      <div className={styles.studioFields}>
+      {!agency && <div className={styles.formProgress}>
+        <div><strong>{requiredCount === 5 && <Check size={15} />} {copy.progress}</strong><span>{requiredCount} / 5</span></div>
+        <progress value={requiredCount} max={5} aria-label={copy.progress} />
+      </div>}
       <section
         className={`${styles.uploadCard} ${dragging ? styles.uploadCardDragging : ""}`}
         onDragOver={(event) => {
@@ -421,14 +458,16 @@ function AgencyForm({
       </fieldset>
 
       <ErrorNotice>{error}</ErrorNotice>
+      {existingAgency && <Link href="/my-agency" className="btn-secondary">{t("agency.myAgency")}</Link>}
 
       <div className={styles.formFooter}>
-        <Link
-          href={agency ? "/my-agency" : "/profile"}
-          className="btn-secondary"
-        >
-          {t("common.cancel")}
-        </Link>
+        {onCancel ? (
+          <button type="button" className="btn-secondary" disabled={busy} onClick={onCancel}>
+            {t("common.cancel")}
+          </button>
+        ) : (
+          <Link href="/profile" className="btn-secondary">{t("common.cancel")}</Link>
+        )}
         <button className="btn-primary" disabled={busy}>
           {busy ? (
             <>
@@ -443,6 +482,26 @@ function AgencyForm({
           )}
         </button>
       </div>
+      </div>
+      {!agency && <aside className={styles.studioPreview}>
+        <div className={styles.previewHeading}>
+          <span><Eye size={19} /></span>
+          <div><h2>{copy.preview}</h2><p>{copy.previewHint}</p></div>
+        </div>
+        <div className={styles.previewProfile}>
+          <div className={styles.previewLogo} key={preview || "empty"}>
+            <AgencyLogo agency={logoAgency} size="large" />
+          </div>
+          <h3>{draft.name.trim() || copy.unnamed}</h3>
+          <p>{draft.description.trim() || copy.noDescription}</p>
+          <div className={styles.previewContacts}>
+            {draft.address.trim() && <span><MapPin size={16} />{draft.address}</span>}
+            {draft.phone.trim() && <span><Phone size={16} />{draft.phone}</span>}
+            {draft.email.trim() && <span><Mail size={16} />{draft.email}</span>}
+            {draft.website.trim() && <span><Globe2 size={16} />{draft.website}</span>}
+          </div>
+        </div>
+      </aside>}
     </form>
   );
 }
@@ -452,7 +511,7 @@ export function CreateAgencyPage() {
 
   return (
     <main className={styles.page}>
-      <div className={`shell ${styles.narrow}`}>
+      <div className={`shell ${styles.narrow} ${styles.studioCreate}`}>
         <header className={styles.intro}>
           <p className="eyebrow">{t("agency.eyebrow")}</p>
           <h1>{t("agency.createTitle")}</h1>
@@ -465,7 +524,8 @@ export function CreateAgencyPage() {
 }
 
 export function MyAgencyPage() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const copy = studioCopy[locale];
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
   const [agency, setAgency] = useState<Agency | null>(null);
@@ -609,7 +669,7 @@ export function MyAgencyPage() {
 
   return (
     <main className={styles.page}>
-      <div className="shell">
+      <div className={`shell ${styles.studioDashboard}`}>
         <header className={styles.intro}>
           <p className="eyebrow">{t("agency.eyebrow")}</p>
           <h1>{editing ? t("agency.editTitle") : t("agency.myAgency")}</h1>
@@ -621,6 +681,7 @@ export function MyAgencyPage() {
         {editing ? (
           <AgencyForm
             agency={agency}
+            onCancel={() => setEditing(false)}
             onSaved={(updated) => {
               setAgency(updated);
               setEditing(false);
@@ -658,7 +719,7 @@ export function MyAgencyPage() {
                   {t("agency.edit")}
                 </button>
                 <button
-                  className={styles.dangerButton}
+                  className={`${styles.dangerButton} ${styles.mobileDelete}`}
                   disabled={removing}
                   onClick={() => setConfirmDelete(true)}
                 >
@@ -683,7 +744,7 @@ export function MyAgencyPage() {
                 <span className={styles.statIcon}>
                   <Building2 size={17} />
                 </span>
-                <strong>{properties.length}</strong>
+                <strong key={properties.length}>{properties.length}</strong>
                 <span className={styles.statLabel}>{t("agency.properties")}</span>
               </div>
 
@@ -691,7 +752,7 @@ export function MyAgencyPage() {
                 <span className={styles.statIcon}>
                   <Eye size={17} />
                 </span>
-                <strong>
+                <strong key={properties.reduce((sum, property) => sum + (property.views || 0), 0)}>
                   {properties.reduce(
                     (sum, property) => sum + (property.views || 0),
                     0,
@@ -703,7 +764,10 @@ export function MyAgencyPage() {
 
             </section>
 
-            <section className={styles.contactCard}>
+            <div className={styles.workspace}>
+            <aside className={styles.workspaceAside}>
+            <h2 className={styles.workspaceContactTitle}>{copy.contacts}</h2>
+            <section className={styles.contactCard} aria-label={copy.contacts}>
               <div className={styles.contactItem}>
                 <span className={styles.contactIcon}>
                   <Phone size={16} />
@@ -752,6 +816,15 @@ export function MyAgencyPage() {
               )}
             </section>
 
+            <details className={styles.dangerZone}>
+              <summary><Settings2 size={17} />{copy.settings}</summary>
+              <button type="button" className={styles.dangerButton} disabled={removing} onClick={() => setConfirmDelete(true)}>
+                <Trash2 size={16} />{removing ? t("agency.deleting") : t("agency.delete")}
+              </button>
+            </details>
+            </aside>
+            <div className={styles.workspaceMain}>
+
             <ErrorNotice>{error}</ErrorNotice>
             {success && <p className={styles.success}>{success}</p>}
 
@@ -788,6 +861,8 @@ export function MyAgencyPage() {
                 </Link>
               </div>
             )}
+            </div>
+            </div>
           </>
         )}
       </div>
@@ -846,10 +921,65 @@ export function MyAgencyPage() {
   );
 }
 
-export function AgencyPublicPage({ id }: { id: string }) {
+function AgencyPublicStudio({ agency, total }: {
+  agency: Agency;
+  total: number;
+}) {
+  const { t, formatNumber } = useI18n();
+  return (
+    <div className={styles.publicStudio}>
+      <section className={styles.publicStudioHero}>
+        <div className={styles.publicStudioIdentity}>
+          <AgencyLogo agency={agency} size="large" />
+          <div>
+            <p>{t("agency.eyebrow")}</p>
+            <h1>{agency.name}</h1>
+            <span className={styles.publicStudioStatus}>
+              {agency.verified ? <ShieldCheck size={16} /> : <CircleAlert size={16} />}
+              {agency.verified ? t("agency.verified") : t("agency.verificationUnconfirmed")}
+            </span>
+          </div>
+        </div>
+        <div className={styles.publicStudioCount}>
+          <strong>{formatNumber(total)}</strong>
+          <span>{t("agency.properties")}</span>
+        </div>
+      </section>
+      <nav className={styles.publicStudioNav} aria-label={t("agency.profileDetails")}>
+        <a href="#agency-properties">{t("agency.properties")}</a>
+        <a href="#agency-about">{t("agency.aboutAgency")}</a>
+        <a href="#agency-contacts">{t("agency.contacts")}</a>
+      </nav>
+    </div>
+  );
+}
+
+function AgencyPublicSidebar({ agency }: { agency: Agency }) {
   const { t } = useI18n();
+  return (
+        <aside className={styles.publicStudioSidebar}>
+          <section id="agency-about" className={styles.publicStudioPanel}>
+            <h2>{t("agency.aboutAgency")}</h2>
+            <p>{agency.description}</p>
+          </section>
+          <section id="agency-contacts" className={styles.publicStudioPanel}>
+            <h2>{t("agency.contacts")}</h2>
+            <div className={styles.publicStudioContacts}>
+              {agency.address && <div><MapPin size={16} /><span>{agency.address}</span></div>}
+              {agency.phone && <a href={`tel:${agency.phone}`}><Phone size={16} /><span>{agency.phone}</span></a>}
+              {agency.email && <a href={`mailto:${agency.email}`}><Mail size={16} /><span>{agency.email}</span></a>}
+              {agency.website && <a href={agency.website} target="_blank" rel="noreferrer"><Globe2 size={16} /><span>{agency.website}</span><ArrowUpRight size={14} /></a>}
+            </div>
+          </section>
+        </aside>
+  );
+}
+
+export function AgencyPublicPage({ id }: { id: string }) {
+  const { t, formatNumber } = useI18n();
   const [agency, setAgency] = useState<Agency | null>(null);
   const [properties, setProperties] = useState<Property[]>([]);
+  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [loadVersion, setLoadVersion] = useState(0);
@@ -857,11 +987,17 @@ export function AgencyPublicPage({ id }: { id: string }) {
   useEffect(() => {
     let active = true;
 
-    Promise.all([agencyApi.one(id), agencyApi.properties(id)])
-      .then(([current, agencyProperties]) => {
+    Promise.all([
+      agencyApi.one(id),
+      api.get<Property[] | { items?: Property[]; total?: number }>(`/agency/${id}/properties`),
+    ])
+      .then(([current, response]) => {
         if (!active) return;
+        const data = response.data;
+        const agencyProperties = Array.isArray(data) ? data : (data.items ?? []);
         setAgency(current);
         setProperties(agencyProperties);
+        setTotal(!Array.isArray(data) && typeof data.total === "number" ? data.total : agencyProperties.length);
       })
       .catch((reason) => {
         if (active) setError(apiMessage(reason));
@@ -908,6 +1044,8 @@ export function AgencyPublicPage({ id }: { id: string }) {
   return (
     <main className={styles.page}>
       <div className="shell">
+        <AgencyPublicStudio agency={agency} total={total} />
+        <div className={styles.publicLegacy}>
         <section className={styles.publicHero}>
           <div className={styles.publicHeroGlow} aria-hidden="true" />
           <AgencyLogo agency={agency} size="large" />
@@ -966,7 +1104,9 @@ export function AgencyPublicPage({ id }: { id: string }) {
             </a>
           )}
         </nav>
-
+        </div>
+        <div className={styles.publicStudioLayout}>
+        <section id="agency-properties" className={styles.publicStudioProperties}>
         <section className={styles.propertiesHead}>
           <div>
             <p className="eyebrow">{t("agency.eyebrow")}</p>
@@ -974,15 +1114,16 @@ export function AgencyPublicPage({ id }: { id: string }) {
           </div>
 
         </section>
+        <h2 className={styles.publicStudioListTitle}>{t("agency.properties")} <span>{formatNumber(total)}</span></h2>
 
         {properties.length ? (
-          <div className={styles.propertyGrid}>
+          <div className={`${styles.propertyGrid} ${styles.publicStudioGrid}`}>
             {properties.map((property) => (
               <PropertyCard property={property} key={property.id} />
             ))}
           </div>
         ) : (
-          <div className={styles.empty}>
+          <div className={`${styles.empty} ${styles.publicStudioEmpty}`}>
             <span className={styles.emptyIcon}>
               <Building2 size={24} />
             </span>
@@ -992,6 +1133,9 @@ export function AgencyPublicPage({ id }: { id: string }) {
             </div>
           </div>
         )}
+        </section>
+        <AgencyPublicSidebar agency={agency} />
+        </div>
       </div>
     </main>
   );

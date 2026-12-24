@@ -7,6 +7,7 @@ import { CompareProvider } from "@/context/compare-context";
 import { I18nProvider } from "@/context/i18n-context";
 import { RentoraAiProvider } from "@/context/rentora-ai-context";
 import { SubscriptionProvider } from "@/context/subscription-context";
+import { UnreadMessagesProvider } from "@/context/unread-messages-context";
 
 export function Providers({ children }: { children: ReactNode }) {
   return (
@@ -27,7 +28,9 @@ function UserRouteProviders({ children }: { children: ReactNode }) {
   return (
     <SubscriptionProvider>
       <CompareProvider>
-        <RentoraAiProvider>{children}</RentoraAiProvider>
+        <UnreadMessagesProvider>
+          <RentoraAiProvider>{children}</RentoraAiProvider>
+        </UnreadMessagesProvider>
       </CompareProvider>
     </SubscriptionProvider>
   );

@@ -56,6 +56,7 @@ const cities = [
   "DILIJAN",
   "TSAGHKADZOR",
   "SEVAN",
+  "IJEVAN",
   "JERMUK",
 ];
 

@@ -8,6 +8,25 @@
   --s7-line: #e7d9cb;
 }
 
+.listingExpiry {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: .28rem .48rem;
+  margin: .75rem 0 0;
+  border-top: 1px solid #efe6dc;
+  padding-top: .65rem;
+  color: #817366;
+  font-size: .68rem;
+  line-height: 1.35;
+}
+
+.listingExpiry svg { color: #9b7653; }
+.listingExpiry strong { grid-column: 2; color: #604832; font-size: .71rem; font-weight: 750; }
+.isWarning { color: #8b673f; }
+.isWarning strong { color: #895b29; }
+.isExpired strong { color: #835a4b; }
+
 .profileIdentity,
 .profileNav,
 .profileForm,

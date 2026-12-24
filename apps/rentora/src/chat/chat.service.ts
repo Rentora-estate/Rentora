@@ -254,6 +254,14 @@ export class ChatService {
     }));
   }
 
+  async getRoomParticipantIds(roomId: number): Promise<number[]> {
+    const room = await this.chatRoomRepository.findOne({
+      where: { id: roomId },
+      relations: { owner: true, client: true },
+    });
+    if (!room) throw new BadRequestException(this.t('chat.ROOM_NOT_FOUND'));
+    return [room.owner.id, room.client.id];
+  }
 
   async checkRoomAccess(roomId: number, userId: number) {
     const room = await this.chatRoomRepository.findOne({

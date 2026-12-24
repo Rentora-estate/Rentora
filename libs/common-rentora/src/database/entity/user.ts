@@ -23,6 +23,7 @@ import { Message } from './message';
 import { UserSubscription } from './subscription-plan';
 import { Agency } from './agency';
 import { OAuthAccount } from './oauth-accaunt';
+import { SubscriptionConfig } from './subscription-config';
 
 @Entity('users')
 export class User extends Base {
@@ -125,4 +126,7 @@ export class User extends Base {
 
   @OneToMany(() => OAuthAccount, (account) => account.user)
   oauthAccounts: OAuthAccount[];
+
+  @OneToMany(() => SubscriptionConfig, (subscription_id) => subscription_id.user_id, {onDelete: "CASCADE"})
+  subscription_id: SubscriptionConfig[]
 }

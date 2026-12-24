@@ -31,6 +31,7 @@
     "@nestjs/jwt": "^11.0.2",
     "@nestjs/mapped-types": "^2.1.1",
     "@nestjs/observe": "^0.3.29",
+    "@nestjs/observe-browser": "github:nestjs/observe-browser",
     "@nestjs/passport": "^12.0.2",
     "@nestjs/platform-express": "^11.0.1",
     "@nestjs/platform-socket.io": "^11.1.28",

@@ -601,7 +601,13 @@ export const chatApi = {
   createRoom: (propertyId: number) =>
     api
       .post<ChatRoomApiResponse>('/chat/room', { propertyId })
-      .then((response) => normalizeChatRoom(response.data)),
+      .then((response) => {
+        const room = normalizeChatRoom(response.data);
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('rentora:chat-room-created', { detail: room }));
+        }
+        return room;
+      }),
 
   messages: (roomId: number) =>
     api

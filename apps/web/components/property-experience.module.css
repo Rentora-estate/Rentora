@@ -413,3 +413,42 @@
   .detailShell *, .detailShell *::before, .detailShell *::after,
   .lightbox *, .lightbox *::before, .lightbox *::after { animation: none !important; transition: none !important; }
 }
+
+.desktopOwnerLabel, .desktopAgencyListing { display: none; }
+
+@media (min-width: 1024px) {
+  .legacyOwnerLabel, .legacyAgencyListing { display: none; }
+  .desktopOwnerLabel { display: inline; }
+  .desktopAgencyListing {
+    display: grid;
+    min-width: 0;
+    gap: .7rem;
+    margin-top: 1rem;
+    border: 1px solid #d7ddce;
+    border-radius: 15px;
+    background: #f0f2e9;
+    padding: .9rem;
+    color: #37473c;
+    text-decoration: none;
+    transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+  }
+  .desktopAgencyListing:hover, .desktopAgencyListing:focus-visible {
+    border-color: #9d9e79;
+    box-shadow: 0 8px 20px rgba(47, 65, 49, .09);
+    transform: translateY(-2px);
+  }
+  .desktopAgencyLabel { color: #68745f; font-size: .7rem; font-weight: 750; }
+  .desktopAgencyIdentity { display: flex; min-width: 0; align-items: center; gap: .65rem; }
+  .desktopAgencyIdentity > div:nth-child(2) { display: grid; min-width: 0; flex: 1; gap: .25rem; overflow-wrap: anywhere; }
+  .desktopAgencyIdentity strong { color: #344438; font-size: .95rem; line-height: 1.35; }
+  .desktopAgencyIdentity span { display: flex; align-items: center; gap: .3rem; color: #64725e; font-size: .7rem; line-height: 1.4; }
+  .desktopAgencyIdentity svg, .desktopAgencyLink svg { flex: 0 0 auto; }
+  .desktopAgencyLink { display: inline-flex; align-items: center; gap: .35rem; color: #536448; font-size: .78rem; font-weight: 750; }
+  .ownerName { overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+  .ownerActions { gap: .65rem; }
+  .ownerActions :is(.primaryAction, .callAction, .secondaryAction) { line-height: 1.35; text-align: center; }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  .desktopAgencyListing { transition: none; }
+}

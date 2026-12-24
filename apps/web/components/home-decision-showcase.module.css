@@ -190,6 +190,71 @@
   }
 }
 
+@media (min-width: 1024px) {
+  .journeySection {
+    padding-block: clamp(3.5rem, 5vw, 5rem);
+    background:
+      radial-gradient(circle at 85% 15%, rgba(196, 148, 94, 0.15), transparent 23rem),
+      linear-gradient(135deg, #271b14, #38271c 58%, #2b1e16);
+  }
+
+  .journeyInner {
+    gap: 1.75rem;
+  }
+
+  .journeyEyebrow,
+  .journeyAction {
+    color: #ebc68f;
+  }
+
+  .journeyHeader h2,
+  .journeyContent strong {
+    color: #f8f3e9;
+  }
+
+  .journeyHeader > p:last-child,
+  .journeyContent small {
+    color: #d5c4b5;
+  }
+
+  .journeyGrid {
+    align-items: stretch;
+  }
+
+  .journeyCard {
+    min-height: 210px;
+    grid-template-rows: 1fr auto;
+    align-items: start;
+    gap: 1rem;
+    border-color: rgba(246, 220, 189, 0.16);
+    border-radius: 1rem;
+    background: rgba(255, 250, 242, 0.07);
+    padding: 1.25rem;
+    box-shadow: none;
+  }
+
+  .journeyNumber {
+    display: none;
+  }
+
+  .journeyIcon {
+    border-color: rgba(230, 190, 139, 0.26);
+    background: rgba(224, 178, 119, 0.12);
+    color: #ecc897;
+  }
+
+  .journeyContent small {
+    font-size: .9rem;
+  }
+
+  .journeyCard:hover,
+  .journeyCard:focus-visible {
+    border-color: rgba(230, 184, 126, 0.38);
+    background: rgba(255, 250, 242, 0.11);
+    transform: none;
+  }
+}
+
 .section {
   position: relative;
   isolation: isolate;

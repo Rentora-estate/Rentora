@@ -26,11 +26,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 
 import { useAuth } from "@/context/auth-context";
+import { useUnreadMessages } from "@/context/unread-messages-context";
 import { useI18n } from "@/context/i18n-context";
 import { getMyAgency, invalidateMyAgency } from "@/lib/api";
 import { queryWithSearchParams } from "@/lib/property-search";
 
 import { RentoraLogo } from "./rentora-logo";
+import { SignOutDialog } from "./sign-out-dialog";
 
 const isActive = (path: string, href: string) =>
   href === "/properties"
@@ -203,6 +205,7 @@ function LanguageFlag({ src }: { src: string }) {
 export function Header() {
   const { user, loading, signOut } = useAuth();
   const { t } = useI18n();
+  const { totalUnread } = useUnreadMessages();
 
   const pathname = usePathname();
   const params = useSearchParams();
@@ -212,6 +215,7 @@ export function Header() {
   const [open, setOpen] = useRouteScopedBoolean(navigationKey);
   const [requestedAccountOpen, setAccountOpen] = useRouteScopedBoolean(navigationKey);
   const [requestedAuthOptionsOpen, setAuthOptionsOpen] = useRouteScopedBoolean(navigationKey);
+  const [signOutConfirmOpen, setSignOutConfirmOpen] = useState(false);
   const accountOpen = requestedAccountOpen && !loading && Boolean(user);
   const authOptionsOpen = requestedAuthOptionsOpen && !loading && !user;
 
@@ -498,8 +502,15 @@ export function Header() {
   const handleSignOut = () => {
     setAccountOpen(false);
     setOpen(false);
+    setSignOutConfirmOpen(true);
+  };
+
+  const confirmSignOut = () => {
+    setSignOutConfirmOpen(false);
     void signOut();
   };
+
+  const closeSignOutConfirm = () => setSignOutConfirmOpen(false);
 
   const handleAuthNavigation = () => {
     setAuthOptionsOpen(false);
@@ -536,8 +547,12 @@ export function Header() {
                     ? "is-active"
                     : ""
                     }`}
+                  aria-label={link.section === "messages" && totalUnread > 0 ? `${link.label}, ${t("messages.unreadCount", { count: totalUnread })}` : undefined}
                 >
-                  <Icon size={15} />
+                  <span className="relative inline-flex">
+                    <Icon size={15} />
+                    {link.section === "messages" && totalUnread > 0 && <span className="absolute -right-1.5 -top-1 h-2.5 w-2.5 rounded-full border-2 border-[#fbf9f5] bg-sky-500" aria-hidden="true" />}
+                  </span>
                   {link.label}
                 </Link>
               );
@@ -639,8 +654,9 @@ export function Header() {
                           href={href}
                           role="menuitem"
                           onClick={() => setAccountOpen(false)}
+                          aria-label={href === "/messages" && totalUnread > 0 ? `${label}, ${t("messages.unreadCount", { count: totalUnread })}` : undefined}
                         >
-                          <Icon size={15} />
+                          <span className="relative inline-flex"><Icon size={15} />{href === "/messages" && totalUnread > 0 && <span className="absolute -right-1.5 -top-1 h-2.5 w-2.5 rounded-full border-2 border-white bg-sky-500" aria-hidden="true" />}</span>
                           {label}
                         </Link>
                       ),
@@ -827,8 +843,9 @@ export function Header() {
                         className={`mobile-navigation-link ${isActive(pathname, "/messages") ? "is-active" : ""}`}
                         aria-current={isActive(pathname, "/messages") ? "page" : undefined}
                       >
-                        <span className="mobile-navigation-link-icon"><MessageCircle size={18} /></span>
+                        <span className="mobile-navigation-link-icon relative"><MessageCircle size={18} />{totalUnread > 0 && <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full border-2 border-[#fbf9f5] bg-sky-500" aria-hidden="true" />}</span>
                         <span>{t("navigation.messages")}</span>
+                        {totalUnread > 0 && <span className="sr-only">{t("messages.unreadCount", { count: totalUnread })}</span>}
                         <ChevronRight size={15} className="mobile-navigation-link-arrow" aria-hidden="true" />
                       </Link>
                       <Link
@@ -954,6 +971,15 @@ export function Header() {
         </div >
       )
       }
+      <SignOutDialog
+        open={signOutConfirmOpen}
+        title={t("common.signOutTitle")}
+        description={t("common.signOutDescription")}
+        cancelLabel={t("common.cancel")}
+        confirmLabel={t("common.signOutConfirm")}
+        onCancel={closeSignOutConfirm}
+        onConfirm={confirmSignOut}
+      />
     </>
   );
 }

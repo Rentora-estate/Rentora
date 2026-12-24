@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 720" preserveAspectRatio="xMidYMid slice" fill="none">
+  <defs>
+    <path id="contour" d="M-100 555C25 530 42 427 164 407s166 56 270 3 102-152 218-177 167 33 268-36S1027 44 1160 20 1410 93 1690-40"/>
+  </defs>
+  <g stroke="#F8F3E9" stroke-width="1">
+    <use href="#contour" transform="translate(0 0)"/>
+    <use href="#contour" transform="translate(0 19)"/>
+    <use href="#contour" transform="translate(0 38)"/>
+    <use href="#contour" transform="translate(0 57)"/>
+    <use href="#contour" transform="translate(0 76)"/>
+    <use href="#contour" transform="translate(0 95)"/>
+    <use href="#contour" transform="translate(0 114)"/>
+    <use href="#contour" transform="translate(0 133)"/>
+    <use href="#contour" transform="translate(0 152)"/>
+    <use href="#contour" transform="translate(0 171)"/>
+    <use href="#contour" transform="translate(0 190)"/>
+    <use href="#contour" transform="translate(0 209)"/>
+    <use href="#contour" transform="translate(0 228)"/>
+    <use href="#contour" transform="translate(0 247)"/>
+    <use href="#contour" transform="translate(0 266)"/>
+    <use href="#contour" transform="translate(0 285)"/>
+    <use href="#contour" transform="translate(0 304)"/>
+  </g>
+  <g stroke="#F8F3E9" stroke-width=".7" opacity=".35">
+    <path d="M0 96H560M0 120H480M0 144H400M0 168H320M48 0v210M96 0v190M144 0v175M192 0v150M240 0v125M288 0v105M336 0v90M384 0v75M432 0v60M480 0v48"/>
+  </g>
+</svg>

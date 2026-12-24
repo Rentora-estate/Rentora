@@ -524,6 +524,9 @@ function PropertiesCatalog({
               <Link href="/properties?city=SEVAN">
                 {cityOf("SEVAN")}
               </Link>
+              <Link href="/properties?city=IJEVAN">
+                {cityOf("IJEVAN")}
+              </Link>
             </nav>
           </section>
         )}

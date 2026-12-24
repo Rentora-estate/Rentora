@@ -27,6 +27,7 @@ import type { Agency } from "@/types/models";
 import { useI18n } from "@/context/i18n-context";
 import { useSubscription } from "@/context/subscription-context";
 import styles from "./stage-seven-mobile.module.css";
+import { SignOutDialog } from "./sign-out-dialog";
 
 function formatArmenianPhone(value: string) {
   const digits = value.replace(/\D/g, "").replace(/^374/, "").slice(0, 8);
@@ -54,6 +55,7 @@ export function ProfilePage() {
   const [agency, setAgency] = useState<Agency | null>(null);
   const [agencyLoading, setAgencyLoading] = useState(true);
   const [activeListingsCount, setActiveListingsCount] = useState<number>(0);
+  const [signOutConfirmOpen, setSignOutConfirmOpen] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -194,6 +196,7 @@ export function ProfilePage() {
   );
 
   return (
+    <>
     <main className={`${styles.profilePage} min-h-[calc(100vh-5rem)] bg-[#F7F2EC] py-10 md:py-14 text-[#2C1A11]`}>
       <div className="shell mx-auto max-w-6xl px-4 sm:px-6">
         {/* Page Header */}
@@ -288,7 +291,7 @@ export function ProfilePage() {
             <div className="mt-6 border-t border-[#EADCCF]/80 pt-4">
               <button
                 type="button"
-                onClick={() => void signOut()}
+                onClick={() => setSignOutConfirmOpen(true)}
                 className="flex w-full items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold text-[#7A5C4D] transition-colors hover:bg-red-50/50 hover:text-red-700"
               >
                 <LogOut size={17} />
@@ -602,5 +605,15 @@ export function ProfilePage() {
         </div>
       </div>
     </main>
+    <SignOutDialog
+      open={signOutConfirmOpen}
+      title={t("common.signOutTitle")}
+      description={t("common.signOutDescription")}
+      cancelLabel={t("common.cancel")}
+      confirmLabel={t("common.signOutConfirm")}
+      onCancel={() => setSignOutConfirmOpen(false)}
+      onConfirm={() => { setSignOutConfirmOpen(false); void signOut(); }}
+    />
+    </>
   );
 }

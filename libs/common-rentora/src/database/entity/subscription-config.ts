@@ -1,6 +1,7 @@
 import { SubscripptionPlanEnum } from '@app/common-rentora/enums';
-import { Column, Entity, Index } from 'typeorm';
+import { Column, Entity, Index, ManyToOne } from 'typeorm';
 import { Base } from './base';
+import { User } from './user';
 
 @Entity('subscription_configs')
 export class SubscriptionConfig extends Base {
@@ -41,4 +42,7 @@ export class SubscriptionConfig extends Base {
     default: 0,
   })
   price: number;
+
+  @ManyToOne(() => User, (user_id) => user_id.subscription_id, {onDelete: "CASCADE"})
+  user_id:User
 }

@@ -40,6 +40,7 @@ export function RentoraAiFloatingButton() {
 
   const hidden =
     pathname === "/" ||
+    pathname === "/messages" ||
     pathname === "/subscription" ||
     HIDDEN_PATHS.some(
       (path) =>

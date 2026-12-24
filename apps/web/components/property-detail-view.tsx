@@ -5,9 +5,11 @@ import Link from "next/link";
 
 import {
   ArrowLeft,
+  ArrowUpRight,
   Bath,
   BedDouble,
   Check,
+  CircleAlert,
   Eye,
   GitCompare,
   Heart,
@@ -70,7 +72,7 @@ import {
 } from "./property-presentation";
 
 import styles from "./property-experience.module.css";
-import { AgencyCompact } from "./agency-brand";
+import { AgencyCompact, AgencyLogo } from "./agency-brand";
 
 type DetailFact = {
   icon: typeof BedDouble;
@@ -1047,9 +1049,8 @@ export function PropertyDetailView({
                     styles.ownerEyebrow
                   }
                 >
-                  {t(
-                    "property.listedBy",
-                  )}
+                  <span className={styles.legacyOwnerLabel}>{t("property.listedBy")}</span>
+                  <span className={styles.desktopOwnerLabel}>{t("property.owner")}</span>
                 </p>
 
                 <div
@@ -1128,12 +1129,26 @@ export function PropertyDetailView({
                 </div>
 
                 {property.agency && (
-                  <div className={styles.agencyListing}>
+                  <div className={`${styles.agencyListing} ${styles.legacyAgencyListing}`}>
                     <p>{t("agency.listedBy")}</p>
                     <AgencyCompact agency={property.agency}/>
                     <span>{property.agency.description}</span>
                     <Link href={`/agency/${property.agency.id}`} className={styles.agencyLink}>{t("agency.view")}</Link>
                   </div>
+                )}
+                {property.agency && (
+                  <Link href={`/agency/${property.agency.id}`} className={styles.desktopAgencyListing}>
+                    <span className={styles.desktopAgencyLabel}>{t("agency.eyebrow")}</span>
+                    <div className={styles.desktopAgencyIdentity}>
+                      <AgencyLogo agency={property.agency} />
+                      <div>
+                        <strong>{property.agency.name}</strong>
+                        <span>{property.agency.verified ? <ShieldCheck size={13} /> : <CircleAlert size={13} />}{property.agency.verified ? t("agency.verified") : t("agency.verificationUnconfirmed")}</span>
+                      </div>
+                      <ArrowUpRight size={16} />
+                    </div>
+                    <span className={styles.desktopAgencyLink}>{t("agency.view")} <ArrowUpRight size={13} /></span>
+                  </Link>
                 )}
               </div>
 

@@ -28,6 +28,7 @@ import type { Property } from "@/types/models";
 import { RentoraAiHeroSearch } from "./rentora-ai-hero-search";
 import { SearchForm } from "./search-form";
 import { PropertyCard, PropertySkeleton } from "./property-card";
+import { CityDiscoverySection } from "./city-discovery-section";
 
 import mapStyles from "./home-map-showcase.module.css";
 import decisionStyles from "./home-decision-showcase.module.css";
@@ -60,6 +61,35 @@ export function HomeView() {
   const [discoveryMode, setDiscoveryMode] =
     useState<DiscoveryMode>("ai");
   const [expandedFeature, setExpandedFeature] = useState<number | null>(null);
+  const features = [
+    {
+      icon: Sparkles,
+      title: t("home.featureAiTitle"),
+      summary: t("home.featureAiSummary"),
+      details: t("home.featureAiDetails"),
+      benefits: [t("home.featureAiBenefitOne"), t("home.featureAiBenefitTwo")],
+      cta: t("home.featureAiCta"),
+      href: "#rentora-ai",
+    },
+    {
+      icon: Map,
+      title: t("home.featureMapTitle"),
+      summary: t("home.featureMapSummary"),
+      details: t("home.featureMapDetails"),
+      benefits: [t("home.featureMapBenefitOne"), t("home.featureMapBenefitTwo")],
+      cta: t("home.featureMapCta"),
+      href: "/map",
+    },
+    {
+      icon: GitCompare,
+      title: t("home.featureSavedTitle"),
+      summary: t("home.featureSavedSummary"),
+      details: t("home.featureSavedDetails"),
+      benefits: [t("home.featureSavedBenefitOne"), t("home.featureSavedBenefitTwo")],
+      cta: t("home.featureSavedCta"),
+      href: "/favorites",
+    },
+  ];
 
   return (
     <main className="rentora-home rentora-home--redesign">
@@ -75,10 +105,14 @@ export function HomeView() {
               {t("home.heroProductEyebrow")}
             </p>
 
-            <h1>{t("home.heroProductTitle")}</h1>
+            <h1>
+              <span className="min-[1024px]:hidden">{t("home.heroProductTitle")}</span>
+              <span className="hidden min-[1024px]:inline">{t("home.heroDesktopTitle")}</span>
+            </h1>
 
             <p className="rentora-home-hero-intro">
-              {t("home.heroProductCopy")}
+              <span className="min-[1024px]:hidden">{t("home.heroProductCopy")}</span>
+              <span className="hidden min-[1024px]:inline">{t("home.heroDesktopCopy")}</span>
             </p>
 
             <div
@@ -178,323 +212,7 @@ export function HomeView() {
       {/* =====================================================
           CITY DISCOVERY — editorial city guide
       ===================================================== */}
-      <section className="home-mobile-city-section relative isolate overflow-hidden border-y border-[#e4d5c4] bg-[#f8f3eb] py-10 sm:py-14">
-        {/* Subtle architectural background */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-36 -top-40 h-[30rem] w-[30rem] rounded-full border border-[#c5a889]/25"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-20 -top-24 h-[22rem] w-[22rem] rounded-full border border-[#c5a889]/20"
-        />
-
-        <div className="shell relative">
-          <div className="home-mobile-city-heading mb-7 flex flex-col justify-between gap-5 md:mb-9 md:flex-row md:items-end">
-            <div className="max-w-2xl">
-              <p className="mb-3 inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#926b48] sm:text-[11px]">
-                <span className="grid h-7 w-7 place-items-center rounded-full border border-[#d9c4ac] bg-[#fffaf3]">
-                  <MapPin size={13} aria-hidden="true" />
-                </span>
-
-                {t("home.cityDiscoveryEyebrow")}
-              </p>
-
-              <h2 className="max-w-xl text-[30px] font-bold leading-[1.04] tracking-[-0.06em] text-[#38271d] sm:text-[40px]">
-                {t("home.cityDiscoveryTitle")}
-              </h2>
-
-              <p className="mt-3 max-w-xl text-[13px] leading-6 text-[#7f6d5b] sm:text-[14px]">
-                {t("home.cityDiscoveryCopy")}
-              </p>
-            </div>
-
-            <div className="flex shrink-0 items-center gap-2 pb-0.5">
-              <Link
-                href="/properties"
-                className="inline-flex h-11 items-center gap-2 rounded-full bg-[#4c3627] px-5 text-[12px] font-bold text-[#fff9f1] shadow-[0_5px_14px_rgba(64,43,28,0.12)] transition hover:-translate-y-0.5 hover:bg-[#37261c]"
-              >
-                {t("home.cityDiscoveryAllListings")}
-                <ArrowRight size={15} aria-hidden="true" />
-              </Link>
-
-              <Link
-                href="/map"
-                aria-label={t("home.cityDiscoveryViewMap")}
-                className="grid h-11 w-11 place-items-center rounded-full border border-[#ddc9b4] bg-[#fffaf3] text-[#60452f] transition hover:border-[#b6916b] hover:bg-white"
-              >
-                <Map size={17} aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-
-          <div className="home-mobile-city-grid grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {[
-              {
-                code: "YEREVAN",
-                name: t("home.cityDiscoveryYerevan"),
-                description: t("home.cityDiscoveryYerevanCaption"),
-                number: "01",
-                surface: "#f2e4d2",
-                accent: "#956c48",
-                ink: "#432f21",
-                artwork: "city",
-              },
-              {
-                code: "GYUMRI",
-                name: t("home.cityDiscoveryGyumri"),
-                description: t("home.cityDiscoveryGyumriCaption"),
-                number: "02",
-                surface: "#edddca",
-                accent: "#815a3e",
-                ink: "#432f22",
-                artwork: "heritage",
-              },
-              {
-                code: "VANADZOR",
-                name: t("home.cityDiscoveryVanadzor"),
-                description: t("home.cityDiscoveryVanadzorCaption"),
-                number: "03",
-                surface: "#f0e6d8",
-                accent: "#937353",
-                ink: "#443225",
-                artwork: "hills",
-              },
-              {
-                code: "DILIJAN",
-                name: t("home.cityDiscoveryDilijan"),
-                description: t("home.cityDiscoveryDilijanCaption"),
-                number: "04",
-                surface: "#e9dac6",
-                accent: "#74583c",
-                ink: "#3d2b20",
-                artwork: "forest",
-              },
-              {
-                code: "SEVAN",
-                name: t("home.cityDiscoverySevan"),
-                description: t("home.cityDiscoverySevanCaption"),
-                number: "05",
-                surface: "#f4eadc",
-                accent: "#987653",
-                ink: "#443225",
-                artwork: "lake",
-              },
-              {
-                code: "TSAGHKADZOR",
-                name: t("home.cityDiscoveryTsaghkadzor"),
-                description: t("home.cityDiscoveryTsaghkadzorCaption"),
-                number: "06",
-                surface: "#e5d2bc",
-                accent: "#805a3b",
-                ink: "#3c291d",
-                artwork: "mountain",
-              },
-            ].map((city) => (
-              <article
-                key={city.code}
-                className="home-mobile-city-card group relative isolate flex min-h-[228px] min-w-0 flex-col overflow-hidden rounded-[20px] border p-4 shadow-[0_4px_16px_rgba(70,48,30,0.045)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(70,48,30,0.11)] sm:min-h-[238px] sm:p-5"
-                style={{
-                  background: `linear-gradient(135deg, ${city.surface} 0%, #f8f0e5 100%)`,
-                  borderColor: `${city.accent}38`,
-                }}
-              >
-                {/* Monochrome city artwork */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 overflow-hidden"
-                >
-                  <div
-                    className="absolute -right-9 -top-12 h-40 w-40 rounded-full border opacity-50"
-                    style={{ borderColor: `${city.accent}55` }}
-                  />
-
-                  <div
-                    className="absolute -right-1 -top-5 h-24 w-24 rounded-full border opacity-45"
-                    style={{ borderColor: `${city.accent}55` }}
-                  />
-
-                  <svg
-                    viewBox="0 0 220 150"
-                    className="absolute right-0 top-2 h-[142px] w-[57%] opacity-[0.72] transition duration-500 group-hover:-translate-y-1 group-hover:scale-[1.035]"
-                    fill="none"
-                  >
-                    {city.artwork === "lake" ? (
-                      <>
-                        <path
-                          d="M0 99 Q34 82 68 97 T135 94 T220 83 V150 H0Z"
-                          fill={city.accent}
-                          fillOpacity=".12"
-                        />
-                        <path
-                          d="M0 106 Q38 94 76 106 T150 102 T220 95 M0 121 Q38 109 76 121 T150 117 T220 110"
-                          stroke={city.accent}
-                          strokeOpacity=".58"
-                          strokeWidth="1.4"
-                        />
-                        <path
-                          d="M16 88 L65 42 L103 82 M68 86 L124 25 L182 84"
-                          stroke={city.accent}
-                          strokeOpacity=".72"
-                          strokeWidth="1.7"
-                        />
-                      </>
-                    ) : city.artwork === "forest" ? (
-                      <>
-                        <path
-                          d="M0 111 Q54 86 101 110 T220 94 V150 H0Z"
-                          fill={city.accent}
-                          fillOpacity=".13"
-                        />
-
-                        {[22, 54, 85, 123, 157, 191].map((x, i) => (
-                          <g
-                            key={x}
-                            opacity={i % 2 === 0 ? 0.76 : 0.48}
-                          >
-                            <path
-                              d={`M${x} ${116 - (i % 3) * 11} l-13 23 h26 z`}
-                              fill={city.accent}
-                              fillOpacity=".18"
-                              stroke={city.accent}
-                              strokeOpacity=".68"
-                            />
-                            <path
-                              d={`M${x} ${126 - (i % 3) * 11} v19`}
-                              stroke={city.ink}
-                              strokeOpacity=".45"
-                              strokeWidth="1.5"
-                            />
-                          </g>
-                        ))}
-                      </>
-                    ) : city.artwork === "mountain" ||
-                      city.artwork === "hills" ? (
-                      <>
-                        <path
-                          d="M0 125 L36 79 L61 96 L106 37 L150 91 L174 68 L220 119 V150 H0Z"
-                          fill={city.accent}
-                          fillOpacity=".14"
-                        />
-                        <path
-                          d="M36 79 L48 91 L61 96 M106 37 L121 58 L133 70 M174 68 L191 88"
-                          stroke={city.accent}
-                          strokeOpacity=".78"
-                          strokeWidth="1.7"
-                        />
-                        <path
-                          d="M0 132 Q57 116 109 132 T220 126"
-                          stroke={city.accent}
-                          strokeOpacity=".46"
-                        />
-                      </>
-                    ) : (
-                      <>
-                        <path
-                          d="M9 103 V65 L33 45 L57 65 V103Z"
-                          fill={city.accent}
-                          fillOpacity=".1"
-                          stroke={city.accent}
-                          strokeOpacity=".65"
-                          strokeWidth="1.3"
-                        />
-                        <path
-                          d="M73 105 V28 H121 V105 M73 48 H121 M73 67 H121 M97 28 V105"
-                          stroke={city.accent}
-                          strokeWidth="1.4"
-                          strokeOpacity=".67"
-                        />
-                        <path
-                          d="M133 105 V57 L158 38 L183 57 V105 M133 75 H183 M151 57 V105 M167 57 V105"
-                          fill={city.accent}
-                          fillOpacity=".1"
-                          stroke={city.accent}
-                          strokeWidth="1.4"
-                          strokeOpacity=".7"
-                        />
-
-                        {city.artwork === "heritage" && (
-                          <path
-                            d="M191 104 V73 L204 61 L217 73 V104 M191 82 H217"
-                            stroke={city.accent}
-                            strokeWidth="1.4"
-                            strokeOpacity=".7"
-                          />
-                        )}
-                      </>
-                    )}
-                  </svg>
-
-                  <div
-                    className="absolute inset-x-0 bottom-0 h-28"
-                    style={{
-                      background: `linear-gradient(to bottom, transparent, ${city.surface} 92%)`,
-                    }}
-                  />
-                </div>
-
-                <div className="relative z-10 flex items-center justify-between">
-                  <span
-                    className="text-[10px] font-extrabold tracking-[0.16em]"
-                    style={{ color: city.accent }}
-                  >
-                    {city.number}
-                    <span className="opacity-55"> / 06</span>
-                  </span>
-
-                  <span className="grid h-8 w-8 place-items-center rounded-full border border-[#fffaf3]/90 bg-[#fffaf3]/75 text-[#65482f] shadow-sm backdrop-blur-sm">
-                    <MapPin size={14} aria-hidden="true" />
-                  </span>
-                </div>
-
-                <div className="relative z-10 mt-auto pt-12">
-                  <p
-                    className="text-[10px] font-bold uppercase tracking-[0.12em]"
-                    style={{ color: city.accent }}
-                  >
-                    {t("home.cityDiscoveryCollectionLabel")}
-                  </p>
-
-                  <h3
-                    className="mt-1 text-[24px] font-bold leading-tight tracking-[-0.05em]"
-                    style={{ color: city.ink }}
-                  >
-                    {city.name}
-                  </h3>
-
-                  <p className="mt-1.5 max-w-[88%] text-[11px] leading-4 text-[#786552]">
-                    {city.description}
-                  </p>
-                </div>
-
-                <div
-                  className="relative z-10 mt-4 grid grid-cols-2 gap-2 border-t pt-3"
-                  style={{ borderColor: `${city.accent}45` }}
-                >
-                  <Link
-                    href={`/properties?city=${city.code}`}
-                    aria-label={`${t("common.listings")} — ${city.name}`}
-                    className="inline-flex h-9 min-w-0 items-center justify-center gap-1.5 rounded-lg bg-[#4c3627] px-2.5 text-[10px] font-bold text-[#fff9f1] transition hover:bg-[#35251b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#956c48]"
-                  >
-                    <ArrowRight size={12} aria-hidden="true" />
-                    <span>{t("common.listings")}</span>
-                  </Link>
-
-                  <Link
-                    href={`/map?city=${city.code}`}
-                    aria-label={`${t("navigation.map")} — ${city.name}`}
-                    className="inline-flex h-9 min-w-0 items-center justify-center gap-1.5 rounded-lg border border-[#cdb79e] bg-[#fffaf3]/75 px-2.5 text-[10px] font-bold text-[#543d29] transition hover:bg-[#fffdf9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#956c48]"
-                  >
-                    <Map size={12} aria-hidden="true" />
-                    <span>{t("navigation.map")}</span>
-                  </Link>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
+      <CityDiscoverySection />
       {/* =====================================================
           02 — MAP DISCOVERY
       ===================================================== */}
@@ -590,59 +308,35 @@ export function HomeView() {
           </div>
 
           <div className={extraStyles.featureGrid}>
-            <FeatureCard
-              number="01"
-              icon={Sparkles}
-              title={t("home.featureAiTitle")}
-              summary={t("home.featureAiSummary")}
-              details={t("home.featureAiDetails")}
-              benefits={[
-                t("home.featureAiBenefitOne"),
-                t("home.featureAiBenefitTwo"),
-              ]}
-              cta={t("home.featureAiCta")}
-              href="#rentora-ai"
-              expanded={expandedFeature === 0}
-              onToggle={() =>
-                setExpandedFeature((current) => current === 0 ? null : 0)
-              }
-            />
-
-            <FeatureCard
-              number="02"
-              icon={Map}
-              title={t("home.featureMapTitle")}
-              summary={t("home.featureMapSummary")}
-              details={t("home.featureMapDetails")}
-              benefits={[
-                t("home.featureMapBenefitOne"),
-                t("home.featureMapBenefitTwo"),
-              ]}
-              cta={t("home.featureMapCta")}
-              href="/map"
-              expanded={expandedFeature === 1}
-              onToggle={() =>
-                setExpandedFeature((current) => current === 1 ? null : 1)
-              }
-            />
-
-            <FeatureCard
-              number="03"
-              icon={GitCompare}
-              title={t("home.featureSavedTitle")}
-              summary={t("home.featureSavedSummary")}
-              details={t("home.featureSavedDetails")}
-              benefits={[
-                t("home.featureSavedBenefitOne"),
-                t("home.featureSavedBenefitTwo"),
-              ]}
-              cta={t("home.featureSavedCta")}
-              href="/favorites"
-              expanded={expandedFeature === 2}
-              onToggle={() =>
-                setExpandedFeature((current) => current === 2 ? null : 2)
-              }
-            />
+            {features.map((feature, index) => (
+              <FeatureCard
+                key={feature.href}
+                {...feature}
+                number={`0${index + 1}`}
+                expanded={expandedFeature === index}
+                onToggle={() => setExpandedFeature((current) => current === index ? null : index)}
+              />
+            ))}
+            <div
+              id="home-feature-desktop-details"
+              className={extraStyles.featureDesktopDetails}
+              hidden={expandedFeature === null}
+              aria-labelledby={expandedFeature === null ? undefined : `home-feature-trigger-0${expandedFeature + 1}`}
+            >
+              {expandedFeature !== null && (
+                <>
+                  <p>{features[expandedFeature].details}</p>
+                  <ul>
+                    {features[expandedFeature].benefits.map((benefit) => (
+                      <li key={benefit}><Check size={16} aria-hidden="true" />{benefit}</li>
+                    ))}
+                  </ul>
+                  <Link href={features[expandedFeature].href} className={extraStyles.featureAction}>
+                    {features[expandedFeature].cta}<ArrowRight size={16} aria-hidden="true" />
+                  </Link>
+                </>
+              )}
+            </div>
           </div>
         </div>
       </section>
@@ -1439,6 +1133,8 @@ function HomeMapPreview() {
           }`}
         aria-label={t("home.aiExperienceEyebrow")}
       >
+        {compact && <div className="rentora-hero-architecture hidden min-[1024px]:block" aria-hidden="true" />}
+        <div className="contents rentora-ai-demo-content">
         <div
           className="rentora-ai-product-demo-glow"
           aria-hidden="true"
@@ -1501,6 +1197,7 @@ function HomeMapPreview() {
 
           <ArrowRight size={16} />
         </Link>
+        </div>
       </div>
       );
 }
@@ -1540,9 +1237,10 @@ function HomeMapPreview() {
           >
             <button
               type="button"
+              id={`home-feature-trigger-${number}`}
               className={extraStyles.featureTrigger}
               aria-expanded={expanded}
-              aria-controls={panelId}
+              aria-controls={`${panelId} home-feature-desktop-details`}
               onClick={onToggle}
             >
               <span className={extraStyles.featureNumber}>{number}</span>
@@ -1560,8 +1258,7 @@ function HomeMapPreview() {
               />
             </button>
 
-            {expanded && (
-              <div id={panelId} className={extraStyles.featureDetails}>
+              <div id={panelId} className={extraStyles.featureDetails} hidden={!expanded}>
                 <p>{details}</p>
                 <ul>
                   {benefits.map((benefit) => (
@@ -1576,7 +1273,6 @@ function HomeMapPreview() {
                   <ArrowRight size={16} aria-hidden="true" />
                 </Link>
               </div>
-            )}
           </article>
         );
       }

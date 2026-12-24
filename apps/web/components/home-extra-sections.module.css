@@ -2128,3 +2128,94 @@
     transition: none;
   }
 }
+
+.featureDesktopDetails {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .featureSection {
+    padding-block: clamp(3.5rem, 5vw, 5rem);
+  }
+
+  .featureLayout {
+    gap: 1.75rem;
+  }
+
+  .featureGrid {
+    align-items: stretch;
+    gap: 1rem;
+  }
+
+  .featureCard {
+    border-radius: 1rem;
+  }
+
+  .featureCard:hover,
+  .featureCardExpanded {
+    transform: none;
+  }
+
+  .featureNumber,
+  .featureDetails {
+    display: none;
+  }
+
+  .featureTrigger {
+    min-height: 0;
+    height: 100%;
+    grid-template-rows: auto;
+    align-items: start;
+    gap: .85rem;
+    padding: 1.25rem;
+  }
+
+  .featureHeading small {
+    margin-top: .4rem;
+    font-size: .9rem;
+    line-height: 1.55;
+  }
+
+  .featureDesktopDetails:not([hidden]) {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.25rem;
+    border: 1px solid #ded2c4;
+    border-radius: 1rem;
+    background: #fffaf3;
+    padding: 1.25rem;
+  }
+
+  .featureDesktopDetails p,
+  .featureDesktopDetails ul {
+    margin: 0;
+    color: #59483c;
+    font-size: .9rem;
+    line-height: 1.6;
+  }
+
+  .featureDesktopDetails ul {
+    display: grid;
+    gap: .4rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .featureDesktopDetails li {
+    display: flex;
+    align-items: start;
+    gap: .45rem;
+  }
+
+  .featureDesktopDetails li svg {
+    flex: none;
+    margin-top: .2rem;
+    color: #80603e;
+  }
+
+  .featureDesktopDetails .featureAction {
+    margin: 0;
+  }
+}

@@ -423,7 +423,10 @@
   background:
     radial-gradient(circle at 88% 8%, rgba(218, 168, 88, 0.23), transparent 15rem),
     linear-gradient(145deg, #4a2d1f 0%, #2c1a13 62%, #3c2418 100%);
+  background-position: 72% 0, 0 0;
+  background-size: 135% 135%, auto;
   box-shadow: 0 18px 38px rgba(47, 28, 18, 0.2), 0 0 0 1px rgba(199, 155, 91, 0.12);
+  transition: background-position 280ms ease, border-color 260ms ease, box-shadow 260ms ease, transform 260ms cubic-bezier(0.22, 0.8, 0.3, 1);
 }
 
 .planPlus::after {
@@ -779,6 +782,7 @@
 
   .planPlus:hover {
     box-shadow: 0 25px 50px rgba(42, 24, 15, 0.28), 0 0 24px rgba(207, 159, 84, 0.22);
+    background-position: 100% 0, 0 0;
   }
 
   .planCard:hover::before { opacity: 1; }
@@ -790,6 +794,15 @@
   .guestSummary > a:hover,
   .subscriptionError button:hover,
   .retryButton:hover { box-shadow: 0 8px 18px rgba(46, 28, 20, 0.18); transform: translateY(-1px); }
+}
+
+.planCard:has(:focus-visible) {
+  border-color: rgba(165, 116, 68, 0.48);
+  box-shadow: 0 20px 40px rgba(65, 42, 26, 0.14), 0 0 0 3px rgba(207, 159, 84, 0.14);
+}
+
+.planPlus:has(:focus-visible) {
+  box-shadow: 0 22px 44px rgba(42, 24, 15, 0.25), 0 0 22px rgba(207, 159, 84, 0.2);
 }
 
 .planButton:active:not(:disabled),
@@ -915,6 +928,7 @@
   .pageHeader,
   .currentSummary,
   .planCard,
+  .planPlus,
   .statusSkeleton::after,
   .skeletonCard::after { animation: none; }
 
@@ -927,4 +941,229 @@
 
   .planCard::before,
   .planButton::before { display: none; }
+}
+
+.planArtwork,
+.emptyMark {
+  display: none;
+}
+
+.mobilePlanSymbol {
+  display: grid;
+  place-items: center;
+}
+
+/* Membership's editorial layout is intentionally desktop-only. */
+@media (min-width: 1024px) {
+  .page {
+    background: #f4efe7;
+    padding: clamp(2rem, 3.2vw, 3.5rem) clamp(2rem, 4vw, 5rem) 4.5rem;
+  }
+
+  .shell { width: min(1320px, 100%); }
+  .pageHeader { gap: .45rem; margin-bottom: 1.5rem; }
+  .headingRow { grid-template-columns: minmax(0, 1fr) minmax(18rem, .62fr); }
+  .headingRow h1 { max-width: none; font-size: clamp(2.25rem, 3.5vw, 3.5rem); }
+  .headingRow > p { justify-self: end; }
+
+  .currentSummary {
+    grid-template-columns: minmax(11rem, 1.15fr) minmax(10rem, 1fr) minmax(10rem, 1fr) minmax(6.5rem, .6fr) auto;
+    border-color: #d7c8b5;
+    border-radius: 1.15rem;
+    background: linear-gradient(110deg, #fffaf2, #eee5d7);
+    box-shadow: 0 8px 24px rgba(65, 42, 26, .06);
+  }
+
+  .summaryIdentity,
+  .summaryTerm,
+  .usageBlock,
+  .summaryBoost { padding: 1.1rem; }
+  .summaryIcon { background: #e9ddcb; color: #705138; }
+  .summaryIdentity strong { font-size: 1.25rem; }
+  .summaryTerm strong { font-size: .85rem; }
+  .summaryAction { margin: .7rem; min-height: 2.8rem; }
+  .progressTrack { height: .45rem; background: #dcd2c4; }
+  .progressFill {
+    background: linear-gradient(90deg, #456454, #a77a47);
+    transition: width 550ms cubic-bezier(.22, .8, .3, 1);
+  }
+
+  .countUpdate {
+    display: inline-block;
+    font-variant-numeric: tabular-nums;
+    animation: membershipCountIn 320ms ease-out;
+  }
+
+  .plansSection { margin-top: clamp(2rem, 3.2vw, 3rem); }
+  .sectionHeading { margin-bottom: 1.2rem; }
+  .sectionHeading > p { display: none; }
+  .sectionHeading h2,
+  .boostHeader h2 { font-size: clamp(1.5rem, 2.1vw, 2rem); }
+  .planGrid { gap: clamp(1rem, 1.8vw, 1.6rem); }
+
+  .planCard:not(.skeletonCard) {
+    display: grid;
+    grid-row: span 5;
+    grid-template-rows: subgrid;
+    gap: 0;
+    border-radius: 1.2rem;
+    padding: clamp(1.15rem, 2vw, 2rem);
+    animation: membershipCardIn 480ms cubic-bezier(.22, .8, .3, 1) backwards;
+    transition: transform 240ms ease, box-shadow 240ms ease, border-color 240ms ease;
+  }
+
+  .planCard::before { display: none; }
+  .planFree {
+    --card-line: #ded2c2;
+    background: linear-gradient(145deg, #fffcf6, #f1e8dc);
+  }
+  .planPlus {
+    --card-text: #f8f3e9;
+    --card-muted: #c4cfc5;
+    --card-line: #617264;
+    --feature-bg: rgba(237, 242, 229, .07);
+    border-color: #8c8469;
+    background: linear-gradient(145deg, #30473d, #20332e 65%);
+    box-shadow: 0 14px 32px rgba(32, 51, 46, .18), 0 0 0 1px rgba(167, 145, 103, .18);
+  }
+  .planPro {
+    --card-text: #f6eddd;
+    --card-muted: #c8bbab;
+    --card-line: #665c4d;
+    --feature-bg: rgba(255, 242, 214, .07);
+    border-color: #75654e;
+    background: linear-gradient(125deg, #35312a, #242321 55%, #302b24);
+    box-shadow: 0 14px 32px rgba(36, 35, 33, .18);
+  }
+  .planCard.current {
+    outline: 2px solid #af9061;
+    outline-offset: 2px;
+  }
+  .planPro::before {
+    display: block;
+    background: linear-gradient(110deg, transparent 30%, rgba(226, 193, 139, .16) 48%, transparent 65%);
+    opacity: 0;
+    transform: translateX(-100%);
+    transition: transform 700ms ease, opacity 250ms ease;
+  }
+
+  .planBadges { min-height: 1.75rem; margin-bottom: .7rem; }
+  .planHeading { align-items: center; }
+  .planHeading h2 { font-size: clamp(1.6rem, 2.1vw, 2rem); }
+  .planSymbol {
+    width: 5rem;
+    height: 3.5rem;
+    border: 0;
+    background: none;
+    color: #93714d;
+  }
+  .planPlus .planSymbol,
+  .planPro .planSymbol { color: #d5b781; }
+  .mobilePlanSymbol { display: none; }
+  .planArtwork {
+    display: block;
+    width: 100%;
+    height: 100%;
+    stroke: currentColor;
+    stroke-width: 1.25;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .price {
+    min-height: 4.25rem;
+    margin-top: .7rem;
+    padding-bottom: .8rem;
+  }
+  .price strong { font-size: clamp(2rem, 2.7vw, 2.75rem); }
+  .price > span { font-size: .8rem; }
+  .features { gap: .6rem; margin: 1rem 0 1.15rem; }
+  .features li { font-size: .86rem; }
+  .planPlus .featureStatus,
+  .planPro .featureStatus { color: #ddbf87; }
+  .planPro .currentTag,
+  .planPlus .currentTag {
+    border-color: rgba(228, 202, 157, .28);
+    background: rgba(242, 224, 188, .1);
+    color: #f2dfbd;
+  }
+  .planPro .planButton:not(:disabled) {
+    border-color: #bca171;
+    background: linear-gradient(120deg, #d8bc86, #ad8854);
+    color: #282219;
+  }
+  .planPro .currentButton,
+  .planPro .unavailable {
+    border-color: #665c4d;
+    background: rgba(255, 242, 214, .07);
+    color: #e2d4bf;
+  }
+  .planButton { min-height: 3rem; font-size: .85rem; }
+
+  .boostSection {
+    margin-top: clamp(1.75rem, 3vw, 2.75rem);
+    border-color: #d5c6b3;
+    background: #fff9ef;
+    box-shadow: 0 10px 28px rgba(65, 42, 26, .06);
+  }
+  .boostHeader { gap: 1rem; padding: 1.25rem 1.4rem; }
+  .boostIcon { width: 3.1rem; height: 3.1rem; background: #e9dcc5; }
+  .boostCount {
+    min-width: 7rem;
+    border: 1px solid #d7c6ab;
+    border-radius: .9rem;
+    background: #f2e7d4;
+    padding: .65rem 1rem;
+  }
+  .boostCount strong { font-size: 1.55rem; }
+  .boostCount span { font-size: .72rem; }
+  .boostEmpty {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: .2rem .8rem;
+    align-items: center;
+    padding: 1.1rem 1.4rem;
+  }
+  .emptyMark {
+    display: grid;
+    grid-row: span 2;
+    width: 2.65rem;
+    height: 2.65rem;
+    place-items: center;
+    border: 1px solid #dfcfb6;
+    border-radius: .8rem;
+    background: #f3e8d6;
+    color: #87633a;
+  }
+  .boostEmpty strong { font-size: .9rem; }
+  .boostEmpty p { grid-column: 2; font-size: .82rem; }
+}
+
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .planCard:hover { transform: translateY(-5px); }
+  .planPlus:hover {
+    border-color: #c6ab78;
+    box-shadow: 0 20px 40px rgba(32, 51, 46, .24), 0 0 18px rgba(184, 155, 101, .2);
+  }
+  .planPro:hover::before { opacity: 1; transform: translateX(100%); }
+}
+
+@keyframes membershipCardIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes membershipCountIn {
+  from { opacity: .45; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .countUpdate { animation: none; }
+  .planPro::before { transition: none; }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  .planCard:not(.skeletonCard) { animation: none; }
+  .planCard,
+  .progressFill { transition: none; }
 }

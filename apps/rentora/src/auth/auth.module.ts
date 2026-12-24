@@ -37,7 +37,7 @@ import { GoogleRegistrationService } from './google-registration.service';
 
     JwtModule.register({
       global: true,
-      secret: process.env.JWT_SECRET1,
+      secret: process.env.JWT_PRIMARY,
       signOptions: {
         expiresIn: '1d',
       },

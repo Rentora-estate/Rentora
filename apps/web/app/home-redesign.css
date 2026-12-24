@@ -1098,3 +1098,251 @@ html[lang="am"]
     transform: none;
   }
 }
+
+/* Desktop editorial hero; the mobile and tablet composition stays unchanged. */
+@media (min-width: 1024px) {
+  .rentora-home--redesign .rentora-home-hero {
+    background: linear-gradient(125deg, #20160f 0%, #38261c 58%, #241810 100%);
+    border-bottom: 1px solid #493327;
+  }
+
+  .rentora-home--redesign .rentora-home-hero::before {
+    position: absolute;
+    inset: 0;
+    content: "";
+    background: url("/architectural-atlas-contours.svg") center / cover no-repeat;
+    opacity: .05;
+    pointer-events: none;
+  }
+
+  .rentora-home--redesign .rentora-home-hero::after {
+    content: none;
+  }
+
+  .rentora-home--redesign .rentora-home-hero-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 48fr) minmax(0, 52fr);
+    align-items: center;
+    gap: 48px;
+    width: 100%;
+    max-width: 1440px;
+    min-height: 0;
+    margin-inline: auto;
+    padding: clamp(48px, 4.5vw, 72px) clamp(24px, 4vw, 64px);
+  }
+
+  .rentora-home--redesign .rentora-home-hero-copy {
+    min-width: 0;
+    max-width: none;
+  }
+
+  .rentora-home--redesign .rentora-home-kicker {
+    color: #c7a67a;
+    letter-spacing: .1em;
+  }
+
+  .rentora-home--redesign .rentora-home-kicker svg {
+    display: none;
+  }
+
+  .rentora-home--redesign .rentora-home-hero h1 {
+    max-width: 15ch;
+    margin-top: .85rem;
+    color: #f8f3e9;
+    font-size: clamp(48px, 5.2vw, 76px);
+    font-weight: 660;
+    letter-spacing: -.055em;
+    line-height: 1.06;
+    text-wrap: balance;
+  }
+
+  .rentora-home--redesign .rentora-home-hero-intro {
+    max-width: 35rem;
+    margin-top: 1rem;
+    color: #e0d2c3;
+    font-size: clamp(1rem, 1.2vw, 1.15rem);
+    line-height: 1.55;
+  }
+
+  .rentora-home--redesign .rentora-home-discovery {
+    max-width: none;
+    margin-top: 1.6rem;
+    border: 1px solid #624a38;
+    border-radius: 1rem;
+    background: #302118;
+    box-shadow: 0 12px 32px rgba(12, 7, 4, .2);
+  }
+
+  .rentora-home--redesign .rentora-home-discovery-tabs {
+    border-bottom: 1px solid #594132;
+  }
+
+  .rentora-home--redesign .rentora-home-discovery-tabs button {
+    color: #e0d2c3;
+  }
+
+  .rentora-home--redesign .rentora-home-discovery-tabs button.is-active {
+    background: #c7a67a;
+    color: #302118;
+  }
+
+  .rentora-home--redesign .rentora-home-discovery-body > div > div:first-child span {
+    color: #e0c69f;
+  }
+
+  .rentora-home--redesign .rentora-home-discovery-body form:not(.hero-search) > div {
+    border-color: #705541;
+    background: #3c2b20;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  .rentora-home--redesign .rentora-home-discovery-body form:not(.hero-search) input {
+    color: #f8f3e9;
+  }
+
+  .rentora-home--redesign .rentora-home-discovery-body form:not(.hero-search) input::placeholder,
+  .rentora-home--redesign .rentora-home-discovery-body > div > p {
+    color: #d0c1b2;
+  }
+
+  .rentora-home--redesign .rentora-home-discovery-body form:not(.hero-search) button[type="submit"] {
+    background: #c7a67a;
+    color: #302118;
+    box-shadow: none;
+  }
+
+  .rentora-home--redesign .rentora-home-discovery .hero-search {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .6rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .rentora-home--redesign .rentora-home-discovery .hero-search .custom-select-trigger {
+    border-color: #705541;
+    background: #3c2b20;
+    color: #f8f3e9;
+  }
+
+  .rentora-home--redesign .rentora-home-discovery .hero-search .custom-select-menu {
+    border-color: #705541;
+    background: #302118;
+    color: #f8f3e9;
+    backdrop-filter: none;
+  }
+
+  .rentora-home--redesign .rentora-home-discovery .hero-search .custom-select-option:hover,
+  .rentora-home--redesign .rentora-home-discovery .hero-search .custom-select-option.is-selected {
+    background: #50392a;
+    color: #f8f3e9;
+  }
+
+  .rentora-home--redesign .rentora-home-discovery .hero-search .btn-primary {
+    grid-column: span 2;
+    background: #c7a67a;
+    color: #302118;
+  }
+
+  .rentora-home--redesign .rentora-ai-product-demo.is-hero-demo {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+    min-height: 0;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    transform: none;
+    animation: none;
+  }
+
+  .rentora-home--redesign .rentora-hero-architecture {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 20px;
+    background: #4b5147 url("/brand/rentora-hero.webp") center / cover no-repeat;
+  }
+
+  .rentora-home--redesign .is-hero-demo .rentora-ai-demo-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 14px 16px;
+    border: 1px solid #624a38;
+    border-radius: 16px;
+    background: #302118;
+    color: #f8f3e9;
+  }
+
+  .rentora-home--redesign .is-hero-demo .rentora-ai-product-demo-glow,
+  .rentora-home--redesign .is-hero-demo .rentora-ai-demo-label,
+  .rentora-home--redesign .is-hero-demo .rentora-ai-demo-reading,
+  .rentora-home--redesign .is-hero-demo .rentora-ai-demo-cursor,
+  .rentora-home--redesign .is-hero-demo .rentora-ai-demo-topline i {
+    display: none;
+  }
+
+  .rentora-home--redesign .is-hero-demo .rentora-ai-demo-topline {
+    color: #c7a67a;
+    font-size: .8rem;
+  }
+
+  .rentora-home--redesign .is-hero-demo .rentora-ai-demo-query {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: #f8f3e9;
+    font-size: .95rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: normal;
+  }
+
+  .rentora-home--redesign .is-hero-demo .rentora-ai-demo-criteria {
+    grid-column: 1 / -1;
+    gap: 6px;
+    margin: 0;
+  }
+
+  .rentora-home--redesign .is-hero-demo .rentora-ai-demo-criteria span {
+    padding: 4px 8px;
+    border-color: #624a38;
+    background: #3c2b20;
+    color: #f0e5d7;
+    font-size: .72rem;
+    animation: atlas-parameter-in .45s ease-out both;
+  }
+
+  .rentora-home--redesign .is-hero-demo .rentora-ai-demo-criteria svg,
+  .rentora-home--redesign .is-hero-demo .rentora-ai-demo-action {
+    color: #c7a67a;
+  }
+
+  .rentora-home--redesign .is-hero-demo .rentora-ai-demo-action {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    font-size: .75rem;
+  }
+
+  @keyframes atlas-parameter-in {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  .rentora-home--redesign .is-hero-demo .rentora-ai-demo-criteria span {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}

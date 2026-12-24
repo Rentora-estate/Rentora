@@ -47,6 +47,40 @@ function updateCardSpotlight(event: PointerEvent<HTMLElement>) {
   event.currentTarget.style.setProperty("--spot-y", `${event.clientY - bounds.top}px`);
 }
 
+function PlanArtwork({ plan }: { plan: SubscriptionPlanName }) {
+  return (
+    <svg className={styles.planArtwork} viewBox="0 0 76 54" fill="none" aria-hidden="true">
+      {plan === "FREE" ? (
+        <>
+          <path d="M9 35 35 20l27 14-26 14L9 35Z" />
+          <path d="M9 28 35 13l27 14-26 15L9 28Z" />
+          <path d="M9 21 35 6l27 14-26 15L9 21Z" />
+          <path d="m23 18 13 7 13-7M36 25v10" opacity=".55" />
+        </>
+      ) : plan === "PLUS" ? (
+        <>
+          <path d="m8 35 26-15 28 14-27 14L8 35Z" />
+          <path d="m8 27 26-15 28 14-27 15L8 27Z" />
+          <path d="m8 19 26-15 28 14-27 15L8 19Z" />
+          <path d="m35 9 2.5 5.5L43 17l-5.5 2.5L35 25l-2.5-5.5L27 17l5.5-2.5L35 9Z" />
+          <path d="m65 5 1.3 3.7L70 10l-3.7 1.3L65 15l-1.3-3.7L60 10l3.7-1.3L65 5Z" />
+        </>
+      ) : (
+        <>
+          <path d="m8 34 27-15 31 14-28 15L8 34Z" />
+          <path d="m8 28 27-15 31 14-28 15L8 28Z" />
+          <path d="m19 12 9 7 8-13 8 13 10-7-4 15-14 6-14-6-3-15Z" />
+          <path d="m22 24 14 6 14-6M36 7v20" opacity=".6" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+function CountValue({ value }: { value: number }) {
+  return <span className={styles.countUpdate} key={value}>{value}</span>;
+}
+
 function PlanCard({
   plan,
   currentPlan,
@@ -123,7 +157,10 @@ function PlanCard({
           <h2>{t(`subscription.planNames.${plan.plan}`)}</h2>
         </div>
         <span className={styles.planSymbol} aria-hidden="true">
-          {isPro ? <Crown size={18} /> : isPlus ? <Sparkles size={18} /> : <HousePlus size={18} />}
+          <span className={styles.mobilePlanSymbol}>
+            {isPro ? <Crown size={18} /> : isPlus ? <Sparkles size={18} /> : <HousePlus size={18} />}
+          </span>
+          <PlanArtwork plan={plan.plan} />
         </span>
       </div>
 
@@ -370,7 +407,7 @@ export function SubscriptionPage() {
               <div className={styles.usageLabels}>
                 <span>{t("subscription.listingUsage")}</span>
                 <strong>
-                  {activeListingsCount}/{maxAllowedListings}
+                  <CountValue value={activeListingsCount} />/{maxAllowedListings}
                 </strong>
               </div>
               <div
@@ -395,7 +432,7 @@ export function SubscriptionPage() {
               <span>{t("subscription.boostBalance")}</span>
               <strong>
                 <Sparkles size={16} aria-hidden="true" />
-                {subscription.boopsCount ?? 0}
+                <CountValue value={subscription.boopsCount ?? 0} />
               </strong>
             </div>
 
@@ -494,7 +531,7 @@ export function SubscriptionPage() {
                 <p>{t("subscription.boostCopy")}</p>
               </div>
               <div className={styles.boostCount}>
-                <strong>{subscriptionLoading ? "—" : subscription?.boopsCount ?? 0}</strong>
+                <strong>{subscriptionLoading ? "—" : <CountValue value={subscription?.boopsCount ?? 0} />}</strong>
                 <span>{t("subscription.boostsAvailable")}</span>
               </div>
               <Link href="/my-properties" className={styles.boostAction}>
@@ -525,6 +562,7 @@ export function SubscriptionPage() {
                 ))
               ) : (
                 <div className={styles.boostEmpty}>
+                  <span className={styles.emptyMark} aria-hidden="true"><Sparkles size={20} /></span>
                   <strong>{t("subscription.noActiveBoosts")}</strong>
                   <p>{t("subscription.noActiveBoostsCopy")}</p>
                 </div>

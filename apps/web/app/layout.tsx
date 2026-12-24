@@ -11,6 +11,8 @@ import "./explore-home-polish.css";
 import "./home-redesign.css";
 import "./home-mobile.css";
 import "./footer.css";
+import { ObserveRoutes } from "@nestjs/observe-browser/next";
+
 
 export const metadata: Metadata = {
   title: "Rentora — discover places to live across Armenia",
@@ -19,13 +21,17 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       {
-        url: "/brand/rentora-symbol.png",
+        url: "/brand/rentora-icon.svg",
+        type: "image/svg+xml",
+      },
+      {
+        url: "/brand/rentora-icon-32.png",
         type: "image/png",
       },
     ],
     apple: [
       {
-        url: "/brand/rentora-symbol.png",
+        url: "/brand/rentora-apple.png",
         type: "image/png",
       },
     ],
@@ -40,6 +46,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
+        <ObserveRoutes />
         <Providers>{children}</Providers>
       </body>
     </html>

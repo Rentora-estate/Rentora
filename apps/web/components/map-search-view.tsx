@@ -23,6 +23,7 @@ const cityMapCenters: Record<string, { latitude: number; longitude: number }> = 
   DILIJAN: { latitude: 40.7417, longitude: 44.8639 },
   TSAGHKADZOR: { latitude: 40.5326, longitude: 44.7202 },
   SEVAN: { latitude: 40.5473, longitude: 44.9533 },
+  IJEVAN: { latitude: 40.8804, longitude: 45.1478 },
   JERMUK: { latitude: 39.8417, longitude: 45.6694 },
 };
 

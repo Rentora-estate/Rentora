@@ -4,11 +4,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, ArrowUpRight, Building2, CircleDot, LoaderCircle, MessageCircle, RefreshCw, Search, Send, UserRound, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { io, Socket } from "socket.io-client";
-import { apiMessage, chatApi, getSocketServerUrl, propertiesApi } from "@/lib/api";
-import { getUserToken } from "@/lib/auth-session";
+import { apiMessage, chatApi, propertiesApi } from "@/lib/api";
 import { useAuth } from "@/context/auth-context";
-import type { ChatMessage, ChatRoom, Property } from "@/types/models";
+import { useUnreadMessages } from "@/context/unread-messages-context";
+import type { ChatMessage, Property } from "@/types/models";
 import { useI18n } from "@/context/i18n-context";
 import { priceOf } from "./property-presentation";
 import styles from "./mobile-messenger.module.css";
@@ -38,74 +37,96 @@ function DateSeparator({ value }: { value: string }) {
 }
 
 export function ChatPanel({ selectedRoomId }: { selectedRoomId?: number }) {
-  const { user, refresh, sessionVersion } = useAuth();
+  const { user } = useAuth();
+  return <ChatPanelSession key={user?.id ?? "guest"} selectedRoomId={selectedRoomId} user={user} />;
+}
+
+function ChatPanelSession({ selectedRoomId, user }: { selectedRoomId?: number; user: ReturnType<typeof useAuth>["user"] }) {
   const { t, formatDate } = useI18n();
-  const [rooms, setRooms] = useState<ChatRoom[]>([]);
+  const { rooms, loading, error: roomsError, socket, unreadByRoom, setActiveRoom, markRead, refreshRooms } = useUnreadMessages();
   const [active, setActive] = useState<number | undefined>(selectedRoomId);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [context, setContext] = useState<Record<number, RoomContext>>({});
-  const [unread, setUnread] = useState<Record<number, number>>({});
   const [text, setText] = useState("");
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
   const [messagesLoading, setMessagesLoading] = useState(false);
   const [socketReady, setSocketReady] = useState(false);
   const [sending, setSending] = useState(false);
-  const [loadVersion, setLoadVersion] = useState(0);
   const [search, setSearch] = useState("");
-  const socketRef = useRef<Socket | null>(null);
   const activeRef = useRef<number | undefined>(undefined);
   const feedRef = useRef<HTMLDivElement>(null);
   const shellRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
   const shouldStickToBottom = useRef(true);
+  const initializedFor = useRef("");
+  const requestedPropertyIds = useRef(new Set<number>());
 
   useEffect(() => { activeRef.current = active; }, [active]);
+  useEffect(() => () => setActiveRoom(undefined), [setActiveRoom]);
 
   useEffect(() => {
+    if (loading) return;
     let mounted = true;
-    const token = getUserToken();
-
-    if (!user || !token) {
-      const authTimer = window.setTimeout(() => {
-        setLoading(false);
-        void refresh();
+    let timer: number | undefined;
+    if (!user) {
+      initializedFor.current = "";
+      timer = window.setTimeout(() => {
+        setActive(undefined);
+        setContext({});
       }, 0);
-      return () => {
-        mounted = false;
-        window.clearTimeout(authTimer);
-      };
+      return () => { mounted = false; if (timer != null) window.clearTimeout(timer); };
     }
-
-    const loadingTimer = window.setTimeout(() => {
-      setLoading(true);
-      setError("");
-    }, 0);
-    chatApi.rooms().then((data) => {
-      if (!mounted) return;
-      setRooms(data);
-      const requestedRoom = selectedRoomId && data.some((room) => room.id === selectedRoomId)
-        ? selectedRoomId
-        : undefined;
-      const initialRoom = requestedRoom ?? (window.matchMedia("(max-width: 767px)").matches ? undefined : data[0]?.id);
-      setActive(initialRoom);
-      void Promise.all(data.map(async (room) => {
-        const property = room.property
-          ? room.property
-          : await propertiesApi.one(room.propertyId).catch(() => undefined);
+    const initKey = `${user.id}:${selectedRoomId ?? ""}`;
+    if (rooms.length) {
+      if (initializedFor.current !== initKey) {
+        const requestedRoom = selectedRoomId && rooms.some((room) => room.id === selectedRoomId)
+          ? selectedRoomId
+          : undefined;
+        const initialRoom = requestedRoom ?? (window.matchMedia("(max-width: 767px)").matches ? undefined : rooms[0]?.id);
+        timer = window.setTimeout(() => {
+          if (!mounted) return;
+          setActive(initialRoom);
+          setActiveRoom(initialRoom);
+          initializedFor.current = initKey;
+        }, 0);
+      }
+      void Promise.all(rooms.map(async (room) => {
+        let property = room.property;
+        if (!property && !requestedPropertyIds.current.has(room.id)) {
+          requestedPropertyIds.current.add(room.id);
+          property = await propertiesApi.one(room.propertyId).catch(() => undefined);
+        }
         return [room.id, { property, lastMessage: room.lastMessage }] as const;
       })).then((entries) => {
         if (mounted) setContext(Object.fromEntries(entries));
       });
-    }).catch((reason) => mounted && setError(apiMessage(reason))).finally(() => {
-      window.clearTimeout(loadingTimer);
-      if (mounted) setLoading(false);
-    });
-    return () => {
-      mounted = false;
-      window.clearTimeout(loadingTimer);
-    };
-  }, [loadVersion, refresh, selectedRoomId, sessionVersion, user]);
+    } else {
+      if (initializedFor.current !== initKey) {
+        timer = window.setTimeout(() => {
+          if (!mounted) return;
+          setActive(undefined);
+          setActiveRoom(undefined);
+          setContext({});
+          initializedFor.current = initKey;
+        }, 0);
+      }
+    }
+    return () => { mounted = false; if (timer != null) window.clearTimeout(timer); };
+  }, [loading, rooms, selectedRoomId, setActiveRoom, user]);
+
+  useEffect(() => {
+    if (!roomsError) return;
+    const timer = window.setTimeout(() => setError(roomsError), 0);
+    return () => window.clearTimeout(timer);
+  }, [roomsError]);
+
+  useEffect(() => {
+    if (!active) return;
+    const latest = rooms.find((room) => room.id === active)?.lastMessage;
+    if (!latest) return;
+    const timer = window.setTimeout(() => setMessages((current) => mergeMessages(current, [latest])), 0);
+    return () => window.clearTimeout(timer);
+  }, [active, rooms]);
 
   useEffect(() => {
     if (!active) {
@@ -128,72 +149,32 @@ export function ChatPanel({ selectedRoomId }: { selectedRoomId?: number }) {
           ...current,
           [active]: { ...current[active], lastMessage: items.at(-1) },
         }));
+        markRead(active);
       })
       .catch((reason) => mounted && setError(apiMessage(reason)))
       .finally(() => {
         window.clearTimeout(loadingTimer);
         if (mounted) setMessagesLoading(false);
       });
-    const unreadTimer = window.setTimeout(() => setUnread((current) => ({ ...current, [active]: 0 })), 0);
-    const socket = socketRef.current;
-    if (socket?.connected) {
-      setSocketReady(false);
-      socket.timeout(10_000).emit("joinRoom", active, (joinError: Error | null) => {
-        if (!mounted || activeRef.current !== active) return;
-        setSocketReady(!joinError);
-        if (joinError) setError(t("messages.connectionFailed"));
-      });
-    }
+    const socketReadyTimer = window.setTimeout(() => setSocketReady(Boolean(socket?.connected)), 0);
     return () => {
       mounted = false;
       window.clearTimeout(loadingTimer);
-      window.clearTimeout(unreadTimer);
+      window.clearTimeout(socketReadyTimer);
     };
-  }, [active, t]);
+  }, [active, markRead, socket]);
 
   useEffect(() => {
-    if (!rooms.length) return;
     let mounted = true;
-    const token = getUserToken();
-    if (!token) {
-      void refresh();
-      return;
-    }
-    const socket = io(getSocketServerUrl(), {
-      auth: { token },
-      transports: ["websocket", "polling"],
-      reconnection: true,
-      reconnectionAttempts: 10,
-      reconnectionDelay: 1000,
-    });
-    socketRef.current = socket;
-    const joinRooms = () => {
-      const currentRoom = activeRef.current;
-      rooms.forEach((room) => {
-        if (room.id !== currentRoom) socket.emit("joinRoom", room.id);
-      });
-    };
-    const joinActiveRoom = () => {
-      const currentRoom = activeRef.current;
-      if (!currentRoom) return;
-      socket.timeout(10_000).emit("joinRoom", currentRoom, (joinError: Error | null) => {
-        if (!mounted || activeRef.current !== currentRoom) return;
-        setSocketReady(!joinError);
-        if (joinError) setError(t("messages.connectionFailed"));
-      });
-    };
+    if (!socket) return;
     const onConnect = () => {
       if (!mounted) return;
-      setSocketReady(false);
+      setSocketReady(true);
       setError("");
-      joinRooms();
-      joinActiveRoom();
       const currentRoom = activeRef.current;
       if (currentRoom) {
         void chatApi.messages(currentRoom).then((items) => {
-          if (mounted && activeRef.current === currentRoom) {
-            setMessages((current) => mergeMessages(current, items));
-          }
+          if (mounted && activeRef.current === currentRoom) setMessages((current) => mergeMessages(current, items));
         }).catch(() => undefined);
       }
     };
@@ -206,29 +187,17 @@ export function ChatPanel({ selectedRoomId }: { selectedRoomId?: number }) {
       setSocketReady(false);
       setError(t("messages.connectionFailed"));
     };
-    const onMessage = (message: ChatMessage) => {
-      setContext((current) => ({ ...current, [message.roomId]: { ...current[message.roomId], lastMessage: message } }));
-      if (message.roomId !== activeRef.current) {
-        setUnread((current) => ({ ...current, [message.roomId]: (current[message.roomId] || 0) + 1 }));
-        return;
-      }
-      setMessages((current) => mergeMessages(current, [message]));
-    };
     socket.on("connect", onConnect);
     socket.on("disconnect", onDisconnect);
     socket.on("connect_error", onConnectError);
-    socket.on("newMessage", onMessage);
     if (socket.connected) onConnect();
     return () => {
       mounted = false;
       socket.off("connect", onConnect);
       socket.off("disconnect", onDisconnect);
       socket.off("connect_error", onConnectError);
-      socket.off("newMessage", onMessage);
-      socket.disconnect();
-      if (socketRef.current === socket) socketRef.current = null;
     };
-  }, [refresh, rooms, sessionVersion, t, user?.id]);
+  }, [socket, t]);
 
   useEffect(() => {
     const textarea = composerRef.current;
@@ -304,25 +273,15 @@ export function ChatPanel({ selectedRoomId }: { selectedRoomId?: number }) {
     shouldStickToBottom.current = true;
     setActive(roomId);
     setError("");
-    setUnread((current) => ({ ...current, [roomId]: 0 }));
+    setActiveRoom(roomId);
   };
   const retryRooms = async () => {
-    setLoading(true);
     setError("");
-
-    await refresh();
-
-    if (!getUserToken()) {
-      setLoading(false);
-      return;
-    }
-
-    setLoadVersion((version) => version + 1);
+    try { await refreshRooms(); } catch (reason) { setError(apiMessage(reason)); }
   };
   const send = (event: React.FormEvent) => {
     event.preventDefault();
     const body = text.trim();
-    const socket = socketRef.current;
     if (!active || !body || !socket || !socket.connected || sending) return;
 
     setSending(true);
@@ -383,11 +342,10 @@ export function ChatPanel({ selectedRoomId }: { selectedRoomId?: number }) {
               <span className="chat-room-property-thumb">{propertyImage ? <Image src={propertyImage} alt="" fill sizes="19px" unoptimized/> : <Building2 size={9}/>}</span>
             </span>
             <span className="chat-room-copy">
-              <span className="chat-room-title"><strong title={peerName}>{peerName}</strong><time>{formatMessageTime(roomContext?.lastMessage?.createdAt)}</time></span>
+              <span className="chat-room-title"><strong title={peerName}>{peerName}</strong><time>{formatMessageTime(roomContext?.lastMessage?.createdAt)}</time>{unreadByRoom[room.id] ? <span className="chat-room-unread-dot" aria-label={t("messages.unreadCount", { count: unreadByRoom[room.id] })} title={t("messages.unreadCount", { count: unreadByRoom[room.id] })} /> : null}</span>
               <span title={propertyTitle}>{propertyTitle}</span>
-              <p>{roomContext?.lastMessage?.text || t("messages.noMessages")}</p>
+              <p className={unreadByRoom[room.id] ? "is-unread" : ""}>{roomContext?.lastMessage?.text || t("messages.noMessages")}</p>
             </span>
-            {unread[room.id] ? <b className="chat-unread">{unread[room.id]}</b> : null}
           </button>;
         })}
         {!loading && rooms.length > 0 && filteredRooms.length === 0 && <div className="chat-search-empty"><Search size={21}/><strong>{t("messages.noSearchResults")}</strong></div>}
@@ -399,7 +357,7 @@ export function ChatPanel({ selectedRoomId }: { selectedRoomId?: number }) {
     <section className="chat-main" aria-label={t("messages.title")}>
       <header className="chat-main-header">
         <div className="chat-header-identity">
-          <button type="button" onClick={() => { setActive(undefined); setError(""); }} className="chat-back-button" aria-label={t("messages.backToConversations")}><ArrowLeft size={18}/></button>
+          <button type="button" onClick={() => { setActive(undefined); setActiveRoom(undefined); setError(""); }} className="chat-back-button" aria-label={t("messages.backToConversations")}><ArrowLeft size={18}/></button>
           <span className="chat-header-thumbnail">{activePeerImage ? <Image src={activePeerImage} alt="" fill sizes="42px" unoptimized/> : <UserRound size={20}/>}</span>
           <div className="min-w-0"><h2 title={activePeerName}>{active ? activePeerName : t("messages.title")}</h2><p>{active ? activeTitle : t("messages.selectConversation")}</p></div>
         </div>

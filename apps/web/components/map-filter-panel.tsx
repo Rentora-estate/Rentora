@@ -10,7 +10,7 @@ import { categoryLabels, cityOf, getFeatureLabel, getSortOptions } from "./prope
 import { currencyOptions, getFeatureGroups, getListingOptions } from "./property-form-options";
 import { useI18n } from "@/context/i18n-context";
 
-const cities = ["YEREVAN", "GYUMRI", "VANADZOR", "DILIJAN", "TSAGHKADZOR", "SEVAN", "JERMUK"];
+const cities = ["YEREVAN", "GYUMRI", "VANADZOR", "DILIJAN", "TSAGHKADZOR", "SEVAN", "IJEVAN", "JERMUK"];
 
 export function MapFilterPanel({ state, onChange, onApply, onReset, onClose }: { state: SearchFormState; onChange: <Key extends keyof SearchFormState>(key: Key, value: SearchFormState[Key]) => void; onApply: () => void; onReset: () => void; onClose: () => void }) {
   const { t } = useI18n();

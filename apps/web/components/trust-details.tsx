@@ -1,6 +1,12 @@
 
 "use client";
 
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import {
+    ArrowRight, CheckCircle2, ChevronDown, ClipboardCheck, FileText, LifeBuoy,
+    LockKeyhole, Search, Send, ShieldAlert, X, XCircle,
+} from "lucide-react";
 import { useI18n } from "@/context/i18n-context";
 
 type Rule = {
@@ -351,14 +357,167 @@ const translations: Record<string, {
     }
 };
 
-export function TrustDetails() {
+const centerCopy = {
+    en: {
+        navigation: "Trust topics", search: "Search rules", results: "Search results",
+        noResults: "No matching rules. Try a different search.", clear: "Clear search",
+        flow: "Listing lifecycle", submitted: "Submission", review: "Review",
+        approved: "Publication", rejected: "Rejection",
+        supportTitle: "Need help with a safety concern?",
+        supportCopy: "Contact Rentora support for questions or to report suspicious activity.",
+    },
+    ru: {
+        navigation: "Разделы центра", search: "Поиск по правилам", results: "Результаты поиска",
+        noResults: "Правила не найдены. Попробуйте другой запрос.", clear: "Очистить поиск",
+        flow: "Жизненный цикл объявления", submitted: "Отправка", review: "Проверка",
+        approved: "Публикация", rejected: "Отклонение",
+        supportTitle: "Нужна помощь с вопросом безопасности?",
+        supportCopy: "Обратитесь в поддержку Rentora с вопросом или сообщите о подозрительной активности.",
+    },
+    am: {
+        navigation: "Կենտրոնի բաժիններ", search: "Որոնել կանոններում", results: "Որոնման արդյունքներ",
+        noResults: "Համապատասխան կանոններ չկան։ Փորձեք այլ հարցում։", clear: "Մաքրել որոնումը",
+        flow: "Հայտարարության ընթացքը", submitted: "Ուղարկում", review: "Ստուգում",
+        approved: "Հրապարակում", rejected: "Մերժում",
+        supportTitle: "Անվտանգության հարցով օգնությո՞ւն է պետք",
+        supportCopy: "Հարցերի կամ կասկածելի գործողությունների մասին տեղեկացնելու համար դիմեք Rentora-ի աջակցությանը։",
+    },
+};
+
+const categoryIcons = [FileText, ClipboardCheck, LockKeyhole, ShieldAlert];
+const cleanTitle = (title: string) => title.replace(/^\d+\s*[—–-]\s*/, "");
+
+function TrustCenter({
+    groups, language, summaries, supportLabel,
+}: {
+    groups: RuleGroup[];
+    language: keyof typeof centerCopy;
+    summaries: string[];
+    supportLabel: string;
+}) {
+    const copy = centerCopy[language];
+    const [selected, setSelected] = useState(0);
+    const [query, setQuery] = useState("");
+    const [openRule, setOpenRule] = useState<string | null>(null);
+    const [flowStep, setFlowStep] = useState(1);
+    const terms = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    const matches = useMemo(() => {
+        const words = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+        return groups.map((group) => group.rules.map((rule, index) => ({ rule, index })).filter(({ rule }) => {
+            const haystack = `${cleanTitle(group.title)} ${rule.title} ${rule.text}`.toLocaleLowerCase();
+            return words.every((word) => haystack.includes(word));
+        }));
+    }, [groups, query]);
+    const searching = terms.length > 0;
+    const visibleGroups = searching
+        ? groups.map((_, index) => index).filter((index) => matches[index].length > 0)
+        : [selected];
+    const flow = [
+        { label: copy.submitted, icon: Send, rule: 0 },
+        { label: copy.review, icon: ClipboardCheck, rule: 0 },
+        { label: copy.approved, icon: CheckCircle2, rule: 1 },
+        { label: copy.rejected, icon: XCircle, rule: 2 },
+    ];
+
+    return (
+        <div className="trust-center">
+            <aside className="trust-center__sidebar">
+                <nav aria-label={copy.navigation}>
+                    {groups.map((group, index) => {
+                        const Icon = categoryIcons[index];
+                        return (
+                            <button
+                                type="button" key={group.title}
+                                className="trust-center__nav-item"
+                                aria-current={!searching && selected === index ? "true" : undefined}
+                                onClick={() => { setSelected(index); setQuery(""); setOpenRule(null); setFlowStep(1); }}
+                            >
+                                <Icon size={19} aria-hidden="true" />
+                                <span>{cleanTitle(group.title)}</span>
+                                <ArrowRight size={15} aria-hidden="true" />
+                            </button>
+                        );
+                    })}
+                </nav>
+            </aside>
+
+            <div className="trust-center__main">
+                <div className="trust-center__search">
+                    <Search size={19} aria-hidden="true" />
+                    <input
+                        type="search" value={query} placeholder={copy.search} aria-label={copy.search}
+                        onChange={(event) => { setQuery(event.target.value); setOpenRule(null); }}
+                    />
+                    {query && <button type="button" aria-label={copy.clear} onClick={() => { setQuery(""); setOpenRule(null); }}><X size={17} /></button>}
+                </div>
+
+                <div className="trust-center__content" key={searching ? "search" : selected}>
+                    {searching && <h2 className="trust-center__results-title">{copy.results}</h2>}
+                    {visibleGroups.length === 0 && <p className="trust-center__empty" role="status">{copy.noResults}</p>}
+                    {visibleGroups.map((groupIndex) => {
+                        const group = groups[groupIndex];
+                        const rules = searching ? matches[groupIndex] : group.rules.map((rule, index) => ({ rule, index }));
+                        return (
+                            <section className="trust-center__group" key={group.title}>
+                                <header>
+                                    <h2>{cleanTitle(group.title)}</h2>
+                                    <p>{summaries[groupIndex] ?? group.description}</p>
+                                </header>
+                                {!searching && groupIndex === 1 && (
+                                    <section className="trust-center__flow" aria-label={copy.flow}>
+                                        <h3>{copy.flow}</h3>
+                                        <div className="trust-center__steps">
+                                            {flow.map(({ label, icon: Icon }, index) => (
+                                                <button type="button" key={label} aria-pressed={flowStep === index} onClick={() => setFlowStep(index)}>
+                                                    <Icon size={17} aria-hidden="true" />{label}
+                                                </button>
+                                            ))}
+                                        </div>
+                                        <p aria-live="polite">{group.rules[flow[flowStep].rule].text}</p>
+                                    </section>
+                                )}
+                                <div className="trust-center__rules">
+                                    {rules.map(({ rule, index }) => {
+                                        const id = `trust-rule-${groupIndex}-${index}`;
+                                        const expanded = openRule === id;
+                                        return (
+                                            <div className="trust-center__rule" key={id} data-open={expanded}>
+                                                <button type="button" aria-expanded={expanded} aria-controls={id}
+                                                    onClick={() => setOpenRule(expanded ? null : id)}>
+                                                    <span>{rule.title}</span><ChevronDown size={18} aria-hidden="true" />
+                                                </button>
+                                                <div className="trust-center__answer" id={id} aria-hidden={!expanded}>
+                                                    <div><p>{rule.text}</p></div>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </section>
+                        );
+                    })}
+                </div>
+
+                <aside className="trust-center__support">
+                    <span><LifeBuoy size={23} aria-hidden="true" /></span>
+                    <div><h3>{copy.supportTitle}</h3><p>{copy.supportCopy}</p></div>
+                    <Link href="/support">{supportLabel}<ArrowRight size={16} aria-hidden="true" /></Link>
+                </aside>
+            </div>
+        </div>
+    );
+}
+
+export function TrustDetails({ summaries, supportLabel }: { summaries: string[]; supportLabel: string }) {
     const { locale } = useI18n();
     const language = locale === "ru" || locale === "am" ? locale : "en";
     const copy = translations[language];
 
     return (
+        <>
+        <TrustCenter groups={copy.groups} language={language} summaries={summaries} supportLabel={supportLabel} />
         <section
-            className="trust-details"
+            className="trust-details trust-details--legacy"
             aria-labelledby="trust-details-title"
         >
             <div className="trust-details__heading">
@@ -404,6 +563,7 @@ export function TrustDetails() {
                 ))}
             </div>
         </section>
+        </>
     );
 }
 
