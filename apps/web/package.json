@@ -13,7 +13,7 @@
     "@nestjs/observe-browser": "^0.1.2",
     "axios": "1.22.0",
     "clsx": "^2.1.1",
-    "lucide-react": "^1.30.0",
+    "lucide-react": "^1.96.0",
     "mapbox-gl": "^3.28.1",
     "next": "16.4.6",
     "react": "19.3.1",
